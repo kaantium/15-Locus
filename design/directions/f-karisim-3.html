@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hat 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#app{height:100%}
+body{overflow:hidden;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+mark{background:none;color:inherit}
+.tools{display:flex;gap:8px;align-items:center}
+.tool{display:flex;align-items:center;justify-content:center;gap:2px;height:32px;min-width:32px;padding:0 3px;border:1px solid var(--line);border-radius:var(--r,6px)}
+.tool span{font:600 11px 'Bahnschrift','Segoe UI',sans-serif;padding:4px 7px;border-radius:calc(var(--r,6px) - 2px);color:var(--mute)}
+.tool span.on{background:var(--ink);color:var(--bg)}
+/* önizlemeler */
+.pv{width:100%;height:100%;overflow:hidden;background:var(--pv);color:var(--pvink);font:12px 'Segoe UI',sans-serif;position:relative}
+.pv u{display:block;height:6px;border-radius:3px;background:var(--pvline);margin:7px 0;text-decoration:none}
+.pv u:nth-of-type(2n){width:82%}.pv u:nth-of-type(3n){width:64%}
+.pv-app{display:flex;flex-direction:column}
+.pv-bar{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--pvline)}
+.pv-body{flex:1;display:flex;min-height:0}
+.pv-side{width:22%;border-right:1px solid var(--pvline);padding:8px 10px}
+.pv-main{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-width:0}
+.pv-kpi{display:flex;gap:6px}
+.pv-kpi em{flex:1;font-style:normal;font-weight:600;border:1px solid var(--pvline);border-radius:4px;padding:4px 7px}
+.pv-chart{flex:1;display:flex;align-items:flex-end;gap:3px;min-height:0}
+.pv-chart i{flex:1;background:var(--pvacc);opacity:.75;border-radius:2px 2px 0 0}
+.pv-err{flex:1;display:grid;place-items:center;background:var(--pvline)}
+.pv-err div{background:var(--pv);border:1px solid var(--pvline);border-radius:8px;padding:14px 24px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pv-page{padding:16px 22px}
+.pv-page h4{font:600 16px 'Sitka Text','Cambria',serif;margin:6px 0 10px}
+.pv-page small{opacity:.7}
+.pv-page p{margin:8px 0 4px}
+.pv-code{padding:12px 6px;font:12px/1.75 'Cascadia Mono','Consolas',monospace;white-space:pre}
+.pv-code i{display:inline-block;width:26px;font-style:normal;opacity:.45}
+.pv-pal{padding:12px;display:flex;flex-direction:column;gap:8px}
+.pv-pal div{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-height:0}
+.pv-pal i{display:flex;align-items:flex-end;border-radius:3px;font:9px 'Cascadia Mono',monospace;color:#fff;padding:3px;text-shadow:0 0 3px #000}
+.pv-sheet{display:grid;grid-template-columns:36px repeat(3,1fr);grid-auto-rows:1fr;padding:8px}
+.pv-sheet span{border:1px solid var(--pvline);margin:0 -1px -1px 0;display:flex;align-items:center;justify-content:center}
+[data-ev]{transition:box-shadow .15s,background-color .15s}
+[data-ev].lit{box-shadow:0 0 0 3px var(--lit);border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Yön E: Hat. Tek çizgi: kutudaki satır → dosya → gideceği yer. */
+:root{--r:2px;--bg:#f7f7f3;--surface:#ffffff;--rail:#eeeef3;--ink:#0c0d12;--mute:#54576a;--line:#dcdde4;--control:#7d8090;--acc:#2231d8;--accink:#ffffff;--soft:#e8eafd;--link:#00736a;--linkink:#ffffff;--linksoft:#dff2ef;--danger:#b4142c;--dsoft:#fdecee;--focus:#2231d8;--mark:#ffe45c;--markink:#14150f;--scrim:rgba(8,9,14,.66);--pv:#ffffff;--pvink:#23242a;--pvmute:#666a78;--pvline:#e4e5ec;--pvacc:#2231d8;--pvdim:#f3f4f8;--lit:#ff9f0a;--sh:0 30px 60px -18px rgba(16,18,45,.30),0 6px 14px rgba(16,18,45,.08);--glow:#ffffff}
+[data-theme=dark]{--bg:#0b0c11;--surface:#151722;--rail:#11131b;--ink:#f2f2ee;--mute:#a4a7b8;--line:#272a37;--control:#676b7e;--acc:#8f9dff;--accink:#0b0c11;--soft:#1b2045;--link:#3fdcc6;--linkink:#03211c;--linksoft:#0e2e2c;--danger:#ff8d97;--dsoft:#36141c;--focus:#8f9dff;--mark:#ffd83d;--markink:#14150f;--scrim:rgba(0,0,0,.76);--pv:#181a25;--pvink:#e4e5ec;--pvmute:#989cae;--pvline:#2c2f3f;--pvacc:#8f9dff;--pvdim:#12141d;--lit:#ff9f0a;--sh:0 34px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05);--glow:#1a1e3c}
+body{font:14px/1.45 'Segoe UI Variable Text','Segoe UI',sans-serif}
+.serif{font-family:'Sitka Display','Sitka Heading','Cambria',serif;font-weight:400}
+.tool{border-color:var(--control)}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.mast{display:flex;align-items:center;gap:28px;padding:12px 28px;border-bottom:3px solid var(--ink)}
+.mast h1{font:400 36px/1 'Sitka Banner','Sitka Display','Cambria',serif;letter-spacing:-.02em;white-space:nowrap}
+.prog{flex:1;display:flex;align-items:center;gap:14px;min-width:0}
+.prog ol{display:flex;gap:4px;list-style:none;width:260px}
+.prog li{flex:1;height:6px;background:var(--line);transition:background-color .4s}
+.prog li.on{background:var(--ink)}
+.prog span{color:var(--mute);font-size:12px;white-space:nowrap}
+.mast .where{font:12px 'Cascadia Mono',Consolas,monospace;color:var(--mute);display:flex;gap:8px;align-items:center}
+.mock{font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.body{position:relative;display:grid;grid-template-columns:272px minmax(0,1fr) minmax(290px,24%);min-height:0;background:radial-gradient(ellipse 45% 60% at 46% 45%,var(--glow),transparent 75%)}
+/* kuyruk: WPF'te Mica */
+.queue{display:flex;flex-direction:column;min-height:0;background:var(--rail);border-right:1px solid var(--line)}
+.queue nav{flex:1;overflow:auto;padding:8px 14px 8px 0}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:9px 10px 9px 16px;position:relative;transition:background-color .15s,transform .15s}
+.row:hover{background:var(--surface);transform:translateX(3px)}
+.row .glyph{width:30px;height:38px;border:1px solid var(--control);background:var(--surface);display:flex;align-items:flex-end;justify-content:center;font:700 8px 'Bahnschrift';padding-bottom:4px;clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%)}
+.row b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small i{font-style:normal;font-weight:700;color:var(--acc)}
+.row small i.link{color:var(--link)}
+.row small i.unsure,.row small i.none{color:var(--mute)}
+.row.is-sel{background:var(--ink);color:var(--bg);transform:none}
+.row.is-sel small,.row.is-sel small i{color:var(--bg)}
+.row.is-sel .glyph{color:var(--ink);border-color:var(--bg)}
+.row.done b{text-decoration:line-through;text-decoration-thickness:1px}
+.qfoot{border-top:1px solid var(--line);padding:10px 16px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
+/* sahne */
+.stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:18px 92px 12px 60px}
+.kicker{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font:700 11px 'Segoe UI';text-transform:uppercase;color:var(--acc)}
+.kicker.link{color:var(--link)}.kicker.unsure,.kicker.none{color:var(--mute)}
+.kicker span{color:var(--mute);font-weight:400}
+.kicker em{font-style:normal;background:var(--ink);color:var(--bg);padding:2px 8px}
+.head{font:400 38px/1.14 'Sitka Display','Sitka Heading','Cambria',serif;letter-spacing:-.018em;margin-top:8px;text-wrap:balance}
+.head b{font-weight:400;color:var(--acc);box-shadow:inset 0 -.28em 0 var(--soft)}
+.head.link b{color:var(--link);box-shadow:inset 0 -.28em 0 var(--linksoft)}
+.fit{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:14px 0;position:relative}
+.deck{position:relative;touch-action:none}
+.deck:before,.deck:after{content:'';position:absolute;inset:0;background:var(--surface);border:1px solid var(--line)}
+.deck:before{transform:translate(0,10px) scale(.955)}
+.deck:after{transform:translate(0,19px) scale(.91);opacity:.6}
+.deck.d0:before,.deck.d0:after,.deck.d1:after{display:none}
+.sheet{position:absolute;inset:0;z-index:1;border:1px solid var(--ink);background:var(--pv);box-shadow:var(--sh);cursor:grab;overflow:hidden}
+.sheet svg{display:block;width:100%;height:100%}
+.fresh .sheet{animation:in .42s cubic-bezier(.2,.8,.2,1) both}
+.fresh .head,.fresh .facts{animation:fade .45s both}
+@keyframes in{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}}
+.peek .sheet{transition:transform .3s}
+#app[data-peeking=move] .sheet{transform:translateX(22px) scale(.975)}
+#app[data-peeking=ignore] .sheet{opacity:.4;filter:grayscale(1)}
+.draghint{position:absolute;right:10px;bottom:8px;z-index:2;font-size:11px;background:var(--ink);color:var(--bg);padding:3px 9px;opacity:0;transition:opacity .2s;pointer-events:none}
+.deck:hover .draghint{opacity:1}
+.svgt{font-family:'Segoe UI',sans-serif;fill:var(--pvink)}
+.svgm{fill:var(--pvmute)}
+.mk rect{fill:var(--mark);transition:stroke-width .15s}
+.mk text{fill:var(--markink)}
+.mk .tag{fill:var(--ink)}
+.mk .tagt{fill:var(--bg);font:700 12px 'Segoe UI'}
+.mk.lit rect{stroke:var(--lit);stroke-width:5}
+.facts .path{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:8px}
+.facts small{font:700 10px 'Segoe UI';text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.facts code{font:12px 'Cascadia Mono',Consolas,monospace;overflow-wrap:anywhere}
+.notes{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 18px}
+.notes li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:9px 0 4px;font-size:13px;line-height:1.35}
+.num{width:18px;height:18px;display:grid;place-items:center;background:var(--mark);color:var(--markink);font:700 11px 'Segoe UI';flex:none}
+.notes small{display:block;margin-bottom:2px}
+.notes li:hover,.notes li:focus{background:var(--soft)}
+.sw{display:flex;gap:9px;align-items:center;font-size:12px;text-align:left;margin-top:8px}
+.sw i{width:34px;height:18px;flex:none;border:1px solid var(--control);border-radius:9px;position:relative}
+.sw i:after{content:'';position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;background:var(--mute);transition:left .15s}
+.sw[aria-checked=true] i{background:var(--link);border-color:var(--link)}
+.sw[aria-checked=true] i:after{left:19px;background:var(--linkink)}
+/* istasyonlar */
+.map{position:relative;padding:14px 24px 14px 0;display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-height:0;overflow:auto}
+.station{position:relative;margin-left:26px;padding:4px 0 8px 22px;border-left:8px solid var(--line);transition:opacity .25s,border-color .25s,transform .25s}
+.station .node{position:absolute;left:-18px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--bg);border:6px solid var(--control);transition:transform .25s,background-color .25s}
+.station small{display:block;font:700 10px 'Segoe UI';text-transform:uppercase;color:var(--mute)}
+.station h3{font:400 42px/1.1 'Sitka Display','Sitka Heading','Cambria',serif;letter-spacing:-.02em}
+.station .count{font-size:12px;color:var(--mute)}
+.station .count b{font:600 14px 'Bahnschrift';color:var(--ink)}
+.station .what{margin-top:8px;font-size:12px}
+.station .what strong{display:flex;gap:7px;align-items:center;font-size:13px}
+.station code{display:block;font:11px/1.6 'Cascadia Mono',Consolas,monospace;overflow-wrap:anywhere;margin-top:3px}
+.station.move{border-color:var(--acc)}.station.move .node{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 7px var(--soft)}
+.station.move h3,.station.move .what strong{color:var(--acc)}
+.station.link{border-color:var(--link)}.station.link .node{border-color:var(--link);background:var(--link);box-shadow:0 0 0 7px var(--linksoft)}
+.station.link h3,.station.link .what strong{color:var(--link)}
+.station.maybe{border-left-style:dotted;border-color:var(--control)}
+.station.off h3{color:var(--mute)}
+.station.ping .node{animation:ping .6s ease-out}
+@keyframes ping{40%{transform:scale(1.9)}}
+.stop{margin-left:26px;border:1px dashed var(--control);padding:12px 16px;font-size:12px;color:var(--mute)}
+.lbtn{margin-top:8px;font-size:12px;border:1px solid var(--control);padding:3px 10px;display:inline-flex;gap:6px;align-items:center}
+.lbtn:hover{background:var(--linksoft)}
+.drops{display:none;position:absolute;inset:-4px -6px -4px 4px;z-index:3;flex-direction:column;gap:6px}
+.dragging .drops{display:flex}
+.drop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px dashed var(--link);background:var(--bg);color:var(--link);font-weight:700;padding:6px}
+.drop.mv{border-color:var(--acc);color:var(--acc)}
+.drop.over{border-style:solid;background:var(--linksoft)}
+.drop.mv.over{background:var(--soft)}
+.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.stage,.queue,.map{z-index:1}
+.queue{position:relative;z-index:0}
+.wire{z-index:2}
+.wire path{fill:none;stroke-linecap:butt;stroke-linejoin:round}
+.wire .move{stroke:var(--acc);stroke-width:8}
+.wire .link{stroke:var(--link);stroke-width:8;stroke-dasharray:14 3}
+.wire .maybe{stroke:var(--control);stroke-width:4;stroke-dasharray:3 7}
+.wire .feed{stroke:var(--ink);stroke-width:8}
+.wire circle{fill:var(--bg);stroke:var(--ink);stroke-width:4}
+.wire.draw .move,.wire.draw .feed{stroke-dasharray:1;animation:draw .7s cubic-bezier(.4,0,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.noanim *{animation:none!important;transition:none!important}
+#app[data-peeking=hold] .wire,#app[data-peeking=ignore] .wire{opacity:.15}
+#app[data-peeking=move] .wire .move{stroke-width:14}
+#app[data-peeking=link] .wire .link{stroke-width:14}
+.verb{position:absolute;z-index:3;transform:translate(-50%,-50%);font:700 10px 'Segoe UI';text-transform:uppercase;padding:3px 9px;background:var(--acc);color:var(--accink);white-space:nowrap;pointer-events:none}
+.verb.link{background:var(--link);color:var(--linkink)}
+.verb.maybe{background:var(--bg);color:var(--mute);border:1px solid var(--control)}
+.flyer{position:fixed;left:0;top:0;width:54px;height:68px;margin:-34px 0 0 -27px;background:var(--surface);border:2px solid var(--ink);box-shadow:var(--sh);z-index:40;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;font:700 11px 'Bahnschrift';padding-bottom:7px}
+.ghost{width:auto;max-width:300px;height:auto;margin:14px 0 0 14px;padding:8px 14px;font:600 13px 'Segoe UI';white-space:nowrap;overflow:hidden}
+/* karar çubuğu */
+.bar{display:grid;grid-template-columns:272px minmax(0,1fr) minmax(290px,24%);border-top:1px solid var(--ink);background:var(--bg)}
+.keys{padding:10px 16px;font-size:11px;color:var(--mute);align-self:center;line-height:1.9}
+kbd{font:11px 'Cascadia Mono',Consolas,monospace;border:1px solid var(--control);border-bottom-width:2px;padding:0 6px;border-radius:2px}
+.acts{display:flex;border-left:1px solid var(--line);border-right:1px solid var(--line);min-width:0}
+.act{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;height:72px;font:400 22px 'Sitka Heading','Cambria',serif;border-right:1px solid var(--line);white-space:nowrap;transition:background-color .15s}
+.act:last-child{border-right:0}
+.act:hover:not(:disabled){background:var(--soft)}
+.act:active:not(:disabled) .ic{transform:translateY(3px)}
+.act kbd{border-color:currentColor}
+.act.rec{flex:1.7;font-size:28px;background:var(--acc);color:var(--accink)}
+.act.rec.link{background:var(--link);color:var(--linkink)}
+.act.rec:hover:not(:disabled){filter:brightness(1.12);background:var(--acc)}
+.act.rec.link:hover:not(:disabled){background:var(--link)}
+.act:disabled{opacity:.34}
+.receipt{display:flex;align-items:center;gap:12px;padding:8px 18px;min-width:0}
+.receipt .txt{min-width:0;flex:1;font-size:12px}
+.receipt .txt b{display:block;font-size:13px}
+.receipt .txt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.receipt .tick{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.undo{border:1px solid var(--ink);padding:7px 12px;font-weight:600;white-space:nowrap}
+.undo:hover{background:var(--soft)}
+/* kutu boş */
+.zero{grid-column:2/4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:center;padding:30px 50px;min-height:0;overflow:auto}
+.zero h2{font:400 84px/1 'Sitka Banner','Sitka Display','Cambria',serif;letter-spacing:-.03em;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.zero p{color:var(--mute);font-size:16px;margin:14px 0 22px;max-width:32em}
+.tally{display:flex;border-top:3px solid var(--ink)}
+.tally div{flex:1;padding:8px 8px 0 0;font-size:12px;color:var(--mute)}
+.tally b{display:block;font:400 44px/1.1 'Sitka Display','Cambria',serif;color:var(--ink)}
+.zero svg{width:100%;max-height:420px;overflow:visible}
+.zero svg path{fill:none;stroke-dasharray:1;animation:draw2 1.1s cubic-bezier(.4,0,.2,1) both}
+@keyframes draw2{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+/* ilk açılış */
+.first{height:100%;display:grid;grid-template-rows:auto 1fr;background:radial-gradient(ellipse 60% 70% at 75% 50%,var(--glow),transparent 70%)}
+.first .top{display:flex;justify-content:space-between;align-items:center;padding:14px 36px;border-bottom:3px solid var(--ink);font:400 22px 'Sitka Heading','Cambria',serif}
+.fbody{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:40px;padding:20px 64px;min-height:0;overflow:auto}
+.first h2{font:400 62px/1.06 'Sitka Banner','Sitka Display','Cambria',serif;letter-spacing:-.028em;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.first p{font-size:17px;color:var(--mute);margin:18px 0 26px;max-width:30em}
+.pick{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0;display:flex;gap:14px;align-items:center}
+.pick code{display:block;font:13px 'Cascadia Mono',Consolas,monospace}
+.chk{display:flex;gap:10px;align-items:center;margin:14px 0 22px;font-size:13px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.go{background:var(--acc);color:var(--accink);font:400 24px 'Sitka Heading','Cambria',serif;padding:14px 34px;margin-right:12px}
+.go2{border:1px solid var(--control);padding:14px 22px}
+.vow{display:flex;gap:26px;margin-top:28px;font-size:12px;color:var(--mute)}
+.vow span{display:flex;gap:8px;align-items:center}
+.first svg.art{width:100%;max-height:560px}
+.first svg.art path{fill:none;stroke-width:10;stroke-dasharray:1;animation:draw 1.6s cubic-bezier(.4,0,.2,1) both}
+.first svg.art g{animation:fade .8s .8s both}
+/* onay */
+.veil{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;animation:fade .2s both}
+.gate{width:min(1040px,94vw);max-height:94vh;overflow:auto;background:var(--bg);border:1px solid var(--ink);border-top:10px solid var(--ink);padding:26px 36px 28px;box-shadow:0 40px 100px rgba(0,0,0,.5);animation:rise .28s both}
+.gate.bad{border-top-color:var(--danger)}
+.gate h2{font:400 40px 'Sitka Display','Cambria',serif}
+.gate .sub{color:var(--mute);overflow-wrap:anywhere}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);margin:22px 0 14px}
+.st{border:1px solid var(--control);padding:16px 20px;background:var(--surface)}
+.st small{display:block;font:700 10px 'Segoe UI';text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.st.new{border:3px solid var(--acc)}
+.st code{font:15px/1.7 'Cascadia Mono',Consolas,monospace;overflow-wrap:anywhere}
+.p-diff{background:var(--mark);color:var(--markink);font-weight:700;padding:0 2px}
+.p-leaf{font-weight:700}
+.track{position:relative;display:grid;place-items:center}
+.track:before{content:'';position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:var(--acc)}
+.track i{position:relative;width:48px;height:48px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center}
+.track i .ic{transform:rotate(-90deg)}
+.bad .track:before{background:linear-gradient(90deg,var(--danger) 0,var(--danger) 50%,var(--line) 50%)}
+.bad .track i{background:var(--danger);color:var(--bg);border-radius:2px}
+.bad .track i .ic{transform:none}
+.bad .st.new{border-color:var(--danger);background:var(--dsoft)}
+.verdict{display:flex;gap:12px;padding:12px 16px;background:var(--soft)}
+.bad .verdict{background:var(--dsoft);color:var(--danger)}
+.verdict b{display:block}
+.foot{display:flex;align-items:center;gap:14px;margin-top:22px}
+.foot span{margin-right:auto;font-size:12px;color:var(--mute)}
+.btn{min-width:150px;text-align:center;padding:11px 26px;border:1px solid var(--ink);font-weight:600}
+.btn.def{background:var(--ink);color:var(--bg);outline:2px solid var(--focus);outline-offset:3px}
+.btn:disabled{opacity:.35}
+@media (max-width:1250px){.body,.bar{grid-template-columns:220px minmax(0,1fr) 250px}.stage{padding:14px 52px 8px 36px}.head{font-size:30px}.station h3{font-size:32px}.act{font-size:18px;gap:7px}.act.rec{font-size:22px}.act kbd,.mast .where{display:none}.keys{visibility:hidden}.first h2{font-size:46px}.fbody{padding:20px 40px}.zero h2{font-size:64px}}
+@media (max-height:780px){.mast{padding:8px 24px}.mast h1{font-size:28px}.head{font-size:27px}.fit{margin:8px 0}.act{height:58px}.notes li{font-size:12px}.station h3{font-size:30px}.first h2{font-size:42px}.first p{margin:10px 0 16px}.vow{margin-top:16px}}
+/* F: E'nin üstüne sürükle-bırak akışı, küçük resimler ve hareket dili. */
+:root{--spring:cubic-bezier(.2,.9,.25,1.15);--ease:cubic-bezier(.2,.8,.2,1)}
+.row{grid-template-columns:54px minmax(0,1fr);gap:11px;padding:7px 10px 7px 14px;cursor:grab;touch-action:none}
+.thumb{position:relative;display:block;width:54px;height:38px;border:1px solid var(--control);background:var(--pv);overflow:visible}
+.thumb svg{display:block;width:100%;height:100%;overflow:hidden}
+.thumb em{position:absolute;right:-4px;bottom:-5px;font:700 8px 'Bahnschrift';font-style:normal;background:var(--ink);color:var(--bg);padding:1px 3px}
+.thumb .tag,.thumb .tagt,.shelf .tag,.shelf .tagt,.carry .tag,.carry .tagt{display:none}
+.row.is-sel .thumb{border-color:var(--bg)}
+.shelf{display:flex;margin:7px 0 0 2px;min-height:0}
+.shelf span{width:46px;height:32px;border:1px solid var(--ink);background:var(--pv);margin-left:-14px;box-shadow:0 4px 10px rgba(0,0,0,.18);animation:land .5s var(--spring) both}
+.shelf span:first-child{margin-left:0}
+.shelf span:nth-child(2){transform:rotate(4deg)}.shelf span:nth-child(3){transform:rotate(-3deg)}
+.shelf svg{display:block;width:100%;height:100%}
+@keyframes land{from{opacity:0;scale:1.6}}
+.station{transition:opacity .25s,border-color .25s,transform .3s var(--spring)}
+.act{transition:background-color .15s,flex-grow .3s var(--ease)}
+.act:active:not(:disabled){box-shadow:inset 0 4px 0 rgba(0,0,0,.18)}
+/* taşınan kart */
+.carry{position:fixed;left:0;top:0;width:220px;margin:-30px 0 0 -44px;z-index:40;pointer-events:none;will-change:transform}
+.carry .in{background:var(--surface);border:1px solid var(--ink);box-shadow:var(--sh);transition:transform .18s var(--ease),border-color .15s}
+.carry .pic{height:144px;overflow:hidden}
+.carry .pic svg{display:block;width:100%;height:100%}
+.carry b{display:block;padding:7px 10px;font-size:12px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carry .in{transform-origin:44px 30px}
+.carry.snap .in{border:3px solid var(--link);transform:translate(-118px,-6px) scale(.5)}
+.carry.snap.mv .in{border-color:var(--acc)}
+.carry.back{transition:transform .28s var(--spring)}
+.carry.sink{transition:transform .24s var(--ease),opacity .24s}
+.dragging{cursor:grabbing;user-select:none}
+.dragging *{cursor:grabbing!important}
+.dragging .sheet{opacity:.16;box-shadow:none;border-style:dashed;border-width:2px}
+.dragging .facts,.dragging .head,.dragging .kicker,.dragging .bar,.dragging .verb,.dragging .draghint,.dragging .station .what,.dragging .station .lbtn,.dragging .shelf{opacity:.18;transition:opacity .2s}
+.dragging .station{transform:translateX(-14px)}
+.dragging .station.off h3{color:var(--ink)}
+.drops{inset:-10px -10px -10px 8px}
+.drop{font-size:14px;transition:transform .2s var(--spring),background-color .15s}
+.drop.over{transform:scale(1.04);border-width:3px}
+.result{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:39;pointer-events:none;background:var(--ink);color:var(--bg);padding:12px 22px;font:400 19px 'Sitka Heading','Cambria',serif;box-shadow:var(--sh);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.result small{font:12px 'Segoe UI';opacity:.75;margin-left:14px}
+.result.link{background:var(--link);color:var(--linkink)}
+.result.mv{background:var(--acc);color:var(--accink)}
+.wire .tether{stroke:var(--ink);stroke-width:8}
+.wire .tether.link{stroke:var(--link)}
+.wire .tether.move{stroke:var(--acc)}
+.dragging .wire{z-index:3}
+@media (max-width:1250px){.row{grid-template-columns:44px minmax(0,1fr)}.thumb{width:44px;height:32px}.result{font-size:15px}.result small{display:none}}
+.dragging .deck .draghint,.dragging .deck:before,.dragging .deck:after{display:none}
+.dragging .verb{opacity:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Ortak taslak mantığı: kurgusal veri, TR/EN, tema, klavye, onay davranışı. */
+var U = 'C:\\Users\\deneme';
+var DESK = U + '\\Desktop';
+var P = U + '\\Projeler';
+function T(tr, en) { return { tr: tr, en: en }; }
+
+var FILES = [
+  { id: 1, name: 'Ekran görüntüsü 2026-12-18 141207.png', ext: 'PNG', size: 418, time: '14:12', day: 0, level: 'strong', kind: 'move',
+    dir: DESK, dest: P + '\\Atlas\\Ekranlar', project: 'Atlas', prev: 'shot',
+    why: [
+      { src: T('Görüntüdeki metin', 'Text in image'), t: T('Araç adı “Kalibre” geçiyor.', 'The tool name “Kalibre” appears.') },
+      { src: T('Proje etiketi', 'Project label'), t: T('“ATL-Panel” etiketi yalnız Atlas projesinde kullanılıyor.', 'The label “ATL-Panel” is only used in project Atlas.') },
+      { src: T('Onaylanmış hedef', 'Approved target'), t: T('Benzer 6 görüntüyü Atlas\\Ekranlar’a taşıdınız.', 'You moved 6 similar captures to Atlas\\Ekranlar.') }
+    ] },
+  { id: 2, name: 'Kalibre_hata.png', ext: 'PNG', size: 96, time: '13:47', day: 0, level: 'unsure', kind: 'hold',
+    dir: DESK, dest: null, maybe: ['Atlas', 'Meridyen'], prev: 'error',
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Yalnız araç adı “Kalibre” var.', 'Only the tool name “Kalibre” is present.') },
+      { src: T('Proje takma adları', 'Project aliases'), t: T('Kalibre iki projede de kullanılıyor: Atlas, Meridyen.', 'Kalibre is used in both projects: Atlas, Meridyen.') },
+      { src: T('Proje etiketi', 'Project label'), t: T('Projeyi ayıran bir etiket bulunamadı.', 'No label that tells the projects apart was found.') }
+    ] },
+  { id: 3, name: 'Kalibre kurulum kılavuzu.pdf', ext: 'PDF', size: 2350, time: '11:05', day: 0, level: 'strong', kind: 'link',
+    dir: DESK, dest: null, links: ['Atlas', 'Meridyen'], prev: 'guide',
+    why: [
+      { src: T('Metin', 'Text'), t: T('Kalibre aracının kurulum adımlarını anlatıyor.', 'It describes how to set up the Kalibre tool.') },
+      { src: T('Proje takma adları', 'Project aliases'), t: T('Atlas ve Meridyen aynı aracı kullanıyor.', 'Atlas and Meridyen use the same tool.') },
+      { src: T('Kural', 'Rule'), t: T('İki projeye yarayan kılavuz yerinde kalır.', 'A guide that serves two projects stays where it is.') }
+    ] },
+  { id: 4, name: 'Atlas toplantı notları.docx', ext: 'DOCX', size: 41, time: '10:22', day: 0, level: 'strong', kind: 'move',
+    dir: DESK, dest: P + '\\Atlas\\Notlar', project: 'Atlas', prev: 'doc',
+    conflict: { size: 38, date: '11.12.2026 17:40', dateEn: '12/11/2026 5:40 PM' },
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Proje adı “Atlas” geçiyor.', 'The project name “Atlas” appears.') },
+      { src: T('Metin', 'Text'), t: T('Katılımcı listesi Atlas ekibiyle eşleşiyor.', 'The attendee list matches the Atlas team.') },
+      { src: T('Onaylanmış hedef', 'Approved target'), t: T('Toplantı notları için onayladığınız klasör Atlas\\Notlar.', 'Atlas\\Notlar is your approved folder for meeting notes.') }
+    ] },
+  { id: 5, name: 'rapor_olustur.ps1', ext: 'PS1', size: 7, time: '18:31', day: 1, level: 'strong', kind: 'link',
+    dir: DESK + '\\meridyen-araclar', dest: null, links: ['Meridyen'], prev: 'code', git: true,
+    why: [
+      { src: T('Git deposu', 'Git repository'), t: T('Dosya bir Git deposunun içinde; taşımak depoyu bozabilir.', 'The file is inside a Git repository; moving it may break the repo.') },
+      { src: T('Metin', 'Text'), t: T('Betikte “Meridyen” proje adı geçiyor.', 'The project name “Meridyen” appears in the script.') },
+      { src: T('Güvenlik', 'Safety'), t: T('Betik yalnız okundu, çalıştırılmadı.', 'The script was only read, never run.') }
+    ] },
+  { id: 6, name: 'Meridyen_renk_paleti.png', ext: 'PNG', size: 233, time: '16:04', day: 1, level: 'strong', kind: 'move',
+    dir: DESK, dest: P + '\\Meridyen\\Tasarım', project: 'Meridyen', prev: 'palette',
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Proje adı “Meridyen” geçiyor.', 'The project name “Meridyen” appears.') },
+      { src: T('Görüntü özelliği', 'Image property'), t: T('Renk örneklerinden oluşan bir pafta.', 'A sheet made of colour swatches.') },
+      { src: T('Onaylanmış hedef', 'Approved target'), t: T('Tasarım görselleri Meridyen\\Tasarım’da duruyor.', 'Design visuals live in Meridyen\\Tasarım.') }
+    ] },
+  { id: 7, name: 'adsız (3).xlsx', ext: 'XLSX', size: 12, time: '09:58', day: 1, level: 'none', kind: 'hold',
+    dir: DESK, dest: null, maybe: [], prev: 'sheet',
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Ad bir ipucu vermiyor.', 'The name gives no clue.') },
+      { src: T('Metin', 'Text'), t: T('Proje adı veya takma adı geçmiyor.', 'No project name or alias appears.') },
+      { src: T('Kural', 'Rule'), t: T('Uzantı tek başına proje seçmez.', 'A file extension alone never picks a project.') }
+    ] }
+];
+
+var S = {
+  inbox: T('Gelen Kutusu', 'Inbox'), watching: T('İzlenen konum', 'Watching'), files: T('dosya', 'files'), waiting: T('karar bekliyor', 'awaiting a decision'),
+  today: T('Bugün', 'Today'), yesterday: T('Dün', 'Yesterday'),
+  strong: T('Güçlü öneri', 'Strong'), unsure: T('Belirsiz', 'Uncertain'), none: T('Eşleşme yok', 'No match'),
+  move: T('Taşı', 'Move'), link: T('Bağla', 'Link'), hold: T('Beklet', 'Hold'), ignore: T('Yok say', 'Ignore'),
+  moved: T('Taşındı', 'Moved'), linked: T('Bağlandı', 'Linked'), held: T('Bekletildi', 'On hold'), ignored: T('Yok sayıldı', 'Ignored'),
+  current: T('Şu anki yol', 'Current path'), target: T('Önerilen hedef', 'Suggested target'), why: T('Gerekçe', 'Why'), preview: T('Önizleme', 'Preview'),
+  noTarget: T('Hedef önerilmiyor', 'No target suggested'), stays: T('Dosya yerinde kalır', 'The file stays where it is'),
+  collections: T('Koleksiyonlar', 'Collections'), collection: T('Koleksiyon', 'Collection'), candidates: T('Olası projeler', 'Possible projects'),
+  oldPath: T('Eski yol', 'Old path'), newPath: T('Yeni yol', 'New path'), confirmTitle: T('Taşımayı onayla', 'Confirm move'),
+  cancel: T('Vazgeç', 'Cancel'), confirmMove: T('Taşı', 'Move'),
+  noClash: T('Hedefte aynı adlı dosya yok', 'No file with the same name at the target'),
+  clash: T('Aynı adlı dosya zaten var', 'A file with this name already exists'),
+  clashNote: T('Taşıma durduruldu. Hiçbir dosyanın üzerine yazılmaz.', 'Move stopped. No file is ever overwritten.'),
+  existing: T('Hedefteki dosya', 'File at target'), incoming: T('Taşınacak dosya', 'File being moved'),
+  recheck: T('Taşımadan hemen önce yeniden kontrol edilir.', 'Checked again right before moving.'),
+  mockNote: T('Taslak: gerçek dosya taşınmaz.', 'Mockup: no real file is moved.'),
+  recHold: T('Beklet: projeyi ayıran bir ipucu yok.', 'Hold: nothing tells the projects apart.'),
+  moveOff: T('Hedef olmadığı için taşınamaz.', 'Cannot move without a target.'),
+  theme: T('Koyu / açık tema', 'Dark / light theme'), lang: T('Dil: English', 'Language: Türkçe'),
+  settingsKeys: T('gezin', 'navigate'), ifNo: T('Güç', 'Strength')
+};
+
+var ICONS = {
+  move: '<path d="M4 12h13M12 6l6 6-6 6"/><path d="M21 5v14"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+  hold: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  ignore: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',
+  folder: '<path d="M3 6h6l2 2.5h10V19H3z"/>',
+  stack: '<path d="M12 4l9 4.5-9 4.5-9-4.5z"/><path d="M3 13l9 4.5 9-4.5"/>',
+  inbox: '<path d="M4 4h16l1 10v6H3v-6z"/><path d="M3 14h5l1.5 2.5h5L16 14h5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
+  warn: '<path d="M12 3.500L22 20H2z"/><path d="M12 10v4.500M12 17.400v.100"/>',
+  check: '<path d="M4 12.500l5 5L20 6.500"/>',
+  down: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+  git: '<circle cx="6" cy="6" r="2.500"/><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="9" r="2.500"/><path d="M6 8.500v7M18 11.500c0 4-6 3-10 5"/>'
+};
+function icon(n, s) { s = s || 16; return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+
+var st = { sel: 0, lang: (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en', theme: null, forced: false, status: {}, confirm: false, changed: true };
+var mq = window.matchMedia('(prefers-color-scheme: dark)');
+function L(o) { return o[st.lang]; }
+function t(k) { return S[k][st.lang]; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function cur() { return FILES[st.sel]; }
+function full(f) { return f.dir + '\\' + f.name; }
+function destFull(f) { return f.dest + '\\' + f.name; }
+function size(kb) { return new Intl.NumberFormat(st.lang === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: 1 }).format(kb >= 1024 ? kb / 1024 : kb) + (kb >= 1024 ? ' MB' : ' KB'); }
+function wbr(p) { return esc(p).replace(/\\/g, '\\<wbr>').replace(/_/g, '_<wbr>'); }
+/* Yolun eski yolla ortak olmayan kısmını işaretler. */
+function diffPath(path, other) {
+  var a = path.split('\\'), b = other.split('\\'), i = 0;
+  while (i < a.length - 1 && a[i] === b[i]) i++;
+  var head = a.slice(0, i).join('\\') + '\\', mid = a.slice(i, -1).join('\\'), leaf = a[a.length - 1];
+  return '<span class="p-same">' + wbr(head) + '</span>' + (mid ? '<mark class="p-diff">' + wbr(mid) + '</mark>\\<wbr>' : '') + '<span class="p-leaf">' + wbr(leaf) + '</span>';
+}
+function disabled(f, d) {
+  if (st.status[f.id] === 'moved') return true;
+  if (d === 'move') return !f.dest;
+  if (d === 'link') return !(f.links || f.project);
+  return false;
+}
+function recommended(f) { return f.kind; }
+function keyOf(d) { return st.lang === 'tr' ? { move: 'T', link: 'B', hold: 'K', ignore: 'Y' }[d] : { move: 'M', link: 'L', hold: 'H', ignore: 'I' }[d]; }
+function statusOf(f) { return st.status[f.id] ? t(st.status[f.id]) : ''; }
+function pending() { return FILES.filter(function (f) { return !st.status[f.id]; }).length; }
+function tools() {
+  return '<div class="tools"><button class="tool" data-act="lang" data-k="lang" title="' + esc(t('lang')) + '" aria-label="' + esc(t('lang')) + '"><span class="' + (st.lang === 'tr' ? 'on' : '') + '">TR</span><span class="' + (st.lang === 'en' ? 'on' : '') + '">EN</span></button>' +
+    '<button class="tool" data-act="theme" data-k="theme" title="' + esc(t('theme')) + '" aria-label="' + esc(t('theme')) + '">' + icon(st.theme === 'dark' ? 'sun' : 'moon', 16) + '</button></div>';
+}
+
+/* Dosya içeriğinin kurgusal önizlemesi. data-ev: gerekçe ile eşleşen nokta. */
+function preview(f) {
+  var tr = st.lang === 'tr', i, h = '';
+  if (f.prev === 'shot') {
+    for (i = 0; i < 14; i++) h += '<i style="height:' + [34, 52, 41, 66, 58, 74, 49, 83, 61, 70, 88, 64, 77, 92][i] + '%"></i>';
+    return '<div class="pv pv-app"><div class="pv-bar"><b data-ev="0">Kalibre</b><span data-ev="1">ATL-Panel</span></div><div class="pv-body"><div class="pv-side"><u></u><u></u><u></u><u></u></div><div class="pv-main"><div class="pv-kpi"><em>0,982</em><em>14 ms</em><em>OK</em></div><div class="pv-chart">' + h + '</div></div></div></div>';
+  }
+  if (f.prev === 'error') return '<div class="pv pv-app"><div class="pv-bar"><b data-ev="0">Kalibre</b><span data-ev="2">—</span></div><div class="pv-err"><div>' + icon('warn', 28) + '<strong>' + (tr ? 'Bağlantı kurulamadı' : 'Connection failed') + '</strong><code>E-204 · COM3</code></div></div></div>';
+  if (f.prev === 'guide') return '<div class="pv pv-page"><small data-ev="1">Atlas · Meridyen</small><h4 data-ev="0">' + (tr ? 'Kalibre Kurulum Kılavuzu' : 'Kalibre Setup Guide') + '</h4><p>1. ' + (tr ? 'Kurulum paketini açın.' : 'Open the setup package.') + '</p><u></u><u></u><p>2. ' + (tr ? 'Cihaz bağlantısını seçin.' : 'Choose the device connection.') + '</p><u></u><u></u><u></u><p>3. ' + (tr ? 'Deneme ölçümü yapın.' : 'Run a test measurement.') + '</p><u></u></div>';
+  if (f.prev === 'doc') return '<div class="pv pv-page"><small>12.2026</small><h4 data-ev="0">' + (tr ? 'Atlas toplantı notları' : 'Atlas meeting notes') + '</h4><p data-ev="1">' + (tr ? 'Katılanlar: D. Örnek, E. Deneme' : 'Present: D. Sample, E. Test') + '</p><u></u><u></u><u></u><p>' + (tr ? 'Sonraki adımlar' : 'Next steps') + '</p><u></u><u></u></div>';
+  if (f.prev === 'code') return '<div class="pv pv-code"><div><i>1</i># <span data-ev="1">Meridyen</span></div><div><i>2</i>param([string]$Cikti)</div><div><i>3</i></div><div><i>4</i>$veri = Import-Csv .\\olcum.csv</div><div><i>5</i>$ozet = $veri | Group-Object tur</div><div><i>6</i>$ozet | Export-Csv $Cikti</div><div><i>7</i></div><div data-ev="0"><i>8</i># repo: meridyen-araclar/.git</div></div>';
+  if (f.prev === 'palette') {
+    var c = ['#14323f', '#1f6f78', '#4aa5a0', '#a8d5c2', '#f2d694', '#e59a4f', '#b4533c', '#5b2a33'];
+    for (i = 0; i < c.length; i++) h += '<i style="background:' + c[i] + '"><span>' + c[i].toUpperCase() + '</span></i>';
+    return '<div class="pv pv-pal" data-ev="1"><b data-ev="0">Meridyen</b><div>' + h + '</div></div>';
+  }
+  var cells = ['', 'A', 'B', 'C', '1', 'x', 'y', 'z', '2', '14', '9', '23', '3', '11', '7', '18', '4', '16', '12', '28', '5', '8', '5', '13'];
+  for (i = 0; i < cells.length; i++) h += '<span>' + cells[i] + '</span>';
+  return '<div class="pv pv-sheet" data-ev="1">' + h + '</div>';
+}
+
+var RENDER;
+function render() {
+  var keep = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-k');
+  document.documentElement.setAttribute('data-theme', st.theme);
+  document.documentElement.lang = st.lang;
+  document.title = DIRNAME + ' · ' + t('inbox');
+  var app = document.getElementById('app');
+  app.innerHTML = RENDER();
+  var el = null;
+  if (st.confirm) {
+    el = (keep && app.querySelector('[role=dialog] [data-k="' + keep + '"]')) || app.querySelector('[data-act=cancel]');
+  } else if (keep) el = app.querySelector('[data-k="' + keep + '"]');
+  if (el) el.focus({ preventScroll: true });
+  var on = app.querySelector('.is-sel'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  st.changed = false;
+}
+function select(i) { st.sel = Math.max(0, Math.min(FILES.length - 1, i)); st.changed = true; render(); }
+function decide(d) {
+  var f = cur();
+  if (disabled(f, d)) return;
+  if (d === 'move') { st.confirm = true; st.back = 'd-move'; render(); return; }
+  st.status[f.id] = { link: 'linked', hold: 'held', ignore: 'ignored' }[d];
+  render();
+}
+function closeConfirm(done) {
+  if (done) st.status[cur().id] = 'moved';
+  st.confirm = false; render();
+  var b = document.querySelector('[data-k="d-move"]'); if (b && !b.disabled) b.focus();
+}
+function act(a) {
+  var p = a.split(':');
+  if (p[0] === 'sel') select(+p[1]);
+  else if (p[0] === 'decide') decide(p[1]);
+  else if (p[0] === 'cancel') closeConfirm(false);
+  else if (p[0] === 'confirm') { if (!cur().conflict) closeConfirm(true); }
+  else if (p[0] === 'theme') { st.theme = st.theme === 'dark' ? 'light' : 'dark'; st.forced = true; render(); }
+  else if (p[0] === 'lang') { st.lang = st.lang === 'tr' ? 'en' : 'tr'; render(); }
+}
+function start(fn) {
+  RENDER = fn;
+  var q = {}; location.hash.slice(1).split('&').forEach(function (s) { var p = s.split('='); q[p[0]] = p[1]; });
+  if (q.lang) st.lang = q.lang;
+  if (q.sel) st.sel = +q.sel;
+  if (q.theme) st.forced = true;
+  st.theme = q.theme || (mq.matches ? 'dark' : 'light');
+  if (q.confirm) st.confirm = true;
+  var onScheme = function (e) { if (!st.forced) { st.theme = e.matches ? 'dark' : 'light'; render(); } };
+  if (mq.addEventListener) mq.addEventListener('change', onScheme);
+  document.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (el && !el.disabled) act(el.getAttribute('data-act')); });
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (st.confirm) {
+      if (e.key === 'Escape') { e.preventDefault(); closeConfirm(false); }
+      if (e.key === 'Tab') {
+        var b = Array.prototype.slice.call(document.querySelectorAll('[role=dialog] button:not([disabled])'));
+        var i = b.indexOf(document.activeElement);
+        e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(st.sel + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(st.sel - 1); }
+    else ['move', 'link', 'hold', 'ignore'].forEach(function (d) { if (e.key.toLocaleUpperCase(st.lang) === keyOf(d) || e.key.toUpperCase() === keyOf(d)) { e.preventDefault(); decide(d); } });
+  });
+  var hover = function (e, on) {
+    var el = e.target.closest('[data-why]');
+    if (el) document.querySelectorAll('[data-ev="' + el.getAttribute('data-why') + '"]').forEach(function (n) { n.classList.toggle('lit', on); });
+    var d = e.target.closest('[data-peek]');
+    if (d) document.getElementById('app').setAttribute('data-peeking', on && !d.disabled ? d.getAttribute('data-peek') : '');
+  };
+  ['mouseover', 'focusin'].forEach(function (n) { document.addEventListener(n, function (e) { hover(e, true); }); });
+  ['mouseout', 'focusout'].forEach(function (n) { document.addEventListener(n, function (e) { hover(e, false); }); });
+  render();
+}
+var DIRNAME = 'Manşet + Rota';
+(function () {
+  var add = {
+    headMove: T('Bu dosyanın yeri {0} klasörü gibi görünüyor.', 'This file seems to belong in {0}.'),
+    headLink2: T('Yerinde kalsın; {0} ve {1} ikisine de bağlansın.', 'Leave it where it is and link it to both {0} and {1}.'),
+    headLink1: T('Taşınmasın; {0} koleksiyonuna bağlansın.', 'Do not move it; link it to {0}.'),
+    headUnsure: T('{0} mı, {1} mi? Henüz belli değil; bekletmek daha doğru.', '{0} or {1}? Not clear yet; better to hold it.'),
+    headNone: T('Bu dosya için bir yer önermiyorum.', 'I have no place to suggest for this file.'),
+    headVersion: T('Bu, eski dosyanın yeni hali mi?', 'Is this the new version of the old file?'),
+    headAuto: T('Bağlar yeni hale sormadan aktarıldı.', 'Links were carried over to the new version without asking.'),
+    version: T('Yeni hali mi?', 'New version?'), versionKicker: T('Bağlı dosya değişti', 'A linked file changed'),
+    autoKicker: T('Otomatik aktarım', 'Automatic carry-over'), slice2: T('Taslak · Dilim 2', 'Draft · Slice 2'),
+    verYes: T('Evet, yeni hali', 'Yes, new version'), verNo: T('Hayır, ayrı dosya', 'No, separate file'), verLater: T('Sonra sor', 'Ask later'),
+    relinked: T('Bağlar aktarıldı', 'Links carried over'), separate: T('Ayrı dosya', 'Separate file'), autoDone: T('Otomatik aktarıldı', 'Carried over'),
+    undo: T('Geri al', 'Undo'), autoOff: T('Bu klasörde sormaya dön', 'Ask again in this folder'),
+    newVersion: T('Yeni hali', 'New version'), oldVersion: T('Eski hali (uygulamadaki kayıt)', 'Old version (app record)'),
+    oldGone: T('Eski içerik diskte yok; uygulama yalnız kaydını tutuyor.', 'The old content is no longer on disk; the app only keeps its record.'),
+    willMove: T('Onaylarsanız bağ yeni hale geçer.', 'If you confirm, the link moves to the new version.'),
+    didMove: T('Bağ artık yeni hali gösteriyor.', 'The link now points to the new version.'),
+    autoFolder: T('{0} klasöründe sormadan aktar', 'Carry over without asking in folder {0}'),
+    autoColl: T('Bu koleksiyonda sormadan aktar', 'Carry over without asking in this collection'),
+    autoNote: T('Sonraki değişiklikte geçerli olur. Yalnız bağları etkiler, dosya taşımaz.', 'Applies from the next change. Affects links only, never moves files.'),
+    linkOnly: T('Bağlantı eklenir, dosya taşınmaz.', 'A link is added; the file does not move.')
+  };
+  for (var k in add) S[k] = add[k];
+  FILES.splice(4, 0,
+    { id: 8, name: 'Atlas ölçüm planı.xlsx', ext: 'XLSX', size: 61, time: '15:20', day: 0, level: 'strong', kind: 'version', dir: DESK, dest: null, links: ['Atlas', 'Meridyen'], prev: 'sheet',
+      old: { size: 58, date: T('14.12.2026 09:15', '12/14/2026 9:15 AM') },
+      why: [
+        { src: T('Konum ve ad', 'Location and name'), t: T('Aynı klasörde, aynı adla kaydedildi.', 'Saved in the same folder under the same name.') },
+        { src: T('Bağlar', 'Links'), t: T('Eski hali Atlas ve Meridyen’e bağlıydı.', 'The old version was linked to Atlas and Meridyen.') },
+        { src: T('Değişiklik', 'Change'), t: T('İçerik ve boyut değişti.', 'Content and size changed.') }
+      ] },
+    { id: 9, name: 'Meridyen bütçe.xlsx', ext: 'XLSX', size: 33, time: '12:40', day: 0, level: 'strong', kind: 'auto', dir: DESK + '\\Bütçeler', dest: null, links: ['Meridyen'], prev: 'sheet',
+      old: { size: 31, date: T('18.12.2026 16:02', '12/18/2026 4:02 PM') },
+      why: [
+        { src: T('Konum ve ad', 'Location and name'), t: T('Aynı klasörde, aynı adla kaydedildi.', 'Saved in the same folder under the same name.') },
+        { src: T('Ayarınız', 'Your setting'), t: T('Bütçeler klasöründe sormadan aktarma açık.', 'Carry-over without asking is on for folder Bütçeler.') }
+      ] });
+})();
+var autoOn = { 'f:Bütçeler': true };
+st.status[9] = 'autoDone';
+var baseDisabled = disabled;
+disabled = function (f, d) { return f.kind === 'version' || f.kind === 'auto' ? true : baseDisabled(f, d); };
+
+function fmt(key, args) { return esc(t(key)).replace(/\{(\d)\}/g, function (m, i) { return '<b>' + esc(args[+i]) + '</b>'; }); }
+function headline(f) {
+  if (f.kind === 'version') return t('headVersion');
+  if (f.kind === 'auto') return t('headAuto');
+  if (f.dest) return fmt('headMove', [f.dest.split('\\').slice(-2).join('\\')]);
+  if (f.links) return fmt(f.links.length > 1 ? 'headLink2' : 'headLink1', f.links);
+  if (f.level === 'unsure') return fmt('headUnsure', f.maybe);
+  return t('headNone');
+}
+function tone(f) { return f.kind === 'link' || f.kind === 'version' || f.kind === 'auto' ? 'link' : f.level; }
+function label(f) { return f.kind === 'version' ? t('version') : f.kind === 'auto' ? t('autoDone') : f.kind === 'link' ? t('link') : t(f.level); }
+function shortTo(f) {
+  if (f.dest) return '→ ' + esc(f.dest.split('\\').slice(-2).join('\\'));
+  if (f.links) return f.links.join(' + ');
+  return t('stays');
+}
+function sw(key, text) { return '<button class="sw" role="switch" aria-checked="' + !!autoOn[key] + '" data-auto="' + key + '" data-k="sw-' + key + '"><i></i><span>' + text + '</span></button>'; }
+DIRNAME = 'Hat 2';
+(function () {
+  var add = {
+    of: T('{0} / {1} karar verildi', '{0} of {1} decided'), queueDone: T('Karar verilenler ({0})', 'Decided ({0})'), queueBack: T('Bekleyenlere dön', 'Back to pending'),
+    replay: T('İlk açılışı göster', 'Show first run'), count: T('dosya', 'files'), willLink: T('Bağlanır, yerinde kalır', 'Linked, stays in place'), willMoveTo: T('Taşınır (onay ister)', 'Moves (asks first)'),
+    linkHere: T('Buraya bağla', 'Link here'), dropLink: T('Bırak: bağla, yerinde kalır', 'Drop: link, stays in place'), dropMove: T('Bırak: taşı (onay ister)', 'Drop: move (asks first)'),
+    dragHint: T('Koleksiyona sürükleyip bırakın', 'Drag onto a collection'), maybeHere: T('Olabilir; emin değil', 'Possible; not sure'),
+    nowhere: T('Hat burada bitiyor: dosya kutuda kalır. İsterseniz bir koleksiyona sürükleyin.', 'The line ends here: the file stays in the inbox. Drag it onto a collection if you like.'),
+    undoKey: T('Geri al', 'Undo'), undoMoveTitle: T('Geri taşımayı onayla', 'Confirm moving back'), undoMoveBtn: T('Geri taşı', 'Move back'),
+    nothingYet: T('Kararınız burada görünür; Z ile geri alınır.', 'Your decision shows here; press Z to undo.'),
+    keysHelp: T('gezin', 'navigate'), keysUndo: T('geri al', 'undo'),
+    zeroTitle: T('Kutu boş.', 'Inbox clear.'), zeroBody: T('Her dosya için kararınız alındı. Yenisi gelince burada görünür.', 'You have decided on every file. New ones will show up here.'),
+    zMoved: T('taşındı', 'moved'), zLinked: T('bağlandı', 'linked'), zHeld: T('bekliyor', 'on hold'), zIgnored: T('yok sayıldı', 'ignored'), zShow: T('Karar verilenleri göster', 'Show decided files'), zReset: T('Taslağı baştan başlat', 'Restart the mockup'),
+    firstTitle: T('Dosyalarınızı her zamanki gibi bırakın.', 'Drop your files the way you always do.'),
+    firstBody: T('Neyin nereye ait olabileceğini gösterelim; kararı siz verin.', 'We show where each one may belong; you decide.'),
+    firstDesk: T('Masaüstü', 'Desktop'), firstImport: T('Şu an duran dosyaları da kutuya al', 'Also bring in the files already there'),
+    firstGo: T('İzlemeye başla', 'Start watching'), firstOther: T('Başka klasör seç', 'Choose another folder'),
+    vow1: T('Onayınız olmadan taşınmaz', 'Nothing moves without your OK'), vow2: T('Üzerine yazılmaz', 'Nothing is overwritten'), vow3: T('İçerik dışarı gönderilmez', 'Content never leaves this PC'),
+    readOnly: T('Salt okundu, çalıştırılmadı', 'Read only, never run'),
+    targetChanged: T('Hedef klasör değişti', 'The target folder changed'),
+    targetChangedNote: T('Önizlemeden sonra hedef klasör ya da klasör bağlantısı (junction) değişti. Hiçbir dosya taşınmadı. Vazgeçip planı yeniden açın.', 'After this preview, the target folder or a folder link (junction) changed. Nothing was moved. Cancel and open the plan again.'),
+    previewedPath: T('Önizlenen yeni yol (artık geçerli değil)', 'Previewed new path (no longer valid)')
+  };
+  for (var k in add) S[k] = add[k];
+})();
+var START = JSON.stringify({ f: FILES, a: autoOn });
+st.to = {}; st.hist = []; st.showDone = false; st.first = false; st.zero = false; st.imported = false; st.stale = false; st.staleShown = false;
+var busy = false, justAdvanced = 0, BASE = { Atlas: 12, Meridyen: 8 }, COLL = ['Atlas', 'Meridyen'];
+var still = function () { return window.NOANIM || window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+function tx(k) { var a = arguments; return t(k).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+function isPending(f) { return !st.status[f.id]; }
+function visible() { return FILES.filter(function (f) { return st.showDone ? (st.status[f.id] && f.kind !== 'auto') : (isPending(f) || f.kind === 'auto'); }); }
+
+/* ---------- önizleme: gerekçe, dosyanın üzerinde yerinde işaretlenir ---------- */
+function tx_(x, y, s, size, weight, cls, fam) { return '<text class="svgt' + (cls ? ' ' + cls : '') + '" x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' + (weight || 400) + '"' + (fam ? ' style="font-family:' + fam + '"' : '') + '>' + esc(s) + '</text>'; }
+function mark(n, x, y, w, h, inner) { return '<g class="mk" data-ev="' + (n - 1) + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>' + inner + '<rect class="tag" x="' + (x + w - 2) + '" y="' + (y - 12) + '" width="18" height="18" style="fill:var(--ink)"/><text class="tagt" x="' + (x + w + 3.500) + '" y="' + (y + 1.500) + '">' + n + '</text></g>'; }
+function mt(x, y, s, size, weight, fam) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' + (weight || 400) + '" style="font-family:' + (fam || "'Segoe UI'") + '">' + esc(s) + '</text>'; }
+function rc(x, y, w, h, fill, extra) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+function bars(x, y, ws) { return ws.map(function (w, i) { return rc(x, y + i * 16, w, 6, 'var(--pvline)', ' rx="3"'); }).join(''); }
+preview = function (f) {
+  var tr = st.lang === 'tr', h = rc(0, 0, 640, 420, 'var(--pv)'), i, mono = "'Cascadia Mono',Consolas,monospace", serif = "'Sitka Text',Cambria,serif";
+  if (f.prev === 'shot' || f.prev === 'error') {
+    h += rc(0, 0, 640, 46, 'var(--pvdim)') + rc(0, 46, 640, 1, 'var(--pvline)') + mark(1, 16, 11, 82, 25, mt(24, 30, 'Kalibre', 17, 700));
+    h += tx_(126, 29, tr ? 'Ölçüm oturumu' : 'Measurement session', 12, 400, 'svgm');
+    h += f.prev === 'shot' ? mark(2, 498, 12, 92, 23, mt(508, 28, 'ATL-Panel', 13, 700)) : '<g data-ev="2">' + rc(498, 12, 92, 23, 'none', ' stroke="var(--pvmute)" stroke-dasharray="4 3"') + tx_(538, 28, '—', 12, 400, 'svgm') + '</g>';
+  }
+  if (f.prev === 'shot') {
+    h += rc(0, 47, 132, 373, 'var(--pvdim)');
+    (tr ? ['KANALLAR', 'Kanal A', 'Kanal B', 'Sıcaklık', 'Rapor'] : ['CHANNELS', 'Channel A', 'Channel B', 'Temperature', 'Report']).forEach(function (s, n) { h += (n === 1 ? rc(8, 62 + n * 28, 116, 24, 'var(--pvline)') : '') + tx_(18, 78 + n * 28, s, n ? 12 : 10, n === 1 ? 700 : 400, n ? '' : 'svgm'); });
+    [['0,982', tr ? 'Doğrusallık' : 'Linearity'], ['14 ms', tr ? 'Gecikme' : 'Latency'], ['21,4 °C', tr ? 'Sıcaklık' : 'Temperature']].forEach(function (k, n) { var x = 150 + n * 160; h += rc(x, 62, 148, 66, 'none', ' stroke="var(--pvline)"') + tx_(x + 12, 82, k[1], 11, 400, 'svgm') + tx_(x + 12, 114, k[0], 27, 400, '', serif); });
+    for (i = 0; i < 5; i++) h += rc(150, 160 + i * 34, 468, 1, 'var(--pvline)');
+    var d = [280, 262, 270, 232, 240, 214, 226, 196, 204, 176, 188, 168, 176, 158].map(function (y, n) { return (n ? 'L' : 'M') + (150 + n * 36) + ' ' + y; }).join(' ');
+    h += '<path d="' + d + ' L618 296 L150 296Z" fill="var(--pvacc)" opacity=".12"/><path d="' + d + '" fill="none" stroke="var(--pvacc)" stroke-width="3"/><circle cx="618" cy="158" r="5" fill="var(--pvacc)"/>';
+    (tr ? ['KANAL', 'ÖLÇÜLEN', 'SAPMA', 'DURUM'] : ['CHANNEL', 'MEASURED', 'DRIFT', 'STATE']).forEach(function (s, n) { h += tx_(150 + n * 122, 320, s, 10, 700, 'svgm'); });
+    [['A-01', '4,998 V', '−0,002', 'OK'], ['A-02', '5,003 V', '+0,003', 'OK'], ['B-01', '12,011 V', '+0,011', 'OK']].forEach(function (r, n) { h += rc(150, 330 + n * 28, 468, 1, 'var(--pvline)'); r.forEach(function (c, m) { h += tx_(150 + m * 122, 349 + n * 28, c, 12, 400, '', mono); }); });
+  } else if (f.prev === 'error') {
+    h += rc(0, 47, 640, 373, 'var(--pvdim)') + bars(36, 82, [210, 160, 190]) + rc(150, 130, 340, 184, 'var(--pv)', ' stroke="var(--pvline)"') + rc(150, 130, 340, 6, 'var(--danger)');
+    h += '<path d="M320 160l20 34h-40z M320 172v10 M320 188v1" fill="none" stroke="var(--danger)" stroke-width="3"/>';
+    h += '<g text-anchor="middle">' + tx_(320, 224, tr ? 'Bağlantı kurulamadı' : 'Connection failed', 19, 700) + tx_(320, 250, 'E-204 · COM3', 13, 400, 'svgm', mono) + '</g>' + rc(268, 272, 104, 28, 'none', ' stroke="var(--pvmute)"') + '<g text-anchor="middle">' + tx_(320, 291, tr ? 'Yeniden dene' : 'Retry', 12, 600) + '</g>';
+  } else if (f.prev === 'guide') {
+    h += rc(0, 0, 14, 420, 'var(--pvacc)') + mark(2, 48, 30, 122, 22, mt(54, 46, 'Atlas · Meridyen', 13, 600));
+    h += mark(1, 48, 72, 100, 36, mt(54, 100, 'Kalibre', 28, 400, serif)) + tx_(176, 100, tr ? 'Kurulum Kılavuzu' : 'Setup Guide', 28, 400, '', serif) + rc(48, 126, 544, 2, 'var(--pvink)');
+    (tr ? ['Kurulum paketini açın.', 'Cihaz bağlantısını seçin.', 'Deneme ölçümü yapın.'] : ['Open the setup package.', 'Choose the device connection.', 'Run a test measurement.']).forEach(function (s, n) { var y = 162 + n * 82; h += tx_(48, y + 4, '' + (n + 1), 30, 400, 'svgm', serif) + tx_(92, y, s, 15, 700) + bars(92, y + 14, [500, 440, 320]); });
+  } else if (f.prev === 'doc') {
+    h += rc(70, 0, 1, 420, 'var(--pvline)') + tx_(96, 46, tr ? '18 Aralık 2026' : 'December 18, 2026', 12, 400, 'svgm') + mark(1, 92, 60, 82, 40, mt(98, 91, 'Atlas', 30, 400, serif)) + tx_(202, 91, tr ? 'toplantı notları' : 'meeting notes', 30, 400, '', serif);
+    h += mark(2, 92, 120, 290, 24, mt(98, 137, tr ? 'Katılanlar: D. Örnek, E. Deneme' : 'Present: D. Sample, E. Test', 14, 600)) + bars(96, 166, [480, 450, 470, 300]) + tx_(96, 254, tr ? 'Sonraki adımlar' : 'Next steps', 17, 400, '', serif);
+    for (i = 0; i < 3; i++) h += rc(96, 272 + i * 34, 14, 14, 'none', ' stroke="var(--pvmute)"') + bars(122, 276 + i * 34, [[380, 320, 410][i]]);
+  } else if (f.prev === 'code') {
+    var L0 = [['# '], ['param([string]$Cikti)'], [''], ['$veri = Import-Csv .\\olcum.csv'], ['$ozet = $veri | Group-Object tur'], ['$ozet | Export-Csv $Cikti'], [''], ['']];
+    h += rc(0, 0, 640, 40, 'var(--pvdim)') + mark(1, 16, 9, 196, 22, mt(22, 25, 'meridyen-araclar/.git', 12, 600, mono)) + '<g data-ev="2">' + tx_(430, 25, t('readOnly'), 11, 400, 'svgm') + '</g>';
+    L0.forEach(function (l, n) { h += tx_(20, 76 + n * 32, '' + (n + 1), 12, 400, 'svgm', mono) + tx_(56, 76 + n * 32, l[0], 14, 400, '', mono); });
+    h += mark(2, 74, 61, 84, 22, mt(80, 77, 'Meridyen', 14, 700, mono));
+  } else if (f.prev === 'palette') {
+    var c = ['#14323f', '#1f6f78', '#4aa5a0', '#a8d5c2', '#f2d694', '#e59a4f', '#b4533c', '#5b2a33'];
+    h += mark(1, 30, 22, 134, 38, mt(38, 51, 'Meridyen', 28, 400, serif)) + tx_(192, 51, tr ? 'renk paleti' : 'colour palette', 28, 400, '', serif);
+    h += '<g data-ev="1">'; c.forEach(function (col, n) { var x = 30 + (n % 4) * 148, y = 82 + Math.floor(n / 4) * 160; h += rc(x, y, 136, 118, col) + tx_(x, y + 138, col.toUpperCase(), 12, 400, 'svgm', mono); }); h += '</g>';
+  } else {
+    var cols = [0, 48, 246, 444, 640];
+    h += rc(0, 0, 640, 34, 'var(--pvdim)');
+    ['', 'A', 'B', 'C'].forEach(function (s, n) { h += tx_(cols[n] + 20, 22, s, 12, 700, 'svgm'); });
+    [['x', 'y', 'z'], ['14', '9', '23'], ['11', '7', '18'], ['16', '12', '28'], ['8', '5', '13'], ['19', '4', '23'], ['7', '7', '14']].forEach(function (r, n) { var y = 34 + n * 48; h += rc(0, y, 640, 1, 'var(--pvline)') + tx_(16, y + 30, '' + (n + 1), 12, 400, 'svgm'); r.forEach(function (s, m) { h += tx_(cols[m + 1] + 20, y + 30, s, 15, 400, '', mono); }); });
+    for (i = 1; i < 4; i++) h += rc(cols[i], 0, 1, 420, 'var(--pvline)');
+  }
+  return '<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(f.name) + '">' + h + '</svg>';
+};
+
+/* ---------- hedefler ---------- */
+function targetsOf(f) {
+  if (f.dest) return [{ c: f.project, k: 'move' }];
+  if (f.links) return f.links.map(function (c) { return { c: c, k: 'link' }; });
+  if (f.maybe) return f.maybe.map(function (c) { return { c: c, k: 'maybe' }; });
+  return [];
+}
+function countOf(c) { return BASE[c] + FILES.filter(function (f) { return (st.status[f.id] === 'moved' || st.status[f.id] === 'linked') && (st.to[f.id] || []).indexOf(c) >= 0; }).length; }
+function station(f, c) {
+  var tg = targetsOf(f).filter(function (x) { return x.c === c; })[0], k = tg ? tg.k : 'off', ver = f.kind === 'version' || f.kind === 'auto';
+  var linkedHere = (st.to[f.id] || []).indexOf(c) >= 0 && st.status[f.id] === 'linked';
+  var what = '';
+  if (k === 'move') what = '<div class="what"><strong>' + icon('move', 15) + t('willMoveTo') + '</strong><code>' + diffPath(destFull(f), full(f)) + '</code></div>';
+  if (k === 'link') what = '<div class="what"><strong>' + icon(linkedHere ? 'check' : 'link', 15) + (ver ? t(f.kind === 'auto' || st.status[f.id] === 'relinked' ? 'didMove' : 'willMove') : linkedHere ? t('linked') : t('willLink')) + '</strong></div>';
+  if (k === 'maybe') what = '<div class="what">' + t('maybeHere') + '</div>';
+  if (ver && tg) what += sw('c:' + c, t('autoColl'));
+  else if (!ver && st.status[f.id] !== 'moved' && !linkedHere) what += '<button class="lbtn" data-linkto="' + c + '" data-k="l-' + c + '" aria-label="' + t('linkHere') + ': ' + c + '">' + icon('link', 13) + t('linkHere') + '</button>';
+  var drops = ver || st.status[f.id] === 'moved' ? '' : '<div class="drops">' + (k === 'move' ? '<div class="drop mv" data-drop="move">' + icon('move', 18) + t('dropMove') + '</div>' : '') + '<div class="drop" data-drop="link:' + c + '">' + icon('link', 18) + t('dropLink') + '</div></div>';
+  return '<section class="station ' + k + '" data-st="' + c + '"><i class="node"></i><small>' + t('collection') + '</small><h3>' + c + '</h3><div class="count"><b>' + countOf(c) + '</b> ' + t('count') + '</div>' + shelf(c) + what + drops + '</section>';
+}
+
+/* ---------- karar akışı ---------- */
+function nextAfter(i) {
+  for (var k = 1; k <= FILES.length; k++) { var j = (i + k) % FILES.length; if (isPending(FILES[j])) return j; }
+  return -1;
+}
+function commit(f, status, to) {
+  if (busy) return;
+  st.hist.push({ id: f.id, prev: st.status[f.id], to: st.to[f.id], status: status, kind: f.kind });
+  var from = st.sel;
+  var finish = function () {
+    busy = false; st.status[f.id] = status; if (to) st.to[f.id] = to;
+    var j = nextAfter(from);
+    if (j < 0) { st.zero = true; st.showDone = false; } else { st.sel = j; }
+    st.changed = true; justAdvanced = Date.now(); render();
+    (to || []).forEach(function (c) { var n = document.querySelector('[data-st="' + c + '"]'); if (n) n.classList.add('ping'); });
+  };
+  var paths = (to || []).map(function (c) { return document.querySelector('.wire path[data-c="' + c + '"]'); }).filter(Boolean);
+  if (still()) return finish();
+  busy = true; fly(f, paths, finish);
+}
+/* Dosya, hat boyunca hedefe akar. WPF karşılığı: MatrixAnimationUsingPath. */
+function fly(f, paths, done) {
+  var sheet = document.querySelector('.sheet'), box = document.querySelector('.body').getBoundingClientRect(), sb = sheet.getBoundingClientRect();
+  var list = paths.length ? paths : [null];
+  var els = list.map(function () { var e = document.createElement('div'); e.className = 'flyer'; e.textContent = f.ext; document.body.appendChild(e); return e; });
+  sheet.style.opacity = '.25';
+  var t0 = performance.now(), ran = false;
+  var end = function () { if (ran) return; ran = true; els.forEach(function (e) { e.remove(); }); done(); };
+  (function frame(now) {
+    var p = Math.max(0, Math.min(1, (now - t0) / 560)), q = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    els.forEach(function (e, i) {
+      var pt;
+      if (list[i]) { var a = list[i].getPointAtLength(list[i].getTotalLength() * q); pt = { x: a.x + box.left, y: a.y + box.top }; }
+      else pt = { x: sb.left + sb.width / 2, y: sb.top + sb.height / 2 + q * 160 };
+      e.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px) scale(' + (1.25 - q * .7) + ')';
+      e.style.opacity = list[i] ? 1 : 1 - q;
+    });
+    if (p < 1 && !ran) requestAnimationFrame(frame); else end();
+  })(t0);
+  setTimeout(end, 900);
+}
+decide = function (d) {
+  var f = cur();
+  if (st.zero || st.first || busy || disabled(f, d)) return;
+  if (d === 'move') { st.confirm = 'move'; st.stale = false; render(); return; }
+  if (d === 'link') return commit(f, 'linked', f.links || [f.project]);
+  commit(f, d === 'hold' ? 'held' : 'ignored', null);
+};
+/* Geri taşıma da bir taşımadır: ayrıca onay ister. */
+function undo() {
+  if (busy || st.confirm || !st.hist.length) return;
+  var h = st.hist[st.hist.length - 1];
+  var i = FILES.findIndex(function (f) { return f.id === h.id; });
+  if (h.status === 'moved') { st.sel = i; st.zero = false; st.stale = false; st.confirm = 'back'; render(); return; }
+  revert();
+}
+function revert() {
+  var h = st.hist.pop(), i = FILES.findIndex(function (f) { return f.id === h.id; });
+  if (h.prev) st.status[h.id] = h.prev; else delete st.status[h.id];
+  st.to[h.id] = h.to; FILES[i].kind = h.kind; st.sel = i; st.zero = false; st.showDone = !!h.prev && h.kind !== 'auto'; st.changed = true; justAdvanced = Date.now(); render();
+}
+closeConfirm = function (done) {
+  var mode = st.confirm, f = cur(); st.confirm = false; st.stale = false; render();
+  if (!done) { var b = document.querySelector(mode === 'back' ? '[data-undo]' : '[data-k="d-move"]'); if (b && !b.disabled) b.focus(); return; }
+  if (mode === 'back') revert(); else commit(f, 'moved', [f.project]);
+};
+/* Taslakta yeniden doğrulamanın başarısız olduğu durum: renk paleti dosyası, ilk denemede. */
+act = (function (base) {
+  return function (a) {
+    if (a === 'confirm') {
+      if (st.confirm === 'move' && cur().conflict) return;
+      if (st.confirm === 'move' && cur().id === 6 && !st.staleShown) { st.stale = st.staleShown = true; render(); document.querySelector('[data-act=cancel]').focus(); return; }
+      if (st.stale) return;
+      return closeConfirm(true);
+    }
+    return base(a);
+  };
+})(act);
+select = function (i) { if (busy) return; st.sel = i; st.changed = true; st.zero = false; render(); };
+function move(n) { var v = visible(); if (!v.length) return; var i = v.indexOf(cur()); i = i < 0 ? 0 : Math.max(0, Math.min(v.length - 1, i + n)); select(FILES.indexOf(v[i])); }
+function reset() {
+  var s = JSON.parse(START); FILES.length = 0; s.f.forEach(function (f) { FILES.push(f); }); autoOn = s.a;
+  st.status = { 9: 'autoDone' }; st.to = {}; st.hist = []; st.sel = 0; st.zero = false; st.showDone = false; st.confirm = false; st.stale = false; st.staleShown = false; st.changed = true;
+}
+
+/* Yakalama aşaması: ok tuşları kuyrukta gezer, basılı tutulan tuş karar tekrarlamaz. */
+document.addEventListener('keydown', function (e) {
+  if (st.first || st.confirm) return;
+  var k = e.key.toLowerCase();
+  if (k === 'z' && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) undo(); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (/^Arrow/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); move(e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1); return; }
+  var isDecision = ['move', 'link', 'hold', 'ignore'].some(function (d) { return e.key.toUpperCase() === keyOf(d); });
+  if (isDecision && (e.repeat || Date.now() - justAdvanced < 350)) e.stopImmediatePropagation();
+}, true);
+document.addEventListener('click', function (e) {
+  var q = function (a) { return e.target.closest('[' + a + ']'); }, n;
+  if (q('data-undo')) return undo();
+  if ((n = q('data-linkto'))) return commit(cur(), 'linked', [n.getAttribute('data-linkto')]);
+  if ((n = q('data-auto'))) { var key = n.getAttribute('data-auto'); autoOn[key] = !autoOn[key]; st.changed = false; return render(); }
+  if ((n = q('data-ver')) && !n.disabled) {
+    var f = cur(), a = n.getAttribute('data-ver');
+    if (a === 'yes') return commit(f, 'relinked', f.links);
+    if (a === 'no') return commit(f, 'separate', null);
+    if (a === 'later') return commit(f, 'held', null);
+    if (a === 'undo') { f.kind = 'version'; delete st.status[f.id]; justAdvanced = Date.now(); }
+    if (a === 'off') autoOn['f:' + f.dir.split('\\').pop()] = false;
+    return render();
+  }
+  if (q('data-done')) { st.showDone = !st.showDone; st.zero = false; var v = visible(); if (v.length) st.sel = FILES.indexOf(v[0]); else if (nextAfter(-1) < 0) { st.zero = true; st.showDone = false; } else st.sel = nextAfter(-1); st.changed = true; return render(); }
+  if (q('data-replay')) { st.first = true; return render(); }
+  if (q('data-go')) { reset(); st.first = false; return render(); }
+  if (q('data-reset')) { reset(); return render(); }
+});
+/* Sürükle-bırak: kaldır → hat elinize bağlanır → hedefe kenetlenir → bırak. Vazgeçince geri yaylanır. */
+(function () {
+  var add = {
+    resLink: T('Bırakınca {0} koleksiyonuna bağlanır; dosya yerinde kalır.', 'Drop to link it to {0}; the file stays where it is.'),
+    resMove: T('Bırakınca onay ekranı açılır; onaylamadan taşınmaz.', 'Drop to open the confirmation; nothing moves until you approve.'),
+    resNone: T('Bir koleksiyonun üzerine götürün.', 'Carry it over a collection.'),
+    escHint: T('Esc: vazgeç', 'Esc: cancel'), inSession: T('Bu oturumda eklenenler', 'Added in this session')
+  };
+  for (var k in add) S[k] = add[k];
+})();
+function shelf(c) {
+  var got = FILES.filter(function (f) { return (st.status[f.id] === 'moved' || st.status[f.id] === 'linked') && (st.to[f.id] || []).indexOf(c) >= 0; }).slice(-3);
+  if (!got.length) return '';
+  return '<div class="shelf" role="img" aria-label="' + t('inSession') + ': ' + got.map(function (f) { return esc(f.name); }).join(', ') + '">' + got.map(function (f) { return '<span aria-hidden="true">' + preview(f) + '</span>'; }).join('') + '</div>';
+}
+var drag = null;
+function canDrag(f) { return f.kind !== 'version' && f.kind !== 'auto' && st.status[f.id] !== 'moved'; }
+document.addEventListener('pointerdown', function (e) {
+  if (drag || busy || st.confirm || st.first || e.button !== 0) return;
+  var row = e.target.closest('.row'), sheet = e.target.closest('.sheet');
+  if (!row && !sheet) return;
+  var i = row ? +row.getAttribute('data-act').split(':')[1] : st.sel;
+  if (canDrag(FILES[i])) drag = { i: i, x: e.clientX, y: e.clientY, px: e.clientX, tilt: 0, g: null, zone: null };
+});
+function begin() {
+  if (drag.i !== st.sel || st.zero) { st.sel = drag.i; st.zero = false; st.changed = false; render(); }
+  var f = cur(), g = document.createElement('div');
+  g.className = 'carry'; g.innerHTML = '<div class="in"><div class="pic">' + preview(f) + '</div><b>' + esc(f.name) + '</b></div>';
+  var r = document.createElement('div'); r.className = 'result'; r.setAttribute('role', 'status');
+  document.body.appendChild(g); document.body.appendChild(r);
+  drag.g = g; drag.r = r; document.body.classList.add('dragging');
+  say(null);
+}
+function say(zone) {
+  var r = drag.r, mv = zone && zone.getAttribute('data-drop') === 'move';
+  r.className = 'result' + (zone ? (mv ? ' mv' : ' link') : '');
+  r.innerHTML = esc(!zone ? t('resNone') : mv ? t('resMove') : t('resLink').replace('{0}', zone.getAttribute('data-drop').split(':')[1])) + '<small>' + t('escHint') + '</small>';
+}
+/* Hat, seçili satırdan karta; kart bir hedefe kenetlenince hedef düğümüne uzanır. */
+function tether(x, y) {
+  var svg = document.querySelector('.wire'); if (!svg) return;
+  var B = svg.getBoundingClientRect(), row = document.querySelector('.row.is-sel');
+  var curve = function (a, b, c, d) { var m = Math.max(40, Math.abs(c - a) * .55); return 'M' + a + ' ' + b + 'C' + (a + m) + ' ' + b + ' ' + (c - m) + ' ' + d + ' ' + c + ' ' + d; };
+  var cx = x - B.left, cy = y - B.top, out = '';
+  if (row) { var a = row.getBoundingClientRect(); out += '<path class="tether' + (drag.zone ? (drag.zone.getAttribute('data-drop') === 'move' ? ' move' : ' link') : '') + '" d="' + curve(a.right - B.left, a.top - B.top + a.height / 2, drag.zone ? cx - 160 : cx - 30, cy + 10) + '"/>'; }
+  if (drag.zone) {
+    var n = drag.zone.closest('.station').querySelector('.node').getBoundingClientRect();
+    var mv = drag.zone.getAttribute('data-drop') === 'move';
+    out += '<path class="tether ' + (mv ? 'move' : 'link') + '" d="' + curve(cx - 50, cy + 10, n.left - B.left + n.width / 2, n.top - B.top + n.height / 2) + '"/>';
+  }
+  svg.classList.remove('draw'); svg.innerHTML = out;
+}
+document.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  if (!drag.g) { if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 8) return; begin(); }
+  e.preventDefault();
+  drag.tilt = still() ? 0 : Math.max(-7, Math.min(7, drag.tilt * .7 + (e.clientX - drag.px) * .35)); drag.px = e.clientX;
+  drag.g.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) rotate(' + drag.tilt + 'deg)';
+  var over = document.elementFromPoint(e.clientX, e.clientY); over = over && over.closest('[data-drop]');
+  if (over !== drag.zone) {
+    drag.zone = over;
+    document.querySelectorAll('[data-drop]').forEach(function (n) { n.classList.toggle('over', n === over); });
+    drag.g.classList.toggle('snap', !!over); drag.g.classList.toggle('mv', !!over && over.getAttribute('data-drop') === 'move');
+    say(over);
+  }
+  tether(e.clientX, e.clientY);
+});
+function clearDrag(d) { if (d.g) d.g.remove(); if (d.r) d.r.remove(); }
+function release(dropped) {
+  var d = drag; if (!d) return; drag = null;
+  if (!d.g) return;
+  var zone = dropped && d.zone;
+  document.body.classList.remove('dragging');
+  swallow = Date.now();
+  if (!zone) {
+    var done = function () { clearDrag(d); wires(); };
+    d.r.remove();
+    if (still()) return done();
+    var s = document.querySelector('.sheet').getBoundingClientRect();
+    d.g.classList.add('back'); d.g.classList.remove('snap'); d.g.style.transform = 'translate(' + (s.left + s.width / 2 - 66) + 'px,' + (s.top + s.height / 2 - 60) + 'px)';
+    wires(); setTimeout(done, 280); return;
+  }
+  var a = zone.getAttribute('data-drop').split(':');
+  var n = zone.closest('.station').querySelector('.node').getBoundingClientRect();
+  var apply = function () {
+    clearDrag(d); busy = false;
+    if (a[0] === 'move') { wires(); decide('move'); return; }
+    var was = window.NOANIM; window.NOANIM = true; commit(cur(), 'linked', [a[1]]); window.NOANIM = was;
+  };
+  document.querySelectorAll('[data-drop]').forEach(function (z) { z.classList.remove('over'); });
+  d.r.remove();
+  if (still()) return apply();
+  busy = true; d.g.classList.add('sink'); d.g.style.transform = 'translate(' + (n.left + 30) + 'px,' + (n.top + 10) + 'px) scale(.1)'; d.g.style.opacity = '0';
+  setTimeout(apply, 250);
+}
+var swallow = 0;
+document.addEventListener('pointerup', function () { release(true); });
+document.addEventListener('pointercancel', function () { release(false); });
+window.addEventListener('blur', function () { release(false); });
+/* Sürükleme sırasında yalnız Esc çalışır; bırakıştan doğan tıklama yutulur. */
+window.addEventListener('keydown', function (e) { if (!drag || !drag.g) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') release(false); }, true);
+window.addEventListener('click', function (e) { if (Date.now() - swallow < 60 && e.detail > 0) e.stopImmediatePropagation(); }, true);
+document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+/* ---------- ekranlar ---------- */
+function gate(f) {
+  var back = st.confirm === 'back', clash = !back && !!f.conflict, stale = st.stale, bad = clash || stale;
+  var a = back ? destFull(f) : full(f), b = back ? full(f) : destFull(f);
+  return '<div class="veil"><div class="gate' + (bad ? ' bad' : '') + '" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">' + t(back ? 'undoMoveTitle' : 'confirmTitle') + '</h2><p class="sub">' + esc(f.name) + ' · ' + size(f.size) + '</p>' +
+    '<div class="line"><div class="st"><small>' + t('oldPath') + '</small><code>' + diffPath(a, b) + '</code></div><div class="track"><i>' + icon(bad ? 'warn' : 'down', 24) + '</i></div><div class="st new"><small>' + t(stale ? 'previewedPath' : 'newPath') + '</small><code>' + diffPath(b, a) + '</code></div></div>' +
+    '<div class="verdict" role="' + (stale ? 'alert' : 'status') + '">' + icon(bad ? 'warn' : 'check', 22) + '<div><b>' + t(stale ? 'targetChanged' : clash ? 'clash' : 'noClash') + '</b>' + t(stale ? 'targetChangedNote' : clash ? 'clashNote' : 'recheck') +
+    (clash ? '<br>' + t('existing') + ': ' + size(f.conflict.size) + ' · ' + (st.lang === 'tr' ? f.conflict.date : f.conflict.dateEn) + '  |  ' + t('incoming') + ': ' + size(f.size) + ' · ' + f.time : '') + '</div></div>' +
+    '<div class="foot"><span>' + t('mockNote') + '</span><button class="btn def" data-act="cancel" data-k="cancel">' + t('cancel') + '</button><button class="btn" data-act="confirm" data-k="confirm"' + (bad ? ' disabled' : '') + '>' + t(back ? 'undoMoveBtn' : 'confirmMove') + '</button></div></div></div>';
+}
+function firstScreen() {
+  var chip = function (x, y, s) { return '<g transform="translate(' + x + ' ' + y + ')"><rect width="74" height="92" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><rect x="12" y="16" width="42" height="6" fill="var(--line)"/><rect x="12" y="30" width="50" height="6" fill="var(--line)"/><text x="12" y="78" font-size="13" font-weight="700" fill="var(--ink)" style="font-family:Bahnschrift">' + s + '</text></g>'; };
+  var stn = function (y, s, c) { return '<circle cx="452" cy="' + y + '" r="17" fill="var(--bg)" stroke="' + c + '" stroke-width="9"/><text x="486" y="' + (y + 13) + '" font-size="40" fill="var(--ink)" style="font-family:\'Sitka Display\',Cambria,serif">' + s + '</text>'; };
+  return '<div class="first"><div class="top"><span>' + t('inbox') + '</span>' + tools() + '</div><div class="fbody"><div><h2>' + t('firstTitle') + '</h2><p>' + t('firstBody') + '</p>' +
+    '<div class="pick">' + icon('folder', 30) + '<div><b>' + t('firstDesk') + '</b><code>' + wbr(DESK) + '</code></div></div>' +
+    '<label class="chk"><input type="checkbox" data-k="imp"' + (st.imported ? ' checked' : '') + '>' + t('firstImport') + '</label>' +
+    '<button class="go" data-go="1" data-k="go">' + t('firstGo') + '</button><button class="go2" data-k="other">' + t('firstOther') + '</button>' +
+    '<div class="vow"><span>' + icon('check', 16) + t('vow1') + '</span><span>' + icon('check', 16) + t('vow2') + '</span><span>' + icon('check', 16) + t('vow3') + '</span></div></div>' +
+    '<svg class="art" viewBox="0 0 640 520" aria-hidden="true"><path pathLength="1" d="M74 90C250 90 250 150 435 150" stroke="var(--acc)"/><path pathLength="1" d="M74 260C250 260 250 150 435 150" stroke="var(--link)"/><path pathLength="1" d="M74 260C250 260 250 390 435 390" stroke="var(--link)"/><path pathLength="1" d="M74 430C200 430 220 470 330 470" stroke="var(--control)"/>' +
+    '<g>' + chip(0, 44, 'PNG') + chip(0, 214, 'PDF') + chip(0, 384, 'XLSX') + stn(150, 'Atlas', 'var(--acc)') + stn(390, 'Meridyen', 'var(--link)') + '<rect x="330" y="452" width="10" height="36" fill="var(--control)"/></g></svg></div></div>';
+}
+function zeroScreen() {
+  var n = function (s) { return FILES.filter(function (f) { return st.status[f.id] === s; }).length; };
+  var ends = [[60, n('moved'), 'var(--acc)', t('zMoved')], [160, n('linked') + n('relinked') + n('autoDone'), 'var(--link)', t('zLinked')], [260, n('held') + n('separate'), 'var(--control)', t('zHeld')], [360, n('ignored'), 'var(--control)', t('zIgnored')]];
+  var svg = ends.map(function (e, i) { return '<path pathLength="1" style="animation-delay:' + (i * .12) + 's" d="M20 210C220 210 200 ' + e[0] + ' 420 ' + e[0] + '" stroke="' + e[2] + '" stroke-width="' + (e[1] ? 6 + e[1] * 5 : 2) + '"/><circle cx="420" cy="' + e[0] + '" r="13" fill="var(--bg)" stroke="' + e[2] + '" stroke-width="6"/><text x="450" y="' + (e[0] + 9) + '" font-size="26" fill="var(--ink)" style="font-family:\'Sitka Display\',Cambria,serif">' + e[1] + ' ' + e[3] + '</text>'; }).join('');
+  return '<div class="zero"><div><h2>' + t('zeroTitle') + '</h2><p>' + t('zeroBody') + '</p><div class="tally">' + COLL.map(function (c) { return '<div><b>' + countOf(c) + '</b>' + c + ' · ' + t('count') + '</div>'; }).join('') + '</div><p style="margin:22px 0 0"><button class="undo" data-done="1" data-k="zs">' + t('zShow') + '</button> <button class="mock" data-reset="1" data-k="zr">' + t('zReset') + '</button></p></div>' +
+    '<svg viewBox="0 0 640 420" aria-hidden="true">' + svg + '<circle cx="20" cy="210" r="18" fill="var(--ink)"/></svg></div>';
+}
+function receipt() {
+  var h = st.hist[st.hist.length - 1];
+  if (!h) return '<div class="receipt"><div class="txt"><span style="white-space:normal">' + t('nothingYet') + '</span></div></div>';
+  var f = FILES.filter(function (x) { return x.id === h.id; })[0];
+  var where = h.status === 'moved' || h.status === 'linked' || h.status === 'relinked' ? ' → ' + (st.to[h.id] || []).join(' + ') : '';
+  return '<div class="receipt" role="status"><span class="tick">' + icon('check', 16) + '</span><div class="txt"><b>' + t(h.status) + where + '</b><span title="' + esc(f.name) + '">' + esc(f.name) + '</span></div><button class="undo" data-undo="1" data-k="undo">' + t('undoKey') + ' <kbd>Z</kbd></button></div>';
+}
+function actions(f) {
+  var b = function (attr, cls, ic, label, key, extra) { return '<button class="act' + cls + '" ' + attr + (extra || '') + '>' + icon(ic, 22) + label + (key ? '<kbd>' + key + '</kbd>' : '') + '</button>'; };
+  if (f.kind === 'version') {
+    var done = st.status[f.id] === 'relinked' || st.status[f.id] === 'separate', off = done ? ' disabled' : '';
+    return b('data-ver="yes" data-peek="link" data-k="v-yes"', done ? '' : ' rec link', 'link', t('verYes'), '', off) + b('data-ver="no" data-k="v-no"', '', 'file', t('verNo'), '', off) + b('data-ver="later" data-peek="hold" data-k="v-later"', '', 'hold', t('verLater'), '', off);
+  }
+  if (f.kind === 'auto') return b('data-ver="undo" data-k="v-undo"', '', 'hold', t('undo'), '') + b('data-ver="off" data-k="v-off"', '', 'ignore', t('autoOff'), '', autoOn['f:Bütçeler'] ? '' : ' disabled');
+  return ['move', 'link', 'hold', 'ignore'].map(function (d) {
+    return b('data-peek="' + d + '" data-act="decide:' + d + '" data-k="d-' + d + '"', recommended(f) === d && !disabled(f, d) ? ' rec ' + d : '', d, t(d), keyOf(d), (disabled(f, d) ? ' disabled' : '') + (d === 'move' && !f.dest ? ' title="' + t('moveOff') + '"' : ''));
+  }).join('');
+}
+function screen() {
+  if (st.first) return firstScreen();
+  var f = cur(), ver = f.kind === 'version' || f.kind === 'auto', total = FILES.filter(function (x) { return x.kind !== 'auto'; }).length;
+  var left = FILES.filter(isPending).length, done = total - left;
+  var rows = visible().map(function (x) {
+    var i = FILES.indexOf(x), sel = i === st.sel && !st.zero;
+    return '<button class="row' + (sel ? ' is-sel' : '') + (st.showDone && x.kind !== 'auto' ? ' done' : '') + '" data-act="sel:' + i + '" data-k="f' + x.id + '" aria-current="' + sel + '"><span class="thumb" aria-hidden="true">' + preview(x) + '<em>' + x.ext + '</em></span><span style="min-width:0"><b title="' + esc(x.name) + '">' + esc(x.name) + '</b><small><i class="' + tone(x) + '">' + (statusOf(x) || label(x)) + '</i> · ' + (x.day ? t('yesterday') + ' ' : '') + x.time + '</small></span></button>';
+  }).join('');
+  var prog = ''; for (var p = 0; p < total; p++) prog += '<li class="' + (p < done ? 'on' : '') + '"></li>';
+  var nDone = FILES.filter(function (x) { return st.status[x.id] && x.kind !== 'auto'; }).length;
+  var head = '<header class="mast"><h1>' + t('inbox') + '</h1><div class="prog"><ol aria-hidden="true">' + prog + '</ol><span>' + tx('of', done, total) + '</span></div><span class="where">' + icon('folder', 14) + wbr(DESK) + '</span><button class="mock" data-replay="1" data-k="replay">' + t('replay') + '</button>' + tools() + '</header>';
+  var queue = '<aside class="queue"><nav aria-label="' + t('inbox') + '">' + rows + '</nav><div class="qfoot"><button data-done="1" data-k="done">' + (st.showDone ? t('queueBack') : tx('queueDone', nDone)) + '</button></div></aside>';
+  var keys = '<div class="keys"><kbd>↑</kbd> <kbd>↓</kbd> ' + t('keysHelp') + ' &nbsp; <kbd>Z</kbd> ' + t('keysUndo') + '</div>';
+  if (st.zero) return '<div class="app">' + head + '<div class="body">' + queue + zeroScreen() + '</div><footer class="bar">' + keys + '<div></div>' + receipt() + '</footer></div>';
+  var notes = f.why.map(function (w, i) { return '<li tabindex="0" data-why="' + i + '" data-k="w' + i + '"><span class="num">' + (i + 1) + '</span><div><small>' + L(w.src) + '</small>' + esc(L(w.t)) + '</div></li>'; }).join('');
+  var kicker = f.kind === 'version' ? t('versionKicker') : f.kind === 'auto' ? t('autoKicker') : t(f.level);
+  var path = ver ? '<div class="path"><small>' + t('newVersion') + '</small><code>' + wbr(full(f)) + '</code></div><div class="path" style="border:0;padding-top:6px"><small>' + t('oldVersion') + '</small><code>' + size(f.old.size) + ' · ' + L(f.old.date) + ' — ' + t('oldGone') + '</code></div>'
+    : '<div class="path"><small>' + t('current') + '</small><code>' + wbr(full(f)) + '</code></div>';
+  var folder = f.dir.split('\\').pop();
+  var stage = '<main class="stage"><div class="kicker ' + tone(f) + '">' + kicker + '<span>' + f.ext + ' · ' + size(f.size) + ' · ' + t(f.day ? 'yesterday' : 'today') + ' ' + f.time + '</span>' + (ver ? '<span>' + t('slice2') + '</span>' : '') + (statusOf(f) ? '<em>' + statusOf(f) + '</em>' : '') + '</div><h2 class="head ' + tone(f) + '">' + headline(f) + '</h2>' +
+    '<div class="fit"><div class="deck peek d' + Math.min(2, Math.max(0, left - 1)) + '"><div class="sheet">' + preview(f) + '</div>' + (ver || st.status[f.id] === 'moved' ? '' : '<span class="draghint">' + t('dragHint') + '</span>') + '</div></div>' +
+    '<div class="facts">' + path + '<ol class="notes" aria-label="' + t('why') + '">' + notes + '</ol>' + (ver ? sw('f:' + folder, t('autoFolder').replace('{0}', folder)) + '<div style="font-size:11px;color:var(--mute);margin-top:3px">' + t('autoNote') + '</div>' : '') + '</div></main>';
+  var map = '<aside class="map">' + COLL.map(function (c) { return station(f, c); }).join('') + (targetsOf(f).length ? '' : '<div class="stop">' + t('nowhere') + '</div>') + '</aside>';
+  return '<div class="app">' + head + '<div class="body">' + queue + stage + map + '<svg class="wire' + (st.changed ? ' draw' : '') + '" aria-hidden="true"></svg></div><footer class="bar">' + keys + '<div class="acts">' + actions(f) + '</div>' + receipt() + '</footer></div>' + (st.confirm && f.dest ? gate(f) : '');
+}
+/* Hat: seçili satır → dosya → istasyon. Konumlar yerleşimden ölçülür. */
+function wires() {
+  if (drag && drag.g) return;
+  document.querySelectorAll('.verb').forEach(function (n) { n.remove(); });
+  var svg = document.querySelector('.wire'); if (!svg) return;
+  var fit = document.querySelector('.fit'), deck = document.querySelector('.deck');
+  var w = fit.clientWidth, h = Math.max(120, fit.clientHeight - 20), r = 640 / 420;
+  var dw = Math.min(w, h * r, 860); deck.style.width = dw + 'px'; deck.style.height = (dw / r) + 'px';
+  var B = svg.getBoundingClientRect(), R = function (e) { var b = e.getBoundingClientRect(); return { l: b.left - B.left, r: b.right - B.left, y: b.top - B.top + b.height / 2 }; };
+  var s = R(deck), f = cur(), out = '';
+  var curve = function (a, b, c, d) { var m = (c - a) * .55; return 'M' + a + ' ' + b + 'C' + (a + m) + ' ' + b + ' ' + (c - m) + ' ' + d + ' ' + c + ' ' + d; };
+  var row = document.querySelector('.row.is-sel'), nav = document.querySelector('.queue nav').getBoundingClientRect();
+  if (row) { var rr = row.getBoundingClientRect(); if (rr.bottom > nav.top && rr.top < nav.bottom) { var a = R(row); out += '<path class="feed" pathLength="1" d="' + curve(a.r, a.y, s.l, s.y) + '"/><circle cx="' + s.l + '" cy="' + s.y + '" r="7"/>'; } }
+  var tg = targetsOf(f), body = svg.parentNode;
+  tg.forEach(function (x) {
+    var n = document.querySelector('[data-st="' + x.c + '"] .node'); if (!n) return;
+    var p = R(n);
+    out += '<path class="' + x.k + '"' + (x.k === 'move' ? ' pathLength="1"' : '') + ' data-c="' + x.c + '" d="' + curve(s.r, s.y, p.l, p.y) + '"/>';
+    var v = document.createElement('span'); v.className = 'verb ' + x.k; v.textContent = x.k === 'move' ? t('move') : x.k === 'link' ? t('link') : '?';
+    v.style.left = (s.r + (p.l - s.r) * .5) + 'px'; v.style.top = ((s.y + p.y) / 2) + 'px'; body.appendChild(v);
+  });
+  if (!tg.length) { var st0 = R(document.querySelector('.stop')); out += '<path class="maybe" d="' + curve(s.r, s.y, st0.l - 4, st0.y) + '"/>'; }
+  out += '<circle cx="' + s.r + '" cy="' + s.y + '" r="7"/>';
+  svg.innerHTML = out;
+}
+render = (function (base) { return function () { base(); wires(); }; })(render);
+window.addEventListener('resize', wires);
+document.addEventListener('scroll', function (e) { if (e.target.tagName === 'NAV') wires(); }, true);
+document.addEventListener('change', function (e) { if (e.target.getAttribute('data-k') === 'imp') st.imported = e.target.checked; });
+(function () {
+  var h = location.hash;
+  st.status[9] = 'autoDone';
+  st.first = !h || h === '#first' || h.indexOf('first=1') >= 0;
+  if (h.indexOf('noanim') >= 0) { window.NOANIM = true; document.documentElement.classList.add('noanim'); }
+  if (h.indexOf('stale=1') >= 0) { st.stale = true; st.staleShown = true; }
+  if (h.indexOf('zero=1') >= 0) {
+    FILES.forEach(function (f) { if (f.kind === 'auto') return; st.status[f.id] = f.dest && !f.conflict ? 'moved' : f.links ? 'linked' : 'held'; st.to[f.id] = f.dest ? [f.project] : f.links; });
+    st.zero = true;
+  }
+})();
+start(screen);
+</script>
+</body>
+</html>

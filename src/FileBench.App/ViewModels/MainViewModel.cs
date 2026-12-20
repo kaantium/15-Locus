@@ -1,0 +1,952 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using FileBench.App.Localization;
+using FileBench.App.Mvvm;
+using FileBench.App.Presentation;
+using FileBench.App.Services;
+using FileBench.Core.Files;
+using FileBench.Core.Planning;
+using FileBench.Core.Projects;
+using FileBench.Core.Suggestions;
+
+namespace FileBench.App.ViewModels;
+
+public enum ScreenState
+{
+    Work,
+    Loading,
+    Empty,
+    Zero,
+    DecidedEmpty,
+    Error,
+}
+
+public enum StartupError
+{
+    None,
+    Demo,
+    Profile,
+    Scan,
+}
+
+/// <summary>
+/// The inbox. Rules live in Core and Operations; this only turns their answers into screen state.
+/// Every member is used on the UI thread; background results come back through <c>post</c>.
+/// </summary>
+public sealed class MainViewModel : ObservableObject
+{
+    /// <summary>Decision keys are ignored this long after a decision, so no unseen file is decided.</summary>
+    public static readonly TimeSpan KeyGuard = TimeSpan.FromMilliseconds(350);
+
+    private readonly Loc _loc;
+    private readonly IFileCatalog _catalog;
+    private readonly ISuggestionEngine _engine;
+    private readonly IMovePlanner _planner;
+    private readonly IReadOnlyList<ProjectProfile> _projects;
+    private readonly IFileProbe _probe;
+    private readonly IPreviewProvider _previews;
+    private readonly Action<Action> _post;
+    private readonly TimeProvider _time;
+
+    private readonly Dictionary<Guid, FileItemViewModel> _items = [];
+    private readonly Dictionary<Guid, (FileSnapshot? Snapshot, MovePlan? Plan)> _plans = [];
+    private readonly Dictionary<Guid, FileSnapshot> _previewed = [];
+    private readonly List<Task> _work = [];
+
+    private IFolderMonitor? _monitor;
+    private MonitorStatus _monitorStatus = new(MonitorState.Stopped, 0);
+    private StartupError _error;
+    private string _errorDetail = "";
+    private FileItemViewModel? _selected;
+    private StageViewModel? _stage;
+    private ConfirmViewModel? _confirm;
+    private CancellationTokenSource? _confirmCancel;
+    private MovePlan? _confirmPlan;
+    private int _latestCheck;
+    private bool _changedWhilePlanning;
+    private bool _showingDecided;
+    private bool _syncing;
+    private long? _decidedAt;
+
+    public MainViewModel(
+        Loc loc, IFileCatalog catalog, ISuggestionEngine engine, IMovePlanner planner,
+        IReadOnlyList<ProjectProfile> projects, IFileProbe probe, IPreviewProvider previews,
+        Action<Action> post, TimeProvider? time = null)
+    {
+        (_loc, _catalog, _engine, _planner, _projects, _probe, _previews, _post) =
+            (loc, catalog, engine, planner, projects, probe, previews, post);
+        _time = time ?? TimeProvider.System;
+
+        foreach (var project in projects)
+        {
+            catalog.AddCollection(project.Collection);
+        }
+
+        foreach (var collection in catalog.Collections)
+        {
+            Stations.Add(new StationViewModel(collection.Id, collection.Name));
+        }
+
+        MoveCommand = new RelayCommand(OpenConfirm, () => CanMove);
+        LinkCommand = new RelayCommand(LinkSuggested, () => CanLink);
+        HoldCommand = new RelayCommand(() => Decide(FileDisposition.Held), () => CanHold);
+        IgnoreCommand = new RelayCommand(() => Decide(FileDisposition.Ignored), () => CanIgnore);
+        LinkHereCommand = new RelayCommand(p => LinkTo((StationViewModel)p!), p => p is StationViewModel { CanLink: true });
+        ShowPendingCommand = new RelayCommand(() => ShowingDecided = false);
+        ShowDecidedCommand = new RelayCommand(() => ShowingDecided = true);
+        CancelConfirmCommand = new RelayCommand(CloseConfirm);
+        ToggleLanguageCommand = new RelayCommand(() => _loc.Toggle());
+
+        catalog.Changed += (_, _) => _post(() =>
+        {
+            ForgetScanError();
+            Refresh();
+            RevalidateConfirm();
+        });
+        loc.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Loc.Culture))
+            {
+                Refresh();
+                _confirm?.Refresh();
+            }
+        };
+        Refresh();
+    }
+
+    public ObservableCollection<FileItemViewModel> Queue { get; } = [];
+
+    public ObservableCollection<StationViewModel> Stations { get; } = [];
+
+    public RelayCommand MoveCommand { get; }
+
+    public RelayCommand LinkCommand { get; }
+
+    public RelayCommand HoldCommand { get; }
+
+    public RelayCommand IgnoreCommand { get; }
+
+    public RelayCommand LinkHereCommand { get; }
+
+    public RelayCommand ShowPendingCommand { get; }
+
+    public RelayCommand ShowDecidedCommand { get; }
+
+    public RelayCommand CancelConfirmCommand { get; }
+
+    public RelayCommand ToggleLanguageCommand { get; }
+
+    public FileItemViewModel? Selected
+    {
+        get => _selected;
+        set
+        {
+            // The list reports null while its items are rearranged; that is not a choice.
+            if (_syncing || value is null || value == _selected)
+            {
+                return;
+            }
+
+            _selected = value;
+            Outdate(value.Id);
+            Refresh();
+        }
+    }
+
+    public StageViewModel? Stage { get => _stage; private set => Set(ref _stage, value); }
+
+    public ConfirmViewModel? Confirm
+    {
+        get => _confirm;
+        private set
+        {
+            if (Set(ref _confirm, value))
+            {
+                Raise(nameof(IsConfirmOpen));
+            }
+        }
+    }
+
+    public bool IsConfirmOpen => _confirm is not null;
+
+    public bool ShowingDecided
+    {
+        get => _showingDecided;
+        set
+        {
+            if (Set(ref _showingDecided, value))
+            {
+                Raise(nameof(ShowingPending));
+                _selected = null;
+                Refresh();
+            }
+        }
+    }
+
+    public bool ShowingPending => !_showingDecided;
+
+    public ScreenState State { get; private set; } = ScreenState.Loading;
+
+    public string WatchedPath => _monitor?.Folder ?? "";
+
+    public string Title { get; private set; } = "";
+
+    public string ClashTitle { get; private set; } = "";
+
+    public bool HasClashes => ClashTitle.Length > 0;
+
+    public int StrongCount { get; private set; }
+
+    public int UnsureCount { get; private set; }
+
+    public string DoneText { get; private set; } = "";
+
+    public string PreparingText { get; private set; } = "";
+
+    public string ScreenTitle { get; private set; } = "";
+
+    public string ScreenBody { get; private set; } = "";
+
+    public string ScreenDetail { get; private set; } = "";
+
+    /// <summary>Slice 1 cannot move anything, so this stays zero.</summary>
+    public int MovedCount => 0;
+
+    public int LinkedCount { get; private set; }
+
+    public int HeldCount { get; private set; }
+
+    public int IgnoredCount { get; private set; }
+
+    public bool HasNoTarget { get; private set; }
+
+    public bool CanMove => Actionable is { Suggestion.TargetFolder: not null };
+
+    public bool CanLink => Actionable is { } item && SuggestedLinks(item).Count > 0;
+
+    public bool CanHold => Actionable is { Record.Disposition: not FileDisposition.Held };
+
+    public bool CanIgnore => Actionable is { Record.Disposition: not FileDisposition.Ignored };
+
+    public bool RecommendMove => CanMove && Actionable!.Suggestion.Action == SuggestedAction.Move;
+
+    public bool RecommendLink => CanLink && Actionable!.Suggestion.Action == SuggestedAction.Link;
+
+    public bool RecommendHold => CanHold && Actionable!.Suggestion.Action == SuggestedAction.Hold;
+
+    private FileItemViewModel? Actionable => _selected is { Record.IsMissing: false } item ? item : null;
+
+    public void Watch(IFolderMonitor monitor)
+    {
+        _monitor = monitor;
+        monitor.StatusChanged += (_, status) => _post(() =>
+        {
+            // A status is only reported after a pass that worked.
+            ForgetScanError();
+            _monitorStatus = status;
+            Refresh();
+        });
+        _monitorStatus = monitor.Status;
+        Raise(nameof(WatchedPath));
+        Refresh();
+    }
+
+    public void Fail(StartupError error, string detail)
+    {
+        (_error, _errorDetail) = (error, detail);
+        Refresh();
+    }
+
+    /// <summary>A failed pass is not the end: the monitor keeps trying, so the error must not stay forever.</summary>
+    public void ClearScanError()
+    {
+        if (_error == StartupError.Scan)
+        {
+            ForgetScanError();
+            Refresh();
+        }
+    }
+
+    private void ForgetScanError()
+    {
+        if (_error == StartupError.Scan)
+        {
+            (_error, _errorDetail) = (StartupError.None, "");
+        }
+    }
+
+    public void MoveSelection(int delta)
+    {
+        if (Queue.Count == 0 || IsConfirmOpen)
+        {
+            return;
+        }
+
+        var at = _selected is null ? 0 : Queue.IndexOf(_selected) + delta;
+        Selected = Queue[Math.Clamp(at, 0, Queue.Count - 1)];
+    }
+
+    /// <summary>A decision key. Returns true when the letter is one, even if it cannot be used now.</summary>
+    public bool HandleLetter(char letter)
+    {
+        var key = letter is 'ı' or 'İ' ? "I" : char.ToUpperInvariant(letter).ToString();
+        var command = key == _loc["KeyMove"] ? MoveCommand
+            : key == _loc["KeyLink"] ? LinkCommand
+            : key == _loc["KeyHold"] ? HoldCommand
+            : key == _loc["KeyIgnore"] ? IgnoreCommand
+            : null;
+        if (command is null)
+        {
+            return false;
+        }
+
+        if (!IsConfirmOpen && (_decidedAt is not { } at || _time.GetElapsedTime(at) >= KeyGuard))
+        {
+            command.Execute(null);
+        }
+
+        return true;
+    }
+
+    public void CloseConfirm()
+    {
+        _confirmCancel?.Cancel();
+        _confirmCancel = null;
+        var fileId = _confirm?.FileId;
+        Confirm = null;
+        if (fileId is { } id)
+        {
+            Outdate(id);
+            Refresh();
+        }
+    }
+
+    /// <summary>The window came back: the disk may have changed behind our back.</summary>
+    public void Recheck()
+    {
+        foreach (var id in _plans.Keys.ToList())
+        {
+            Outdate(id);
+        }
+
+        Refresh();
+        RevalidateConfirm();
+    }
+
+    /// <summary>Completes when no background work is left. For tests.</summary>
+    public async Task WhenIdleAsync()
+    {
+        while (true)
+        {
+            Task[] running;
+            lock (_work)
+            {
+                _work.RemoveAll(t => t.IsCompleted);
+                running = [.. _work];
+            }
+
+            if (running.Length == 0)
+            {
+                return;
+            }
+
+            await Task.WhenAll(running);
+        }
+    }
+
+    /// <summary>Plan again, keeping the old answer on screen so a clash mark does not flicker.</summary>
+    private void Outdate(Guid fileId)
+    {
+        if (_plans.TryGetValue(fileId, out var cached))
+        {
+            _plans[fileId] = (null, cached.Plan);
+        }
+    }
+
+    private void Track(Task task)
+    {
+        lock (_work)
+        {
+            _work.Add(task);
+        }
+    }
+
+    private void OpenConfirm()
+    {
+        if (Actionable is not { Suggestion.TargetFolder: { } folder } item || IsConfirmOpen)
+        {
+            return;
+        }
+
+        var record = _catalog.Find(item.Id) ?? item.Record;
+        var confirm = new ConfirmViewModel(_loc, record, folder);
+        var cancel = _confirmCancel = new CancellationTokenSource();
+        var token = cancel.Token;
+        _confirmPlan = null;
+        _changedWhilePlanning = false;
+        Confirm = confirm;
+        CheckInBackground(confirm, token, () =>
+        {
+            var plan = _planner.CreatePlan(record, folder, token);
+            var existing = Existing(plan.Issues, plan.TargetPath);
+            return () =>
+            {
+                _confirmPlan = plan;
+                if (_changedWhilePlanning)
+                {
+                    // The answer may describe what is no longer there: check again before showing anything.
+                    RevalidateConfirm();
+                }
+                else
+                {
+                    confirm.Show(plan, existing);
+                }
+            };
+        });
+    }
+
+    private void RevalidateConfirm()
+    {
+        if (_confirm is not { } confirm || _confirmCancel is not { } cancel)
+        {
+            return;
+        }
+
+        if (_confirmPlan is not { } plan)
+        {
+            _changedWhilePlanning = true;
+            return;
+        }
+
+        var token = cancel.Token;
+        CheckInBackground(confirm, token, () =>
+        {
+            var validation = _planner.Revalidate(plan, token);
+            var existing = Existing(validation.Issues, plan.TargetPath);
+            return () => confirm.Show(validation, existing);
+        });
+    }
+
+    /// <summary>
+    /// Planning hashes the file, so it never runs on the UI thread. Checks can finish out of order;
+    /// only the answer of the newest one is shown.
+    /// </summary>
+    private void CheckInBackground(ConfirmViewModel confirm, CancellationToken token, Func<Action> check)
+    {
+        var number = ++_latestCheck;
+        Track(Task.Run(() =>
+        {
+            Action apply;
+            try
+            {
+                apply = check();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception)
+            {
+                // Whatever went wrong, the question must not stay on "checking".
+                apply = confirm.Fail;
+            }
+
+            _post(() =>
+            {
+                if (_confirm == confirm && number == _latestCheck)
+                {
+                    apply();
+                }
+            });
+        }));
+    }
+
+    private FileSnapshot? Existing(IReadOnlyList<PlanIssue> issues, string target) =>
+        issues.Any(i => i.Code == PlanIssueCode.TargetExists)
+            ? _probe.Probe(target, computeHash: false).Snapshot
+            : null;
+
+    private IReadOnlyList<Guid> SuggestedLinks(FileItemViewModel item)
+    {
+        // Only what was suggested: linking by hand is not approved for slice 1.
+        if (item.Suggestion is not { Action: SuggestedAction.Link or SuggestedAction.Move } suggestion)
+        {
+            return [];
+        }
+
+        var linked = _catalog.CollectionsOf(item.Id).Select(c => c.Id).ToHashSet();
+        return suggestion.CollectionIds.Where(id => !linked.Contains(id)).ToList();
+    }
+
+    private void LinkSuggested()
+    {
+        if (Actionable is not { } item)
+        {
+            return;
+        }
+
+        var ids = SuggestedLinks(item);
+        MarkDecision();
+        foreach (var id in ids)
+        {
+            _catalog.Link(item.Id, id);
+        }
+    }
+
+    private void LinkTo(StationViewModel station)
+    {
+        if (Actionable is { } item && SuggestedLinks(item).Contains(station.Id))
+        {
+            MarkDecision();
+            _catalog.Link(item.Id, station.Id);
+        }
+    }
+
+    private void Decide(FileDisposition disposition)
+    {
+        if (Actionable is { } item)
+        {
+            MarkDecision();
+            _catalog.SetDisposition(item.Id, disposition);
+        }
+    }
+
+    private void MarkDecision() => _decidedAt = _time.GetTimestamp();
+
+    private bool IsDecided(FileRecord file) =>
+        file.Disposition != FileDisposition.Inbox || _catalog.CollectionsOf(file.Id).Count > 0;
+
+    private void Refresh()
+    {
+        var files = _catalog.Files
+            .OrderByDescending(f => f.FirstSeenUtc)
+            .ThenBy(f => f.Name, StringComparer.Create(_loc.Culture, ignoreCase: true))
+            .ToList();
+        var items = files.Select(Item).ToList();
+        var visible = items.Where(i => i.IsDone == _showingDecided).ToList();
+
+        Sync(visible);
+        UpdateHeader(items);
+        UpdateState(files.Count, visible.Count);
+        UpdateStage();
+        UpdateStations(files);
+        RaiseActions();
+    }
+
+    private FileItemViewModel Item(FileRecord record)
+    {
+        var suggestion = _engine.Suggest(record, _projects);
+        if (!_items.TryGetValue(record.Id, out var item))
+        {
+            _items[record.Id] = item = new FileItemViewModel(record, suggestion);
+        }
+        else
+        {
+            item.Update(record, suggestion);
+        }
+
+        item.IsMissing = record.IsMissing;
+        item.IsDone = IsDecided(record);
+        item.Tone = suggestion switch
+        {
+            { Level: SuggestionLevel.Strong } => Tone.Strong,
+            { Action: SuggestedAction.Link } => Tone.Link,
+            { Level: SuggestionLevel.Uncertain } => Tone.Unsure,
+            _ => Tone.None,
+        };
+        item.Status = record.IsMissing ? _loc["NotFound"]
+            : StateText(record) is { Length: > 0 } state ? state
+            : LevelText(item.Tone);
+        item.Time = Formats.Time(record.FirstSeenUtc, _loc.Culture);
+        var day = DayText(record.FirstSeenUtc);
+        item.Day = day == _loc["Today"] ? "" : day;
+        item.ClashText = _loc["SameName"];
+        EnsurePreview(record);
+        EnsurePlan(record, suggestion);
+        item.HasClash = !record.IsMissing
+            && _plans.TryGetValue(record.Id, out var cached)
+            && cached.Plan?.Issues.Any(i => i.Code == PlanIssueCode.TargetExists) == true;
+        return item;
+    }
+
+    private void Sync(List<FileItemViewModel> visible)
+    {
+        var index = _selected is null ? 0 : Math.Max(Queue.IndexOf(_selected), 0);
+        _syncing = true;
+        try
+        {
+            for (var i = Queue.Count - 1; i >= 0; i--)
+            {
+                if (!visible.Contains(Queue[i]))
+                {
+                    Queue.RemoveAt(i);
+                }
+            }
+
+            for (var i = 0; i < visible.Count; i++)
+            {
+                var at = Queue.IndexOf(visible[i]);
+                if (at < 0)
+                {
+                    Queue.Insert(i, visible[i]);
+                }
+                else if (at != i)
+                {
+                    Queue.Move(at, i);
+                }
+            }
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
+        if (_selected is null || !visible.Contains(_selected))
+        {
+            _selected = visible.Count == 0 ? null : visible[Math.Clamp(index, 0, visible.Count - 1)];
+        }
+
+        Raise(nameof(Selected));
+    }
+
+    /// <summary>A conflict has to show before the confirmation, so strong suggestions are planned ahead.</summary>
+    private void EnsurePlan(FileRecord record, Suggestion suggestion)
+    {
+        if (record.IsMissing || suggestion.TargetFolder is not { } folder)
+        {
+            return;
+        }
+
+        var known = _plans.TryGetValue(record.Id, out var cached);
+        if (known && cached.Snapshot == record.Snapshot)
+        {
+            return;
+        }
+
+        // The old answer stays on screen until the new one arrives.
+        _plans[record.Id] = (record.Snapshot, cached.Plan);
+        Track(Task.Run(() =>
+        {
+            MovePlan plan;
+            try
+            {
+                plan = _planner.CreatePlan(record, folder);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return;
+            }
+
+            _post(() =>
+            {
+                if (_plans.TryGetValue(record.Id, out var now) && now.Snapshot == record.Snapshot)
+                {
+                    _plans[record.Id] = (record.Snapshot, plan);
+                    Refresh();
+                }
+            });
+        }));
+    }
+
+    private void EnsurePreview(FileRecord record)
+    {
+        if (record.IsMissing || (_previewed.TryGetValue(record.Id, out var seen) && seen == record.Snapshot))
+        {
+            return;
+        }
+
+        _previewed[record.Id] = record.Snapshot;
+        Track(Task.Run(async () =>
+        {
+            var preview = await _previews.LoadAsync(record);
+            _post(() =>
+            {
+                if (_items.TryGetValue(record.Id, out var item)
+                    && _previewed.TryGetValue(record.Id, out var now) && now == record.Snapshot)
+                {
+                    item.Preview = preview;
+                    if (item == _selected)
+                    {
+                        UpdateStage();
+                    }
+
+                    UpdateStations(_catalog.Files);
+                }
+            });
+        }));
+    }
+
+    private void UpdateHeader(List<FileItemViewModel> items)
+    {
+        var pending = items.Where(i => !i.IsDone && !i.IsMissing).ToList();
+        var done = items.Count(i => i.IsDone);
+        var clashes = pending.Count(i => i.HasClash);
+        Title = _showingDecided ? _loc["DecidedTitle"] : pending.Count switch
+        {
+            0 => _loc["WaitNone"],
+            1 => _loc["WaitOne"],
+            var n => _loc.Format("WaitMany", n),
+        };
+        ClashTitle = clashes == 0 ? "" : _loc.Format("ClashAttn", clashes);
+        StrongCount = pending.Count(i => i.Suggestion.Level == SuggestionLevel.Strong);
+        UnsureCount = pending.Count - StrongCount;
+        DoneText = $"{done}/{pending.Count + done}";
+        LinkedCount = items.Count(i => _catalog.CollectionsOf(i.Id).Count > 0);
+        HeldCount = items.Count(i => i.Record.Disposition == FileDisposition.Held);
+        IgnoredCount = items.Count(i => i.Record.Disposition == FileDisposition.Ignored);
+        PreparingText = _monitorStatus.PendingCount > 0 ? _loc.Format("Preparing", _monitorStatus.PendingCount) : "";
+        foreach (var name in new[]
+        {
+            nameof(Title), nameof(ClashTitle), nameof(HasClashes), nameof(StrongCount), nameof(UnsureCount),
+            nameof(DoneText), nameof(LinkedCount), nameof(HeldCount), nameof(IgnoredCount), nameof(PreparingText),
+        })
+        {
+            Raise(name);
+        }
+    }
+
+    private void UpdateState(int total, int visible)
+    {
+        State = _error != StartupError.None || _monitorStatus.State == MonitorState.FolderUnavailable ? ScreenState.Error
+            : total == 0 ? (_monitorStatus.State == MonitorState.Stopped || _monitorStatus.PendingCount > 0
+                ? ScreenState.Loading : ScreenState.Empty)
+            : visible > 0 ? ScreenState.Work
+            : _showingDecided ? ScreenState.DecidedEmpty
+            : ScreenState.Zero;
+
+        var prefix = State switch
+        {
+            ScreenState.Loading => "Loading",
+            ScreenState.Empty => "Empty",
+            ScreenState.Zero => "Zero",
+            ScreenState.DecidedEmpty => "DecidedEmpty",
+            ScreenState.Error => _error == StartupError.None ? "Folder" : _error.ToString(),
+            _ => null,
+        };
+        ScreenTitle = prefix is null ? "" : _loc[prefix + "Title"];
+        ScreenBody = prefix is null or "Scan" ? "" : _loc[prefix + "Body"];
+        ScreenDetail = State != ScreenState.Error ? "" : _error == StartupError.None ? WatchedPath : _errorDetail;
+        if (State is ScreenState.Loading or ScreenState.Error)
+        {
+            // Nothing can be said about waiting files yet.
+            Title = _loc["Inbox"];
+            Raise(nameof(Title));
+        }
+        Raise(nameof(State));
+        Raise(nameof(ScreenTitle));
+        Raise(nameof(ScreenBody));
+        Raise(nameof(ScreenDetail));
+    }
+
+    private void UpdateStage()
+    {
+        if (_selected is not { } item)
+        {
+            Stage = null;
+            return;
+        }
+
+        var record = item.Record;
+
+        // Each term is marked once in the name, even when two reasons rest on it.
+        var terms = item.Suggestion.Reasons
+            .Where(r => r.Code is ReasonCode.ProjectMarkerInName or ReasonCode.ToolNameInName)
+            .Select(r => r.Arguments[0]).Distinct().ToList();
+
+        var preview = item.IsMissing ? PreviewContent.None : item.Preview;
+
+        Stage = new StageViewModel
+        {
+            ShowPicture = preview.HasPicture,
+            ShowText = preview.Text is not null,
+            PreviewNote = item.IsMissing ? _loc["NotFound"]
+                : preview.IsTinyImage ? _loc.Format("TinyImage", preview.PixelWidth, preview.PixelHeight)
+                : _loc["NoPreview"],
+            File = item,
+            Tone = item.Tone,
+            Level = LevelText(item.Tone),
+            Bars = item.Suggestion.Level switch
+            {
+                SuggestionLevel.Strong => 3,
+                SuggestionLevel.Uncertain => 2,
+                _ => 0,
+            },
+            Meta = $"{item.Extension} · {Formats.Size(record.Snapshot.Size, _loc.Culture)} · {DayText(record.FirstSeenUtc)} {item.Time}",
+            State = record.IsMissing ? _loc["NotFound"] : StateText(record),
+            Headline = Headline(item),
+            Name = NameHighlighter.Mark(record.Name, terms.Select((term, i) => (term, i + 1)).ToList()),
+            Reasons = Reasons(item, terms),
+            CurrentPath = record.Path,
+            LitMark = _stage?.File == item ? _stage.LitMark : 0,
+        };
+    }
+
+    private List<ReasonViewModel> Reasons(FileItemViewModel item, List<string> terms)
+    {
+        var reasons = new List<ReasonViewModel>();
+        void Add(string label, string text, int mark = 0) => reasons.Add(
+            new ReasonViewModel { Number = reasons.Count + 1, Mark = mark, Label = _loc[label], Text = text });
+
+        foreach (var reason in item.Suggestion.Reasons)
+        {
+            switch (reason.Code)
+            {
+                case ReasonCode.ProjectMarkerInName:
+                    Add("LabelFileName", _loc.Format("ReasonMarker", [.. reason.Arguments]),
+                        terms.IndexOf(reason.Arguments[0]) + 1);
+                    break;
+                case ReasonCode.ToolNameInName:
+                    Add("LabelFileName", _loc.Format("ReasonTool", [.. reason.Arguments]),
+                        terms.IndexOf(reason.Arguments[0]) + 1);
+                    break;
+                case ReasonCode.MatchesSeveralProjects:
+                    Add("LabelAliases", _loc.Format("ReasonSeveral", string.Join(", ", reason.Arguments)));
+                    break;
+                case ReasonCode.ToolNameOnly:
+                    Add("LabelFileName", _loc["ReasonToolOnly"]);
+                    break;
+                default:
+                    Add("LabelFileName", _loc["ReasonNothing"]);
+                    break;
+            }
+        }
+
+        if (_plans.TryGetValue(item.Id, out var cached)
+            && cached.Plan?.Issues.FirstOrDefault(i => i.Code == PlanIssueCode.SourceInGitRepository) is { } git)
+        {
+            Add("LabelRepo", _loc.Format("Issue_SourceInGitRepository_Note", git.Arguments[0]));
+        }
+
+        return reasons;
+    }
+
+    private IReadOnlyList<Segment> Headline(FileItemViewModel item)
+    {
+        if (item.IsMissing)
+        {
+            return [new Segment(_loc["HeadMissing"])];
+        }
+
+        var suggestion = item.Suggestion;
+        var names = suggestion.CollectionIds
+            .Select(id => _projects.FirstOrDefault(p => p.Collection.Id == id)?.Collection.Name ?? "")
+            .ToList();
+        static Segment Strong(string text) => new(text, SegmentKind.Emphasis);
+
+        if (suggestion.TargetFolder is { } folder)
+        {
+            return Sentences.Fill(_loc["HeadMove"], Strong(Path.GetFileName(folder)));
+        }
+
+        if (suggestion.Action == SuggestedAction.Link)
+        {
+            return names.Count switch
+            {
+                1 => Sentences.Fill(_loc["HeadLink1"], Strong(names[0])),
+                2 => Sentences.Fill(_loc["HeadLink2"], Strong(names[0]), Strong(names[1])),
+                _ => Sentences.Fill(_loc["HeadLinkMany"], Strong(string.Join(", ", names))),
+            };
+        }
+
+        return names.Count switch
+        {
+            0 => [new Segment(_loc["HeadNone"])],
+            1 => Sentences.Fill(_loc["HeadUnsureOne"], Strong(names[0])),
+            2 => Sentences.Fill(_loc["HeadUnsure"], Strong(names[0]), Strong(names[1]),
+                new Segment(Sentences.TurkishQuestionParticle(names[0])),
+                new Segment(Sentences.TurkishQuestionParticle(names[1]))),
+            _ => Sentences.Fill(_loc["HeadUnsureMany"], Strong(string.Join(", ", names))),
+        };
+    }
+
+    private void UpdateStations(IReadOnlyList<FileRecord> files)
+    {
+        var item = _selected;
+        var linkedToSelected = item is null
+            ? []
+            : _catalog.CollectionsOf(item.Id).Select(c => c.Id).ToHashSet();
+        var offered = Actionable is { } actionable ? SuggestedLinks(actionable) : [];
+
+        foreach (var station in Stations)
+        {
+            var members = files.Where(f => _catalog.CollectionsOf(f.Id).Any(c => c.Id == station.Id)).ToList();
+            station.Count = members.Count;
+            station.CountLabel = _loc[members.Count == 1 ? "CountOne" : "CountMany"];
+            station.Recent = members
+                .OrderByDescending(f => f.FirstSeenUtc)
+                .Take(3)
+                .Select(f => new RecentFile(f.Name, _items.GetValueOrDefault(f.Id)?.Preview ?? PreviewContent.None))
+                .Reverse()
+                .ToList();
+
+            var suggested = item is { IsMissing: false } && item.Suggestion.CollectionIds.Contains(station.Id);
+            station.Role = linkedToSelected.Contains(station.Id) ? StationRole.Linked
+                : !suggested ? StationRole.Idle
+                : item!.Suggestion.Action switch
+                {
+                    SuggestedAction.Move => StationRole.Move,
+                    SuggestedAction.Link => StationRole.Link,
+                    _ => StationRole.Maybe,
+                };
+            station.What = station.Role switch
+            {
+                StationRole.Move => _loc["WillMoveTo"],
+                StationRole.Link => _loc["WillLink"],
+                StationRole.Maybe => _loc["MaybeHere"],
+                StationRole.Linked => _loc["Linked"],
+                _ => "",
+            };
+            station.NewPath = station.Role == StationRole.Move && item!.Suggestion.TargetFolder is { } folder
+                ? PathDiff.Split(Path.Combine(folder, item.Name), item.Record.Path)
+                : [];
+            station.Clash = station.Role == StationRole.Move && item!.HasClash ? _loc["Issue_TargetExists_Title"] : "";
+            station.CanLink = offered.Contains(station.Id);
+            station.LinkName = $"{_loc["LinkHere"]}: {station.Name}";
+        }
+
+        HasNoTarget = item is not null && Stations.All(s => s.Role == StationRole.Idle);
+        Raise(nameof(HasNoTarget));
+        LinkHereCommand.RaiseCanExecuteChanged();
+    }
+
+    private void RaiseActions()
+    {
+        foreach (var name in new[]
+        {
+            nameof(CanMove), nameof(CanLink), nameof(CanHold), nameof(CanIgnore),
+            nameof(RecommendMove), nameof(RecommendLink), nameof(RecommendHold),
+        })
+        {
+            Raise(name);
+        }
+
+        MoveCommand.RaiseCanExecuteChanged();
+        LinkCommand.RaiseCanExecuteChanged();
+        HoldCommand.RaiseCanExecuteChanged();
+        IgnoreCommand.RaiseCanExecuteChanged();
+    }
+
+    private string StateText(FileRecord record) => record.Disposition switch
+    {
+        FileDisposition.Held => _loc["Held"],
+        FileDisposition.Ignored => _loc["Ignored"],
+        _ => _catalog.CollectionsOf(record.Id).Count > 0 ? _loc["Linked"] : "",
+    };
+
+    private string LevelText(Tone tone) => tone switch
+    {
+        Tone.Strong => _loc["Strong"],
+        Tone.Link => _loc["Link"],
+        Tone.Unsure => _loc["Unsure"],
+        _ => _loc["NoneLevel"],
+    };
+
+    private string DayText(DateTime utc)
+    {
+        var day = utc.ToLocalTime().Date;
+        var today = _time.GetLocalNow().Date;
+        return day == today ? _loc["Today"]
+            : day == today.AddDays(-1) ? _loc["Yesterday"]
+            : day.ToString("d", _loc.Culture);
+    }
+}

@@ -1,0 +1,138 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Dosya Tezgâhı</value></data>
+  <data name="Inbox" xml:space="preserve"><value>Gelen Kutusu</value></data>
+  <data name="Today" xml:space="preserve"><value>Bugün</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Dün</value></data>
+  <data name="Strong" xml:space="preserve"><value>Güçlü öneri</value></data>
+  <data name="Unsure" xml:space="preserve"><value>Belirsiz</value></data>
+  <data name="NoneLevel" xml:space="preserve"><value>Eşleşme yok</value></data>
+  <data name="Move" xml:space="preserve"><value>Taşı</value></data>
+  <data name="Link" xml:space="preserve"><value>Bağla</value></data>
+  <data name="Hold" xml:space="preserve"><value>Beklet</value></data>
+  <data name="Ignore" xml:space="preserve"><value>Yok say</value></data>
+  <data name="KeyMove" xml:space="preserve"><value>T</value></data>
+  <data name="KeyLink" xml:space="preserve"><value>B</value></data>
+  <data name="KeyHold" xml:space="preserve"><value>K</value></data>
+  <data name="KeyIgnore" xml:space="preserve"><value>Y</value></data>
+  <data name="Linked" xml:space="preserve"><value>Bağlandı</value></data>
+  <data name="Held" xml:space="preserve"><value>Bekletildi</value></data>
+  <data name="Ignored" xml:space="preserve"><value>Yok sayıldı</value></data>
+  <data name="Current" xml:space="preserve"><value>Şu anki yol</value></data>
+  <data name="Why" xml:space="preserve"><value>Gerekçe</value></data>
+  <data name="Preview" xml:space="preserve"><value>Önizleme</value></data>
+  <data name="OldPath" xml:space="preserve"><value>Eski yol</value></data>
+  <data name="NewPath" xml:space="preserve"><value>Yeni yol</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Taşımayı onayla</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="ConfirmMove" xml:space="preserve"><value>Taşı</value></data>
+  <data name="NoClash" xml:space="preserve"><value>Hedefte aynı adlı dosya yok</value></data>
+  <data name="Existing" xml:space="preserve"><value>Hedefteki dosya</value></data>
+  <data name="Incoming" xml:space="preserve"><value>Taşınacak dosya</value></data>
+  <data name="Recheck" xml:space="preserve"><value>Taşımadan hemen önce yeniden kontrol edilir.</value></data>
+  <data name="NextVersion" xml:space="preserve"><value>Gerçek taşıma sonraki sürümde. Bu ekran yalnız planı gösterir.</value></data>
+  <data name="Checking" xml:space="preserve"><value>Plan hazırlanıyor, dosya okunuyor…</value></data>
+  <data name="PlanFailed" xml:space="preserve"><value>Plan hazırlanamadı.</value></data>
+  <data name="MoveOff" xml:space="preserve"><value>Hedef olmadığı için taşınamaz.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Koyu / açık tema</value></data>
+  <data name="Lang" xml:space="preserve"><value>Dil: English</value></data>
+  <data name="HeadMove" xml:space="preserve"><value>Bu dosyanın yeri {0} klasörü gibi görünüyor.</value></data>
+  <data name="HeadLink2" xml:space="preserve"><value>Yerinde kalsın; {0} ve {1} ikisine de bağlansın.</value></data>
+  <data name="HeadLinkMany" xml:space="preserve"><value>Yerinde kalsın; şu koleksiyonlara bağlansın: {0}.</value></data>
+  <data name="HeadLink1" xml:space="preserve"><value>Taşınmasın; {0} koleksiyonuna bağlansın.</value></data>
+  <data name="HeadUnsure" xml:space="preserve"><value>{0} {2}, {1} {3}? Henüz belli değil; bekletmek daha doğru.</value></data>
+  <data name="HeadUnsureOne" xml:space="preserve"><value>{0} olabilir; emin değil. Bekletmek daha doğru.</value></data>
+  <data name="HeadUnsureMany" xml:space="preserve"><value>Birkaç proje olabilir: {0}. Bekletmek daha doğru.</value></data>
+  <data name="HeadNone" xml:space="preserve"><value>Bu dosya için bir yer önermiyorum.</value></data>
+  <data name="HeadMissing" xml:space="preserve"><value>Bu dosya artık izlenen klasörde yok.</value></data>
+  <data name="WaitOne" xml:space="preserve"><value>1 dosya kararınızı bekliyor</value></data>
+  <data name="WaitMany" xml:space="preserve"><value>{0} dosya kararınızı bekliyor</value></data>
+  <data name="WaitNone" xml:space="preserve"><value>Bekleyen dosya yok</value></data>
+  <data name="DecidedTitle" xml:space="preserve"><value>Karar verilen dosyalar</value></data>
+  <data name="WatchingAt" xml:space="preserve"><value>İzlenen konum</value></data>
+  <data name="DemoData" xml:space="preserve"><value>Kurgusal örnek klasör</value></data>
+  <data name="ClashAttn" xml:space="preserve"><value>{0} dosyada aynı ad var</value></data>
+  <data name="ClashAttnSub" xml:space="preserve"><value>Üzerine yazılmaz; taşıma durur.</value></data>
+  <data name="ChipStrong" xml:space="preserve"><value>güçlü öneri</value></data>
+  <data name="ChipUnsure" xml:space="preserve"><value>belirsiz veya eşleşmesiz</value></data>
+  <data name="ChipDone" xml:space="preserve"><value>karar verildi</value></data>
+  <data name="RailPending" xml:space="preserve"><value>Bekleyen</value></data>
+  <data name="RailDone" xml:space="preserve"><value>Kararlar</value></data>
+  <data name="SameName" xml:space="preserve"><value>aynı ad</value></data>
+  <data name="RecentIn" xml:space="preserve"><value>Bu koleksiyondaki son dosyalar</value></data>
+  <data name="CountOne" xml:space="preserve"><value>dosya</value></data>
+  <data name="CountMany" xml:space="preserve"><value>dosya</value></data>
+  <data name="WillLink" xml:space="preserve"><value>Bağlanır, yerinde kalır</value></data>
+  <data name="WillMoveTo" xml:space="preserve"><value>Taşınır (onay ister)</value></data>
+  <data name="LinkHere" xml:space="preserve"><value>Buraya bağla</value></data>
+  <data name="MaybeHere" xml:space="preserve"><value>Olabilir; emin değil</value></data>
+  <data name="Nowhere" xml:space="preserve"><value>Hat burada bitiyor: dosya kutuda kalır.</value></data>
+  <data name="NoneLinked" xml:space="preserve"><value>Henüz bağlı dosya yok.</value></data>
+  <data name="KeysHelp" xml:space="preserve"><value>gezin</value></data>
+  <data name="ZeroTitle" xml:space="preserve"><value>Kutu boş.</value></data>
+  <data name="ZeroBody" xml:space="preserve"><value>Her dosya için kararınız alındı. Yenisi gelince burada görünür.</value></data>
+  <data name="ZMoved" xml:space="preserve"><value>taşındı</value></data>
+  <data name="ZLinked" xml:space="preserve"><value>bağlandı</value></data>
+  <data name="ZHeld" xml:space="preserve"><value>bekliyor</value></data>
+  <data name="ZIgnored" xml:space="preserve"><value>yok sayıldı</value></data>
+  <data name="ZShow" xml:space="preserve"><value>Karar verilenleri göster</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Kutuda karar bekleyen dosya yok.</value></data>
+  <data name="EmptyBody" xml:space="preserve"><value>İzlenen konuma yeni dosya gelince burada görünür.</value></data>
+  <data name="DecidedEmptyTitle" xml:space="preserve"><value>Henüz karar verilen dosya yok.</value></data>
+  <data name="DecidedEmptyBody" xml:space="preserve"><value>Bağladığınız, beklettiğiniz ve yok saydığınız dosyalar burada görünür.</value></data>
+  <data name="LoadingTitle" xml:space="preserve"><value>Klasör taranıyor…</value></data>
+  <data name="LoadingBody" xml:space="preserve"><value>Dosyalar tamamen yazılınca listeye eklenir.</value></data>
+  <data name="Preparing" xml:space="preserve"><value>{0} dosya hazırlanıyor…</value></data>
+  <data name="FolderTitle" xml:space="preserve"><value>İzlenen klasöre ulaşılamıyor.</value></data>
+  <data name="FolderBody" xml:space="preserve"><value>Kayıtlar olduğu gibi duruyor. Klasör geri gelince tarama sürer.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>Proje tanımları okunamadı.</value></data>
+  <data name="ProfileBody" xml:space="preserve"><value>Dosyayı düzeltip uygulamayı yeniden açın. Hiçbir dosyaya dokunulmadı.</value></data>
+  <data name="DemoTitle" xml:space="preserve"><value>Örnek klasör hazırlanamadı.</value></data>
+  <data name="DemoBody" xml:space="preserve"><value>Hiçbir kişisel klasör izlenmiyor. Geçici klasöre yazılabildiğinden emin olup yeniden açın.</value></data>
+  <data name="ScanTitle" xml:space="preserve"><value>Klasör taraması hata verdi.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Bulunamadı</value></data>
+  <data name="NoPreview" xml:space="preserve"><value>Bu dosya için önizleme yok.</value></data>
+  <data name="PreviewLoading" xml:space="preserve"><value>Önizleme yükleniyor…</value></data>
+  <data name="TinyImage" xml:space="preserve"><value>Görüntü {0} × {1} piksel; gösterilecek ayrıntı yok.</value></data>
+  <data name="TextPreview" xml:space="preserve"><value>Metin, salt okunur</value></data>
+  <data name="TargetChanged" xml:space="preserve"><value>Hedef klasör değişti</value></data>
+  <data name="PreviewedPath" xml:space="preserve"><value>Önizlenen yeni yol (artık geçerli değil)</value></data>
+  <data name="LabelFileName" xml:space="preserve"><value>Dosya adı</value></data>
+  <data name="LabelAliases" xml:space="preserve"><value>Proje takma adları</value></data>
+  <data name="LabelRepo" xml:space="preserve"><value>Git deposu</value></data>
+  <data name="ReasonMarker" xml:space="preserve"><value>“{0}” adı geçiyor; {1} projesine ait.</value></data>
+  <data name="ReasonTool" xml:space="preserve"><value>Araç adı “{0}” geçiyor ({1}).</value></data>
+  <data name="ReasonSeveral" xml:space="preserve"><value>Birden çok proje eşleşiyor: {0}.</value></data>
+  <data name="ReasonToolOnly" xml:space="preserve"><value>Yalnız araç adı var; projeyi ayıran bir ipucu yok.</value></data>
+  <data name="ReasonNothing" xml:space="preserve"><value>Dosya adında tanıdık bir proje veya araç adı yok.</value></data>
+  <data name="Issue_InvalidPath_Title" xml:space="preserve"><value>Hedef yol geçersiz</value></data>
+  <data name="Issue_InvalidPath_Note" xml:space="preserve"><value>İstenen hedef: {0}</value></data>
+  <data name="Issue_SourceMissing_Title" xml:space="preserve"><value>Dosya bulunamadı</value></data>
+  <data name="Issue_SourceMissing_Note" xml:space="preserve"><value>Silinmiş veya adı değişmiş olabilir. Vazgeçip listeyi kontrol edin.</value></data>
+  <data name="Issue_SourceInUse_Title" xml:space="preserve"><value>Dosya kullanımda</value></data>
+  <data name="Issue_SourceInUse_Note" xml:space="preserve"><value>Başka bir program yazıyor. Kaydedip kapattıktan sonra yeniden deneyin.</value></data>
+  <data name="Issue_SourceUnreadable_Title" xml:space="preserve"><value>Dosya okunamadı</value></data>
+  <data name="Issue_SourceUnreadable_Note" xml:space="preserve"><value>Erişim izni yok ya da içerik bu bilgisayarda değil.</value></data>
+  <data name="Issue_SourceChanged_Title" xml:space="preserve"><value>Dosya değişti</value></data>
+  <data name="Issue_SourceChanged_Note" xml:space="preserve"><value>Gördüğünüz halinden farklı. Vazgeçip planı yeniden açın.</value></data>
+  <data name="Issue_TargetExists_Title" xml:space="preserve"><value>Aynı adlı dosya zaten var</value></data>
+  <data name="Issue_TargetExists_Note" xml:space="preserve"><value>Taşıma durduruldu. Hiçbir dosyanın üzerine yazılmaz.</value></data>
+  <data name="Issue_TargetFolderMissing_Title" xml:space="preserve"><value>Hedef klasör yok</value></data>
+  <data name="Issue_TargetFolderMissing_Note" xml:space="preserve"><value>Klasör oluşturulmadı. Klasörü kontrol edip planı yeniden açın.</value></data>
+  <data name="Issue_TargetUnverifiable_Title" xml:space="preserve"><value>Hedef doğrulanamadı</value></data>
+  <data name="Issue_TargetUnverifiable_Note" xml:space="preserve"><value>Hedefte ne olduğu kesin değil; bu yüzden taşıma durur.</value></data>
+  <data name="Issue_SameLocation_Title" xml:space="preserve"><value>Dosya zaten bu klasörde</value></data>
+  <data name="Issue_SameLocation_Note" xml:space="preserve"><value>Taşınacak bir şey yok.</value></data>
+  <data name="Issue_DifferentVolume_Title" xml:space="preserve"><value>Hedef başka bir sürücüde</value></data>
+  <data name="Issue_DifferentVolume_Note" xml:space="preserve"><value>Bu sürümde sürücüler arası taşıma yapılmaz.</value></data>
+  <data name="Issue_NotLocalDisk_Title" xml:space="preserve"><value>Yerel disk değil</value></data>
+  <data name="Issue_NotLocalDisk_Note" xml:space="preserve"><value>Ağ veya uzak konumlar bu sürümde desteklenmez.</value></data>
+  <data name="Issue_SourceInGitRepository_Title" xml:space="preserve"><value>Dosya bir Git deposunun içinde</value></data>
+  <data name="Issue_SourceInGitRepository_Note" xml:space="preserve"><value>Taşımak depoyu bozabilir: {0}</value></data>
+  <data name="Issue_TargetFolderChanged_Title" xml:space="preserve"><value>Hedef klasör değişti</value></data>
+  <data name="Issue_TargetFolderChanged_Note" xml:space="preserve"><value>Önizlemeden sonra hedef klasör ya da klasör bağlantısı (junction) değişti. Hiçbir dosya taşınmadı. Vazgeçip planı yeniden açın.</value></data>
+</root>

@@ -1,0 +1,22 @@
+# Kararlar ve dilim planı
+
+## Kararlar
+- 2026-12-20: .NET 10 SDK (10.0.405) kuruldu; hedef `net10.0` / `net10.0-windows`. Sürüm `global.json` ile sabit.
+- 2026-12-20: Çalışma kod adı `FileBench`.
+
+## Dilim 1
+Plan: iki kurgusal proje, tek izlenen test klasörü, üç örnek dosya. Gerçek taşıma yok.
+
+Bitti ölçütü:
+- Yeni dosya listede bir kez görünür.
+- Biri gerekçeli öneri alır, biri bekletilir, biri taşınmadan iki koleksiyona bağlanır.
+- Tek dosyanın taşıma planı önizlenir; hedefte aynı ad varsa plan engellenir.
+- Derleme ve testler geçer; denetçinin açık kritik bulgusu yoktur.
+- Ekran iki dil ve iki temada kontrol edilir.
+
+## Sonraki kararlar (2026-12-20)
+- Tasarım yönü: A (Manşet) ve C (Rota) karışımı.
+- Bağlı/bekletilen dosya kaydedilip yenisiyle değiştiğinde varsayılan olarak sorulur. Kullanıcı seçtiği klasör veya koleksiyonlarda bağın otomatik aktarılmasını açabilir. Yalnız bağları etkiler, dosya taşımaz. (Dilim 2)
+- Test paketleri onaylandı: xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk. Testler: `tests/FileBench.Tests` (geliştirici), `tests/FileBench.SafetyTests` (denetçi).
+- Görsel yön onaylandı: G (Cam Tezgâhı), `design/directions/g-karisim-4.html` ve `design/system.md`.
+- Dilim 1 arayüzü: Gelen Kutusu, önizleme, bağla/beklet/yok say, taşıma planı onay ekranı (son onay düğmesi "sonraki sürümde" notuyla kapalı), TR/EN, koyu/açık, boş ve hata durumları. İlk açılış, sürükle-bırak, akış animasyonu ve geri al Dilim 2. Planda olmayan elle bağlama, kullanıcı onaylayana kadar eklenmez. (Ana oturumun varsayımı; kullanıcı değiştirebilir.)

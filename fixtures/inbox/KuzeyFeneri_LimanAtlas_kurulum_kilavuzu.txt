@@ -1,0 +1,11 @@
+Calibrix kurulum kılavuzu (kurgusal örnek)
+KuzeyFeneri ve LimanAtlas projelerinde ortak kullanılır.
+
+1. Ölçüm kartını USB ile bağlayın ve Calibrix'i açın.
+2. Kanallar ekranında Kanal A ile Kanal B'yi etkinleştirin.
+3. Referans gerilimini 5,000 V olarak girin.
+4. Sıfır ayarı için girişleri kısa devre edip "Sıfırla" seçin.
+5. Sıcaklık 20-25 °C aralığında değilse ölçüme başlamayın.
+6. Sapma ±0,020 V üzerindeyse kalibrasyonu yineleyin.
+
+Sorun olursa: kartı çıkarın, 10 saniye bekleyip yeniden takın.

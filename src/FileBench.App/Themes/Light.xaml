@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Brush.Bg" Color="#DDE1E7" />
+    <SolidColorBrush x:Key="Brush.Backdrop" Color="#DBDDE1E7" />
+    <SolidColorBrush x:Key="Brush.Glass" Color="#94FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Inset" Color="#8CFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Selected" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sunken" Color="#F4F5F8" />
+    <SolidColorBrush x:Key="Brush.Edge" Color="#F2FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Line" Color="#1C1E2432" />
+    <SolidColorBrush x:Key="Brush.Ink" Color="#14161B" />
+    <SolidColorBrush x:Key="Brush.Mute" Color="#474C58" />
+    <SolidColorBrush x:Key="Brush.Control" Color="#6C7280" />
+    <SolidColorBrush x:Key="Brush.Sun" Color="#F6D44A" />
+    <SolidColorBrush x:Key="Brush.OnSun" Color="#191503" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#1C4BCC" />
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#E4EBFD" />
+    <SolidColorBrush x:Key="Brush.AccentHalo" Color="#291C4BCC" />
+    <SolidColorBrush x:Key="Brush.Link" Color="#006B61" />
+    <SolidColorBrush x:Key="Brush.OnLink" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.LinkSoft" Color="#DCF1EE" />
+    <SolidColorBrush x:Key="Brush.LinkHalo" Color="#29006B61" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#AB1029" />
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#FDEAEC" />
+    <SolidColorBrush x:Key="Brush.Dock" Color="#14161B" />
+    <SolidColorBrush x:Key="Brush.OnDock" Color="#F4F5F7" />
+    <SolidColorBrush x:Key="Brush.DockHover" Color="#2B2F38" />
+    <SolidColorBrush x:Key="Brush.DockEdge" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Focus" Color="#1C4BCC" />
+    <SolidColorBrush x:Key="Brush.Highlight" Color="#E8890A" />
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#85141822" />
+    <DropShadowEffect x:Key="Shadow.Card" BlurRadius="40" ShadowDepth="16" Direction="270" Opacity="0.3" Color="#1C243C" />
+    <DropShadowEffect x:Key="Shadow.Float" BlurRadius="56" ShadowDepth="24" Direction="270" Opacity="0.38" Color="#1C243C" />
+    <Thickness x:Key="Card.Border">0</Thickness>
+</ResourceDictionary>

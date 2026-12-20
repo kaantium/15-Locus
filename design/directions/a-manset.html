@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manşet</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#app{height:100%}
+body{overflow:hidden;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+mark{background:none;color:inherit}
+.tools{display:flex;gap:8px;align-items:center}
+.tool{display:flex;align-items:center;justify-content:center;gap:2px;height:32px;min-width:32px;padding:0 3px;border:1px solid var(--line);border-radius:var(--r,6px)}
+.tool span{font:600 11px 'Bahnschrift','Segoe UI',sans-serif;padding:4px 7px;border-radius:calc(var(--r,6px) - 2px);color:var(--mute)}
+.tool span.on{background:var(--ink);color:var(--bg)}
+/* önizlemeler */
+.pv{width:100%;height:100%;overflow:hidden;background:var(--pv);color:var(--pvink);font:12px 'Segoe UI',sans-serif;position:relative}
+.pv u{display:block;height:6px;border-radius:3px;background:var(--pvline);margin:7px 0;text-decoration:none}
+.pv u:nth-of-type(2n){width:82%}.pv u:nth-of-type(3n){width:64%}
+.pv-app{display:flex;flex-direction:column}
+.pv-bar{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--pvline)}
+.pv-body{flex:1;display:flex;min-height:0}
+.pv-side{width:22%;border-right:1px solid var(--pvline);padding:8px 10px}
+.pv-main{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-width:0}
+.pv-kpi{display:flex;gap:6px}
+.pv-kpi em{flex:1;font-style:normal;font-weight:600;border:1px solid var(--pvline);border-radius:4px;padding:4px 7px}
+.pv-chart{flex:1;display:flex;align-items:flex-end;gap:3px;min-height:0}
+.pv-chart i{flex:1;background:var(--pvacc);opacity:.75;border-radius:2px 2px 0 0}
+.pv-err{flex:1;display:grid;place-items:center;background:var(--pvline)}
+.pv-err div{background:var(--pv);border:1px solid var(--pvline);border-radius:8px;padding:14px 24px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pv-page{padding:16px 22px}
+.pv-page h4{font:600 16px 'Sitka Text','Cambria',serif;margin:6px 0 10px}
+.pv-page small{opacity:.7}
+.pv-page p{margin:8px 0 4px}
+.pv-code{padding:12px 6px;font:12px/1.75 'Cascadia Mono','Consolas',monospace;white-space:pre}
+.pv-code i{display:inline-block;width:26px;font-style:normal;opacity:.45}
+.pv-pal{padding:12px;display:flex;flex-direction:column;gap:8px}
+.pv-pal div{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-height:0}
+.pv-pal i{display:flex;align-items:flex-end;border-radius:3px;font:9px 'Cascadia Mono',monospace;color:#fff;padding:3px;text-shadow:0 0 3px #000}
+.pv-sheet{display:grid;grid-template-columns:36px repeat(3,1fr);grid-auto-rows:1fr;padding:8px}
+.pv-sheet span{border:1px solid var(--pvline);margin:0 -1px -1px 0;display:flex;align-items:center;justify-content:center}
+[data-ev]{transition:box-shadow .15s,background-color .15s}
+[data-ev].lit{box-shadow:0 0 0 3px var(--lit);border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Yön A: Manşet. İsviçre baskı düzeni, dev serif, tek mürekkep mavisi. */
+:root{--r:0px;--bg:#fbfbf9;--ink:#0d0e12;--mute:#575a66;--line:#d9dae0;--rule:#0d0e12;--acc:#2333d6;--accink:#fff;--soft:#eceefc;--danger:#b4142c;--dsoft:#fdecee;--focus:#2333d6;--pv:#fff;--pvink:#23242a;--pvline:#e3e4ea;--pvacc:#2333d6;--lit:#2333d6}
+[data-theme=dark]{--bg:#0c0d11;--ink:#f1f1ee;--mute:#a2a5b3;--line:#282a33;--rule:#f1f1ee;--acc:#97a6ff;--accink:#0c0d11;--soft:#1a1e3a;--danger:#ff8d97;--dsoft:#34141b;--focus:#97a6ff;--pv:#15171e;--pvink:#dfe0e6;--pvline:#2b2e39;--pvacc:#97a6ff;--lit:#97a6ff}
+body{font:14px/1.45 'Segoe UI Variable Text','Segoe UI',sans-serif}
+.wrap{height:100%;display:grid;grid-template-rows:auto 1fr;padding:0 40px}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;padding:20px 0 14px;border-bottom:3px solid var(--rule)}
+.mast h1{font:400 52px/1 'Sitka Banner','Sitka Display','Cambria',serif;letter-spacing:-.02em}
+.mast h1 sup{font:600 15px 'Segoe UI';color:var(--acc);margin-left:8px;vertical-align:30px}
+.mast .meta{display:flex;gap:28px;align-items:center;color:var(--mute);font-size:12px}
+.mast .meta b{display:block;color:var(--ink);font:12px 'Cascadia Mono',Consolas,monospace}
+.cols{display:grid;grid-template-columns:minmax(290px,31%) 1fr;min-height:0}
+.index{overflow:auto;border-right:1px solid var(--rule);padding-bottom:20px}
+.day{font:italic 17px 'Sitka Text','Cambria',serif;padding:18px 0 6px;border-bottom:1px solid var(--rule);margin-right:20px}
+.entry{display:grid;grid-template-columns:44px 1fr;width:100%;padding:12px 20px 12px 0;border-bottom:1px solid var(--line);position:relative}
+.entry .no{font:300 24px/1 'Sitka Display','Cambria',serif;color:var(--mute)}
+.entry .nm{display:block;font:600 14px 'Segoe UI Variable Text','Segoe UI';overflow-wrap:anywhere}
+.entry .to{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.entry .to i{font-style:normal;color:var(--acc);font-weight:600}
+.entry .to i.unsure,.entry .to i.none{color:var(--mute)}
+.entry:hover{background:var(--soft)}
+.entry.is-sel{background:var(--ink);color:var(--bg);padding-left:14px;margin-left:-14px;width:calc(100% + 14px)}
+.entry.is-sel .no,.entry.is-sel .to,.entry.is-sel .to i{color:var(--bg)}
+.entry.done .nm{text-decoration:line-through;text-decoration-thickness:1px}
+.story{min-width:0;display:grid;grid-template-rows:1fr auto;min-height:0}
+.scroll{overflow:auto;padding:26px 0 24px 40px}
+.fresh .scroll>*{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+.fresh .scroll>*:nth-child(2){animation-delay:.05s}.fresh .scroll>*:nth-child(3){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.kicker{display:flex;gap:14px;align-items:center;font:700 11px 'Segoe UI';letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.kicker.unsure,.kicker.none{color:var(--mute)}
+.kicker span{color:var(--mute);font-weight:400}
+.kicker em{font-style:normal;background:var(--ink);color:var(--bg);padding:2px 8px}
+.head{font:400 40px/1.14 'Sitka Display','Sitka Heading','Cambria',serif;letter-spacing:-.015em;margin:14px 0 24px;max-width:22em}
+.head b{font-weight:400;color:var(--acc);border-bottom:3px solid var(--acc)}
+.spread{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
+figure .frame{height:270px;border:1px solid var(--rule)}
+figcaption{font:italic 13px 'Sitka Text','Cambria',serif;color:var(--mute);padding-top:8px;overflow-wrap:anywhere}
+.notes{list-style:none}
+.notes li{display:grid;grid-template-columns:28px 1fr;padding:11px 0;border-top:1px solid var(--line);cursor:default}
+.notes li:first-child{border-top:0;padding-top:0}
+.notes li>i{font:300 22px/1 'Sitka Display','Cambria',serif;font-style:normal;color:var(--acc)}
+.notes small{display:block;font:700 10px 'Segoe UI';letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.notes li:hover,.notes li:focus{background:var(--soft)}
+.paths{margin-top:26px;border-top:3px solid var(--rule)}
+.pr{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pr dt{font:700 10px/1.9 'Segoe UI';letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.pr dd{font:13px/1.55 'Cascadia Mono',Consolas,monospace;min-width:0;overflow-wrap:anywhere}
+.p-diff{background:var(--soft);color:var(--acc);font-weight:600;padding:1px 2px}
+.p-leaf{font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);margin-left:40px;border-top:1px solid var(--rule)}
+.act{display:flex;align-items:center;gap:10px;padding:18px 18px 20px;font:400 22px 'Sitka Heading','Cambria',serif;border-right:1px solid var(--line);white-space:nowrap}
+.act:last-child{border-right:0}
+.act kbd{margin-left:auto;font:11px 'Cascadia Mono',monospace;border:1px solid currentColor;padding:1px 6px;opacity:.6}
+.act:hover:not(:disabled){background:var(--soft)}
+.act.rec{background:var(--acc);color:var(--accink)}
+.act.rec:hover:not(:disabled){background:var(--acc);filter:brightness(1.1)}
+.act:disabled{opacity:.32}
+/* onay: sevk fişi */
+.veil{position:fixed;inset:0;background:rgba(8,9,14,.62);display:grid;place-items:center;animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.slip{width:min(760px,92vw);max-height:94vh;overflow:auto;background:var(--bg);border:1px solid var(--rule);border-top:10px solid var(--rule);padding:26px 36px 28px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:rise .3s both}
+.slip.bad{border-top-color:var(--danger)}
+.slip h2{font:400 36px 'Sitka Display','Cambria',serif}
+.slip .sub{color:var(--mute);margin:2px 0 18px;overflow-wrap:anywhere}
+.leg{border:1px solid var(--line);padding:12px 16px}
+.leg.new{border:2px solid var(--acc)}
+.slip.bad .leg.new{border-color:var(--danger)}
+.leg small{display:block;font:700 10px 'Segoe UI';letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.leg code{font:14px/1.6 'Cascadia Mono',Consolas,monospace;overflow-wrap:anywhere}
+.hop{padding:4px 0 4px 16px;color:var(--acc)}
+.verdict{display:flex;gap:12px;margin-top:14px;padding:12px 16px;background:var(--soft)}
+.bad .verdict{background:var(--dsoft);color:var(--danger)}
+.verdict b{display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;font-size:12px}
+.cmp div{padding:8px 16px 0 0;border-top:1px solid var(--line)}
+.cmp b{display:block}
+.foot{display:flex;align-items:center;gap:12px;margin-top:22px}
+.foot span{margin-right:auto;font-size:12px;color:var(--mute)}
+.btn{padding:10px 30px;border:1px solid var(--rule);font-weight:600}
+.btn.def{background:var(--ink);color:var(--bg);outline:2px solid var(--focus);outline-offset:3px}
+.btn:disabled{opacity:.3}
+@media (max-width:980px){.spread{grid-template-columns:1fr}.head{font-size:32px}.act{font-size:18px;padding:14px 10px}.wrap{padding:0 24px}}
+@media (max-height:820px){.mast{padding:10px 0 8px}.mast h1{font-size:36px}.mast h1 sup{vertical-align:18px}.head{font-size:30px;margin:10px 0 18px}.scroll{padding-top:18px}figure .frame{height:220px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Ortak taslak mantığı: kurgusal veri, TR/EN, tema, klavye, onay davranışı. */
+var U = 'C:\\Users\\deneme';
+var DESK = U + '\\Desktop';
+var P = U + '\\Projeler';
+function T(tr, en) { return { tr: tr, en: en }; }
+
+var FILES = [
+  { id: 1, name: 'Ekran görüntüsü 2026-12-18 141207.png', ext: 'PNG', size: 418, time: '14:12', day: 0, level: 'strong', kind: 'move',
+    dir: DESK, dest: P + '\\Atlas\\Ekranlar', project: 'Atlas', prev: 'shot',
+    why: [
+      { src: T('Görüntüdeki metin', 'Text in image'), t: T('Araç adı “Kalibre” geçiyor.', 'The tool name “Kalibre” appears.') },
+      { src: T('Proje etiketi', 'Project label'), t: T('“ATL-Panel” etiketi yalnız Atlas projesinde kullanılıyor.', 'The label “ATL-Panel” is only used in project Atlas.') },
+      { src: T('Onaylanmış hedef', 'Approved target'), t: T('Benzer 6 görüntüyü Atlas\\Ekranlar’a taşıdınız.', 'You moved 6 similar captures to Atlas\\Ekranlar.') }
+    ] },
+  { id: 2, name: 'Kalibre_hata.png', ext: 'PNG', size: 96, time: '13:47', day: 0, level: 'unsure', kind: 'hold',
+    dir: DESK, dest: null, maybe: ['Atlas', 'Meridyen'], prev: 'error',
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Yalnız araç adı “Kalibre” var.', 'Only the tool name “Kalibre” is present.') },
+      { src: T('Proje takma adları', 'Project aliases'), t: T('Kalibre iki projede de kullanılıyor: Atlas, Meridyen.', 'Kalibre is used in both projects: Atlas, Meridyen.') },
+      { src: T('Proje etiketi', 'Project label'), t: T('Projeyi ayıran bir etiket bulunamadı.', 'No label that tells the projects apart was found.') }
+    ] },
+  { id: 3, name: 'Kalibre kurulum kılavuzu.pdf', ext: 'PDF', size: 2350, time: '11:05', day: 0, level: 'strong', kind: 'link',
+    dir: DESK, dest: null, links: ['Atlas', 'Meridyen'], prev: 'guide',
+    why: [
+      { src: T('Metin', 'Text'), t: T('Kalibre aracının kurulum adımlarını anlatıyor.', 'It describes how to set up the Kalibre tool.') },
+      { src: T('Proje takma adları', 'Project aliases'), t: T('Atlas ve Meridyen aynı aracı kullanıyor.', 'Atlas and Meridyen use the same tool.') },
+      { src: T('Kural', 'Rule'), t: T('İki projeye yarayan kılavuz yerinde kalır.', 'A guide that serves two projects stays where it is.') }
+    ] },
+  { id: 4, name: 'Atlas toplantı notları.docx', ext: 'DOCX', size: 41, time: '10:22', day: 0, level: 'strong', kind: 'move',
+    dir: DESK, dest: P + '\\Atlas\\Notlar', project: 'Atlas', prev: 'doc',
+    conflict: { size: 38, date: '11.12.2026 17:40', dateEn: '12/11/2026 5:40 PM' },
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Proje adı “Atlas” geçiyor.', 'The project name “Atlas” appears.') },
+      { src: T('Metin', 'Text'), t: T('Katılımcı listesi Atlas ekibiyle eşleşiyor.', 'The attendee list matches the Atlas team.') },
+      { src: T('Onaylanmış hedef', 'Approved target'), t: T('Toplantı notları için onayladığınız klasör Atlas\\Notlar.', 'Atlas\\Notlar is your approved folder for meeting notes.') }
+    ] },
+  { id: 5, name: 'rapor_olustur.ps1', ext: 'PS1', size: 7, time: '18:31', day: 1, level: 'strong', kind: 'link',
+    dir: DESK + '\\meridyen-araclar', dest: null, links: ['Meridyen'], prev: 'code', git: true,
+    why: [
+      { src: T('Git deposu', 'Git repository'), t: T('Dosya bir Git deposunun içinde; taşımak depoyu bozabilir.', 'The file is inside a Git repository; moving it may break the repo.') },
+      { src: T('Metin', 'Text'), t: T('Betikte “Meridyen” proje adı geçiyor.', 'The project name “Meridyen” appears in the script.') },
+      { src: T('Güvenlik', 'Safety'), t: T('Betik yalnız okundu, çalıştırılmadı.', 'The script was only read, never run.') }
+    ] },
+  { id: 6, name: 'Meridyen_renk_paleti.png', ext: 'PNG', size: 233, time: '16:04', day: 1, level: 'strong', kind: 'move',
+    dir: DESK, dest: P + '\\Meridyen\\Tasarım', project: 'Meridyen', prev: 'palette',
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Proje adı “Meridyen” geçiyor.', 'The project name “Meridyen” appears.') },
+      { src: T('Görüntü özelliği', 'Image property'), t: T('Renk örneklerinden oluşan bir pafta.', 'A sheet made of colour swatches.') },
+      { src: T('Onaylanmış hedef', 'Approved target'), t: T('Tasarım görselleri Meridyen\\Tasarım’da duruyor.', 'Design visuals live in Meridyen\\Tasarım.') }
+    ] },
+  { id: 7, name: 'adsız (3).xlsx', ext: 'XLSX', size: 12, time: '09:58', day: 1, level: 'none', kind: 'hold',
+    dir: DESK, dest: null, maybe: [], prev: 'sheet',
+    why: [
+      { src: T('Dosya adı', 'File name'), t: T('Ad bir ipucu vermiyor.', 'The name gives no clue.') },
+      { src: T('Metin', 'Text'), t: T('Proje adı veya takma adı geçmiyor.', 'No project name or alias appears.') },
+      { src: T('Kural', 'Rule'), t: T('Uzantı tek başına proje seçmez.', 'A file extension alone never picks a project.') }
+    ] }
+];
+
+var S = {
+  inbox: T('Gelen Kutusu', 'Inbox'), watching: T('İzlenen konum', 'Watching'), files: T('dosya', 'files'), waiting: T('karar bekliyor', 'awaiting a decision'),
+  today: T('Bugün', 'Today'), yesterday: T('Dün', 'Yesterday'),
+  strong: T('Güçlü öneri', 'Strong'), unsure: T('Belirsiz', 'Uncertain'), none: T('Eşleşme yok', 'No match'),
+  move: T('Taşı', 'Move'), link: T('Bağla', 'Link'), hold: T('Beklet', 'Hold'), ignore: T('Yok say', 'Ignore'),
+  moved: T('Taşındı', 'Moved'), linked: T('Bağlandı', 'Linked'), held: T('Bekletildi', 'On hold'), ignored: T('Yok sayıldı', 'Ignored'),
+  current: T('Şu anki yol', 'Current path'), target: T('Önerilen hedef', 'Suggested target'), why: T('Gerekçe', 'Why'), preview: T('Önizleme', 'Preview'),
+  noTarget: T('Hedef önerilmiyor', 'No target suggested'), stays: T('Dosya yerinde kalır', 'The file stays where it is'),
+  collections: T('Koleksiyonlar', 'Collections'), collection: T('Koleksiyon', 'Collection'), candidates: T('Olası projeler', 'Possible projects'),
+  oldPath: T('Eski yol', 'Old path'), newPath: T('Yeni yol', 'New path'), confirmTitle: T('Taşımayı onayla', 'Confirm move'),
+  cancel: T('Vazgeç', 'Cancel'), confirmMove: T('Taşı', 'Move'),
+  noClash: T('Hedefte aynı adlı dosya yok', 'No file with the same name at the target'),
+  clash: T('Aynı adlı dosya zaten var', 'A file with this name already exists'),
+  clashNote: T('Taşıma durduruldu. Hiçbir dosyanın üzerine yazılmaz.', 'Move stopped. No file is ever overwritten.'),
+  existing: T('Hedefteki dosya', 'File at target'), incoming: T('Taşınacak dosya', 'File being moved'),
+  recheck: T('Taşımadan hemen önce yeniden kontrol edilir.', 'Checked again right before moving.'),
+  mockNote: T('Taslak: gerçek dosya taşınmaz.', 'Mockup: no real file is moved.'),
+  recHold: T('Beklet: projeyi ayıran bir ipucu yok.', 'Hold: nothing tells the projects apart.'),
+  moveOff: T('Hedef olmadığı için taşınamaz.', 'Cannot move without a target.'),
+  theme: T('Koyu / açık tema', 'Dark / light theme'), lang: T('Dil: English', 'Language: Türkçe'),
+  settingsKeys: T('gezin', 'navigate'), ifNo: T('Güç', 'Strength')
+};
+
+var ICONS = {
+  move: '<path d="M4 12h13M12 6l6 6-6 6"/><path d="M21 5v14"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+  hold: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  ignore: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',
+  folder: '<path d="M3 6h6l2 2.5h10V19H3z"/>',
+  stack: '<path d="M12 4l9 4.5-9 4.5-9-4.5z"/><path d="M3 13l9 4.5 9-4.5"/>',
+  inbox: '<path d="M4 4h16l1 10v6H3v-6z"/><path d="M3 14h5l1.5 2.5h5L16 14h5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
+  warn: '<path d="M12 3.500L22 20H2z"/><path d="M12 10v4.500M12 17.400v.100"/>',
+  check: '<path d="M4 12.500l5 5L20 6.500"/>',
+  down: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+  git: '<circle cx="6" cy="6" r="2.500"/><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="9" r="2.500"/><path d="M6 8.500v7M18 11.500c0 4-6 3-10 5"/>'
+};
+function icon(n, s) { s = s || 16; return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+
+var st = { sel: 0, lang: (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en', theme: null, forced: false, status: {}, confirm: false, changed: true };
+var mq = window.matchMedia('(prefers-color-scheme: dark)');
+function L(o) { return o[st.lang]; }
+function t(k) { return S[k][st.lang]; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function cur() { return FILES[st.sel]; }
+function full(f) { return f.dir + '\\' + f.name; }
+function destFull(f) { return f.dest + '\\' + f.name; }
+function size(kb) { return new Intl.NumberFormat(st.lang === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: 1 }).format(kb >= 1024 ? kb / 1024 : kb) + (kb >= 1024 ? ' MB' : ' KB'); }
+function wbr(p) { return esc(p).replace(/\\/g, '\\<wbr>').replace(/_/g, '_<wbr>'); }
+/* Yolun eski yolla ortak olmayan kısmını işaretler. */
+function diffPath(path, other) {
+  var a = path.split('\\'), b = other.split('\\'), i = 0;
+  while (i < a.length - 1 && a[i] === b[i]) i++;
+  var head = a.slice(0, i).join('\\') + '\\', mid = a.slice(i, -1).join('\\'), leaf = a[a.length - 1];
+  return '<span class="p-same">' + wbr(head) + '</span>' + (mid ? '<mark class="p-diff">' + wbr(mid) + '</mark>\\<wbr>' : '') + '<span class="p-leaf">' + wbr(leaf) + '</span>';
+}
+function disabled(f, d) {
+  if (st.status[f.id] === 'moved') return true;
+  if (d === 'move') return !f.dest;
+  if (d === 'link') return !(f.links || f.project);
+  return false;
+}
+function recommended(f) { return f.kind; }
+function keyOf(d) { return st.lang === 'tr' ? { move: 'T', link: 'B', hold: 'K', ignore: 'Y' }[d] : { move: 'M', link: 'L', hold: 'H', ignore: 'I' }[d]; }
+function statusOf(f) { return st.status[f.id] ? t(st.status[f.id]) : ''; }
+function pending() { return FILES.filter(function (f) { return !st.status[f.id]; }).length; }
+function tools() {
+  return '<div class="tools"><button class="tool" data-act="lang" data-k="lang" title="' + esc(t('lang')) + '" aria-label="' + esc(t('lang')) + '"><span class="' + (st.lang === 'tr' ? 'on' : '') + '">TR</span><span class="' + (st.lang === 'en' ? 'on' : '') + '">EN</span></button>' +
+    '<button class="tool" data-act="theme" data-k="theme" title="' + esc(t('theme')) + '" aria-label="' + esc(t('theme')) + '">' + icon(st.theme === 'dark' ? 'sun' : 'moon', 16) + '</button></div>';
+}
+
+/* Dosya içeriğinin kurgusal önizlemesi. data-ev: gerekçe ile eşleşen nokta. */
+function preview(f) {
+  var tr = st.lang === 'tr', i, h = '';
+  if (f.prev === 'shot') {
+    for (i = 0; i < 14; i++) h += '<i style="height:' + [34, 52, 41, 66, 58, 74, 49, 83, 61, 70, 88, 64, 77, 92][i] + '%"></i>';
+    return '<div class="pv pv-app"><div class="pv-bar"><b data-ev="0">Kalibre</b><span data-ev="1">ATL-Panel</span></div><div class="pv-body"><div class="pv-side"><u></u><u></u><u></u><u></u></div><div class="pv-main"><div class="pv-kpi"><em>0,982</em><em>14 ms</em><em>OK</em></div><div class="pv-chart">' + h + '</div></div></div></div>';
+  }
+  if (f.prev === 'error') return '<div class="pv pv-app"><div class="pv-bar"><b data-ev="0">Kalibre</b><span data-ev="2">—</span></div><div class="pv-err"><div>' + icon('warn', 28) + '<strong>' + (tr ? 'Bağlantı kurulamadı' : 'Connection failed') + '</strong><code>E-204 · COM3</code></div></div></div>';
+  if (f.prev === 'guide') return '<div class="pv pv-page"><small data-ev="1">Atlas · Meridyen</small><h4 data-ev="0">' + (tr ? 'Kalibre Kurulum Kılavuzu' : 'Kalibre Setup Guide') + '</h4><p>1. ' + (tr ? 'Kurulum paketini açın.' : 'Open the setup package.') + '</p><u></u><u></u><p>2. ' + (tr ? 'Cihaz bağlantısını seçin.' : 'Choose the device connection.') + '</p><u></u><u></u><u></u><p>3. ' + (tr ? 'Deneme ölçümü yapın.' : 'Run a test measurement.') + '</p><u></u></div>';
+  if (f.prev === 'doc') return '<div class="pv pv-page"><small>12.2026</small><h4 data-ev="0">' + (tr ? 'Atlas toplantı notları' : 'Atlas meeting notes') + '</h4><p data-ev="1">' + (tr ? 'Katılanlar: D. Örnek, E. Deneme' : 'Present: D. Sample, E. Test') + '</p><u></u><u></u><u></u><p>' + (tr ? 'Sonraki adımlar' : 'Next steps') + '</p><u></u><u></u></div>';
+  if (f.prev === 'code') return '<div class="pv pv-code"><div><i>1</i># <span data-ev="1">Meridyen</span></div><div><i>2</i>param([string]$Cikti)</div><div><i>3</i></div><div><i>4</i>$veri = Import-Csv .\\olcum.csv</div><div><i>5</i>$ozet = $veri | Group-Object tur</div><div><i>6</i>$ozet | Export-Csv $Cikti</div><div><i>7</i></div><div data-ev="0"><i>8</i># repo: meridyen-araclar/.git</div></div>';
+  if (f.prev === 'palette') {
+    var c = ['#14323f', '#1f6f78', '#4aa5a0', '#a8d5c2', '#f2d694', '#e59a4f', '#b4533c', '#5b2a33'];
+    for (i = 0; i < c.length; i++) h += '<i style="background:' + c[i] + '"><span>' + c[i].toUpperCase() + '</span></i>';
+    return '<div class="pv pv-pal" data-ev="1"><b data-ev="0">Meridyen</b><div>' + h + '</div></div>';
+  }
+  var cells = ['', 'A', 'B', 'C', '1', 'x', 'y', 'z', '2', '14', '9', '23', '3', '11', '7', '18', '4', '16', '12', '28', '5', '8', '5', '13'];
+  for (i = 0; i < cells.length; i++) h += '<span>' + cells[i] + '</span>';
+  return '<div class="pv pv-sheet" data-ev="1">' + h + '</div>';
+}
+
+var RENDER;
+function render() {
+  var keep = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-k');
+  document.documentElement.setAttribute('data-theme', st.theme);
+  document.documentElement.lang = st.lang;
+  document.title = DIRNAME + ' · ' + t('inbox');
+  var app = document.getElementById('app');
+  app.innerHTML = RENDER();
+  var el = null;
+  if (st.confirm) {
+    el = (keep && app.querySelector('[role=dialog] [data-k="' + keep + '"]')) || app.querySelector('[data-act=cancel]');
+  } else if (keep) el = app.querySelector('[data-k="' + keep + '"]');
+  if (el) el.focus({ preventScroll: true });
+  var on = app.querySelector('.is-sel'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  st.changed = false;
+}
+function select(i) { st.sel = Math.max(0, Math.min(FILES.length - 1, i)); st.changed = true; render(); }
+function decide(d) {
+  var f = cur();
+  if (disabled(f, d)) return;
+  if (d === 'move') { st.confirm = true; st.back = 'd-move'; render(); return; }
+  st.status[f.id] = { link: 'linked', hold: 'held', ignore: 'ignored' }[d];
+  render();
+}
+function closeConfirm(done) {
+  if (done) st.status[cur().id] = 'moved';
+  st.confirm = false; render();
+  var b = document.querySelector('[data-k="d-move"]'); if (b && !b.disabled) b.focus();
+}
+function act(a) {
+  var p = a.split(':');
+  if (p[0] === 'sel') select(+p[1]);
+  else if (p[0] === 'decide') decide(p[1]);
+  else if (p[0] === 'cancel') closeConfirm(false);
+  else if (p[0] === 'confirm') { if (!cur().conflict) closeConfirm(true); }
+  else if (p[0] === 'theme') { st.theme = st.theme === 'dark' ? 'light' : 'dark'; st.forced = true; render(); }
+  else if (p[0] === 'lang') { st.lang = st.lang === 'tr' ? 'en' : 'tr'; render(); }
+}
+function start(fn) {
+  RENDER = fn;
+  var q = {}; location.hash.slice(1).split('&').forEach(function (s) { var p = s.split('='); q[p[0]] = p[1]; });
+  if (q.lang) st.lang = q.lang;
+  if (q.sel) st.sel = +q.sel;
+  if (q.theme) st.forced = true;
+  st.theme = q.theme || (mq.matches ? 'dark' : 'light');
+  if (q.confirm) st.confirm = true;
+  var onScheme = function (e) { if (!st.forced) { st.theme = e.matches ? 'dark' : 'light'; render(); } };
+  if (mq.addEventListener) mq.addEventListener('change', onScheme);
+  document.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (el && !el.disabled) act(el.getAttribute('data-act')); });
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (st.confirm) {
+      if (e.key === 'Escape') { e.preventDefault(); closeConfirm(false); }
+      if (e.key === 'Tab') {
+        var b = Array.prototype.slice.call(document.querySelectorAll('[role=dialog] button:not([disabled])'));
+        var i = b.indexOf(document.activeElement);
+        e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(st.sel + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(st.sel - 1); }
+    else ['move', 'link', 'hold', 'ignore'].forEach(function (d) { if (e.key.toLocaleUpperCase(st.lang) === keyOf(d) || e.key.toUpperCase() === keyOf(d)) { e.preventDefault(); decide(d); } });
+  });
+  var hover = function (e, on) {
+    var el = e.target.closest('[data-why]');
+    if (el) document.querySelectorAll('[data-ev="' + el.getAttribute('data-why') + '"]').forEach(function (n) { n.classList.toggle('lit', on); });
+    var d = e.target.closest('[data-peek]');
+    if (d) document.getElementById('app').setAttribute('data-peeking', on && !d.disabled ? d.getAttribute('data-peek') : '');
+  };
+  ['mouseover', 'focusin'].forEach(function (n) { document.addEventListener(n, function (e) { hover(e, true); }); });
+  ['mouseout', 'focusout'].forEach(function (n) { document.addEventListener(n, function (e) { hover(e, false); }); });
+  render();
+}
+var DIRNAME = 'Manşet';
+function headline(f) {
+  var tr = st.lang === 'tr';
+  function b(s) { return '<b>' + esc(s) + '</b>'; }
+  if (f.dest) { var d = f.dest.split('\\').slice(-2).join('\\'); return tr ? 'Bu dosyanın yeri ' + b(d) + ' klasörü gibi görünüyor.' : 'This file seems to belong in ' + b(d) + '.'; }
+  if (f.links && f.links.length > 1) return tr ? 'Yerinde kalsın; ' + b(f.links[0]) + ' ve ' + b(f.links[1]) + ' ikisine de bağlansın.' : 'Leave it where it is and link it to both ' + b(f.links[0]) + ' and ' + b(f.links[1]) + '.';
+  if (f.links) return tr ? 'Taşınmasın; ' + b(f.links[0]) + ' koleksiyonuna bağlansın.' : 'Do not move it; link it to ' + b(f.links[0]) + '.';
+  if (f.level === 'unsure') return tr ? b(f.maybe[0]) + ' mı, ' + b(f.maybe[1]) + ' mi? Henüz belli değil; bekletmek daha doğru.' : b(f.maybe[0]) + ' or ' + b(f.maybe[1]) + '? Not clear yet; better to hold it.';
+  return tr ? 'Bu dosya için bir yer önermiyorum.' : 'I have no place to suggest for this file.';
+}
+function shortTo(f) {
+  if (f.dest) return '→ ' + esc(f.dest.split('\\').slice(-2).join('\\'));
+  if (f.links) return t('link') + ': ' + f.links.join(' + ');
+  return t('stays');
+}
+function pathRows(f) {
+  var h = '<div class="pr"><dt>' + t('current') + '</dt><dd>' + wbr(full(f)) + '</dd></div>';
+  if (f.dest) h += '<div class="pr"><dt>' + t('target') + '</dt><dd>' + diffPath(destFull(f), full(f)) + '</dd></div>';
+  else if (f.links) h += '<div class="pr"><dt>' + t('collections') + '</dt><dd>' + f.links.join('  ·  ') + ' — ' + t('stays') + '</dd></div>';
+  else h += '<div class="pr"><dt>' + t('target') + '</dt><dd>' + t('noTarget') + (f.maybe.length ? ' (' + f.maybe.join(' / ') + ')' : '') + '</dd></div>';
+  return '<dl class="paths">' + h + '</dl>';
+}
+function slip(f) {
+  var bad = !!f.conflict;
+  return '<div class="veil"><div class="slip' + (bad ? ' bad' : '') + '" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">' + t('confirmTitle') + '</h2><p class="sub">' + esc(f.name) + ' · ' + size(f.size) + '</p>' +
+    '<div class="leg"><small>' + t('oldPath') + '</small><code>' + diffPath(full(f), destFull(f)) + '</code></div><div class="hop">' + icon('down', 24) + '</div>' +
+    '<div class="leg new"><small>' + t('newPath') + '</small><code>' + diffPath(destFull(f), full(f)) + '</code></div>' +
+    '<div class="verdict" role="status">' + icon(bad ? 'warn' : 'check', 22) + '<div><b>' + t(bad ? 'clash' : 'noClash') + '</b>' + t(bad ? 'clashNote' : 'recheck') + '</div></div>' +
+    (bad ? '<div class="cmp"><div><b>' + t('existing') + '</b>' + size(f.conflict.size) + ' · ' + (st.lang === 'tr' ? f.conflict.date : f.conflict.dateEn) + '</div><div><b>' + t('incoming') + '</b>' + size(f.size) + ' · ' + t('today') + ' ' + f.time + '</div></div>' : '') +
+    '<div class="foot"><span>' + t('mockNote') + '</span><button class="btn def" data-act="cancel" data-k="cancel">' + t('cancel') + '</button><button class="btn" data-act="confirm" data-k="confirm"' + (bad ? ' disabled' : '') + '>' + t('confirmMove') + '</button></div></div></div>';
+}
+start(function () {
+  var f = cur(), list = '', day = -1;
+  FILES.forEach(function (x, i) {
+    if (x.day !== day) { day = x.day; list += '<h2 class="day">' + t(day ? 'yesterday' : 'today') + '</h2>'; }
+    list += '<button class="entry' + (i === st.sel ? ' is-sel' : '') + (st.status[x.id] ? ' done' : '') + '" data-act="sel:' + i + '" data-k="f' + x.id + '" aria-current="' + (i === st.sel) + '"><span class="no">' + (i + 1) + '</span><span><span class="nm">' + wbr(x.name) + '</span><span class="to"><i class="' + x.level + '">' + (statusOf(x) || t(x.level)) + '</i> · ' + shortTo(x) + '</span></span></button>';
+  });
+  var notes = f.why.map(function (w, i) { return '<li tabindex="0" data-why="' + i + '" data-k="w' + i + '"><i>' + (i + 1) + '</i><div><small>' + L(w.src) + '</small>' + esc(L(w.t)) + '</div></li>'; }).join('');
+  var acts = ['move', 'link', 'hold', 'ignore'].map(function (d) {
+    return '<button class="act' + (recommended(f) === d && !disabled(f, d) ? ' rec' : '') + '" data-act="decide:' + d + '" data-k="d-' + d + '"' + (disabled(f, d) ? ' disabled' : '') + (d === 'move' && !f.dest ? ' title="' + t('moveOff') + '"' : '') + '>' + icon(d, 20) + t(d) + '<kbd>' + keyOf(d) + '</kbd></button>';
+  }).join('');
+  return '<div class="wrap"><header class="mast"><h1>' + t('inbox') + '<sup>' + pending() + '</sup></h1><div class="meta"><div>' + t('watching') + '<b>' + wbr(DESK) + '</b></div>' + tools() + '</div></header>' +
+    '<div class="cols"><nav class="index" aria-label="' + t('inbox') + '">' + list + '</nav><main class="story' + (st.changed ? ' fresh' : '') + '"><div class="scroll">' +
+    '<div><div class="kicker ' + f.level + '">' + t(f.level) + '<span>' + f.ext + ' · ' + size(f.size) + ' · ' + t(f.day ? 'yesterday' : 'today') + ' ' + f.time + '</span>' + (statusOf(f) ? '<em>' + statusOf(f) + '</em>' : '') + '</div><h2 class="head">' + headline(f) + '</h2></div>' +
+    '<div class="spread"><figure><div class="frame">' + preview(f) + '</div><figcaption>' + esc(f.name) + '</figcaption></figure><ol class="notes" aria-label="' + t('why') + '">' + notes + '</ol></div>' +
+    pathRows(f) + '</div><div class="acts">' + acts + '</div></main></div></div>' + (st.confirm && f.dest ? slip(f) : '');
+});
+</script>
+</body>
+</html>

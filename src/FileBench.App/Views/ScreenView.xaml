@@ -1,0 +1,142 @@
+<UserControl x:Class="FileBench.App.Views.ScreenView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:FileBench.App.Controls"
+             xmlns:l="clr-namespace:FileBench.App.Localization"
+             Focusable="False">
+    <!-- Everything that is not the working inbox: loading, empty, cleared and error. -->
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Work">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+    <UserControl.Resources>
+        <Style x:Key="Count" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Brush.Sunken}" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="20,14" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="MinWidth" Value="140" />
+        </Style>
+        <Style x:Key="Count.Number" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="8,0,0,0">
+        <Border Style="{StaticResource Card.Shadow}" />
+        <Border Style="{StaticResource Card.Face}" Padding="56,36">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel VerticalAlignment="Center" MaxWidth="720" HorizontalAlignment="Left">
+                    <Border Width="64" Height="64" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,24">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource Brush.Sun}" />
+                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.OnSun}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State}" Value="Error">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Danger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <c:Icon Size="32">
+                            <c:Icon.Style>
+                                <Style TargetType="c:Icon">
+                                    <Setter Property="Data" Value="{StaticResource Icon.Inbox}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding State}" Value="Zero">
+                                            <Setter Property="Data" Value="{StaticResource Icon.Check}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding State}" Value="Error">
+                                            <Setter Property="Data" Value="{StaticResource Icon.Warn}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding State}" Value="Loading">
+                                            <Setter Property="Data" Value="{StaticResource Icon.Hold}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </c:Icon.Style>
+                        </c:Icon>
+                    </Border>
+
+                    <TextBlock Text="{Binding ScreenTitle}" FontFamily="{StaticResource Font.Display}" FontSize="44" FontWeight="SemiBold"
+                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock Text="{Binding ScreenBody}" FontSize="16" Foreground="{DynamicResource Brush.Mute}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                    <TextBox Text="{Binding ScreenDetail, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" TextWrapping="Wrap"
+                             FontFamily="{StaticResource Font.Path}" FontSize="12" Margin="0,16,0,0" Padding="12,8"
+                             Background="{DynamicResource Brush.Sunken}" Foreground="{DynamicResource Brush.Ink}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+
+                    <StackPanel Margin="0,28,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State}" Value="Zero">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <WrapPanel>
+                            <Border Style="{StaticResource Count}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Count.Number}" Text="{Binding MovedCount, Mode=OneWay}" />
+                                    <TextBlock Style="{StaticResource Text.Small}" Text="{l:T ZMoved}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Count}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Count.Number}" Text="{Binding LinkedCount}" />
+                                    <TextBlock Style="{StaticResource Text.Small}" Text="{l:T ZLinked}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Count}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Count.Number}" Text="{Binding HeldCount}" />
+                                    <TextBlock Style="{StaticResource Text.Small}" Text="{l:T ZHeld}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Count}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Count.Number}" Text="{Binding IgnoredCount}" />
+                                    <TextBlock Style="{StaticResource Text.Small}" Text="{l:T ZIgnored}" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Stations}" Focusable="False" Margin="0,4,0,20">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock FontSize="13" Margin="0,2">
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text="·" />
+                                        <Run Text="{Binding Count, Mode=OneWay}" />
+                                        <Run Text="{Binding CountLabel, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="5,0,0,0"
+                                Content="{l:T ZShow}" Command="{Binding ShowDecidedCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

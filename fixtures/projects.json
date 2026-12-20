@@ -1,0 +1,16 @@
+[
+  {
+    "id": "7b1f6c2e-0d3a-4b8e-9a51-2c6f1e4d8a10",
+    "name": "Kuzey Feneri",
+    "markers": ["kuzey feneri", "kuzeyfeneri"],
+    "tools": ["calibrix"],
+    "targetFolder": "projects/kuzey-feneri"
+  },
+  {
+    "id": "c4a9e8d1-5f27-4c13-8b6e-90d2a7f3b541",
+    "name": "Liman Atlas",
+    "markers": ["liman atlas", "limanatlas"],
+    "tools": ["calibrix"],
+    "targetFolder": "projects/liman-atlas"
+  }
+]
