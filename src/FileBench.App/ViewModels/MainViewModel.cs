@@ -67,6 +67,11 @@ public sealed class MainViewModel : ObservableObject
     private bool _showingDecided;
     private bool _syncing;
     private long? _decidedAt;
+    private bool _flowing;
+    private FileItemViewModel? _dragged;
+    private string _dragSentence = "";
+    private DropKind _dragKind;
+    private readonly Stack<Decision> _decisions = new();
 
     public MainViewModel(
         Loc loc, IFileCatalog catalog, ISuggestionEngine engine, IMovePlanner planner,
@@ -95,6 +100,7 @@ public sealed class MainViewModel : ObservableObject
         ShowPendingCommand = new RelayCommand(() => ShowingDecided = false);
         ShowDecidedCommand = new RelayCommand(() => ShowingDecided = true);
         CancelConfirmCommand = new RelayCommand(CloseConfirm);
+        UndoCommand = new RelayCommand(Undo, () => CanUndo);
         ToggleLanguageCommand = new RelayCommand(() => _loc.Toggle());
 
         catalog.Changed += (_, _) => _post(() =>
@@ -109,6 +115,8 @@ public sealed class MainViewModel : ObservableObject
             {
                 Refresh();
                 _confirm?.Refresh();
+                HoverDrop(null, DropKind.None);
+                RaiseHistory();
             }
         };
         Refresh();
@@ -135,6 +143,33 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand CancelConfirmCommand { get; }
 
     public RelayCommand ToggleLanguageCommand { get; }
+
+    public RelayCommand UndoCommand { get; }
+
+    public bool CanUndo => _decisions.Count > 0;
+
+    public bool HasNoHistory => !CanUndo;
+
+    /// <summary>The last three decisions, newest last.</summary>
+    public IReadOnlyList<HistoryLine> History => _decisions.Take(3).Reverse()
+        .Select(d => new HistoryLine(
+            Formats.Time(d.Utc, _loc.Culture),
+            _loc[d.After switch { FileDisposition.Held => "Held", FileDisposition.Ignored => "Ignored", _ => "Linked" }],
+            d.Name,
+            d == _decisions.Peek()))
+        .ToList();
+
+    /// <summary>Set by the view: completes when the file has visibly arrived. Without it a decision is immediate.</summary>
+    public Func<FlowRequest, Task>? Flow { get; set; }
+
+    public FileItemViewModel? Dragged => _dragged;
+
+    public bool IsDragging => _dragged is not null;
+
+    /// <summary>What letting go would do, said before letting go.</summary>
+    public string DragSentence { get => _dragSentence; private set => Set(ref _dragSentence, value); }
+
+    public DropKind DragKind { get => _dragKind; private set => Set(ref _dragKind, value); }
 
     public FileItemViewModel? Selected
     {
@@ -277,7 +312,7 @@ public sealed class MainViewModel : ObservableObject
 
     public void MoveSelection(int delta)
     {
-        if (Queue.Count == 0 || IsConfirmOpen)
+        if (Queue.Count == 0 || IsConfirmOpen || IsDragging)
         {
             return;
         }
@@ -289,6 +324,12 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>A decision key. Returns true when the letter is one, even if it cannot be used now.</summary>
     public bool HandleLetter(char letter)
     {
+        if (letter is 'z' or 'Z')
+        {
+            Undo();
+            return true;
+        }
+
         var key = letter is 'ı' or 'İ' ? "I" : char.ToUpperInvariant(letter).ToString();
         var command = key == _loc["KeyMove"] ? MoveCommand
             : key == _loc["KeyLink"] ? LinkCommand
@@ -300,13 +341,150 @@ public sealed class MainViewModel : ObservableObject
             return false;
         }
 
-        if (!IsConfirmOpen && (_decidedAt is not { } at || _time.GetElapsedTime(at) >= KeyGuard))
+        if (!IsConfirmOpen && !IsDragging && (_decidedAt is not { } at || _time.GetElapsedTime(at) >= KeyGuard))
         {
             command.Execute(null);
         }
 
         return true;
     }
+
+    /// <summary>
+    /// Takes back the latest link, hold or ignore. Records are found by id, so the decision can only come
+    /// back to the file it was made for, also when that file has since changed or gone missing.
+    /// </summary>
+    public void Undo()
+    {
+        if (IsConfirmOpen || IsDragging || _flowing || !_decisions.TryPop(out var decision))
+        {
+            return;
+        }
+
+        if (_catalog.Find(decision.FileId) is { } record)
+        {
+            foreach (var id in decision.Links)
+            {
+                _catalog.Unlink(decision.FileId, id);
+            }
+
+            if (decision.Before is { } before && record.Disposition == decision.After)
+            {
+                _catalog.SetDisposition(decision.FileId, before);
+            }
+
+            // Show the file the undo was about, wherever it is listed now.
+            _showingDecided = IsDecided(_catalog.Find(decision.FileId)!);
+            _selected = _items.GetValueOrDefault(decision.FileId);
+            Raise(nameof(ShowingDecided));
+            Raise(nameof(ShowingPending));
+            Outdate(decision.FileId);
+        }
+
+        Refresh();
+        RaiseHistory();
+    }
+
+    private void RaiseHistory()
+    {
+        Raise(nameof(History));
+        Raise(nameof(CanUndo));
+        Raise(nameof(HasNoHistory));
+        UndoCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>Picks a file up. False when it cannot go anywhere.</summary>
+    public bool BeginDrag(FileItemViewModel item)
+    {
+        if (IsConfirmOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing)
+        {
+            return false;
+        }
+
+        Selected = item;
+        _dragged = item;
+        foreach (var station in Stations)
+        {
+            station.OffersMove = item.Suggestion.TargetFolder is not null && station.Role == StationRole.Move;
+        }
+
+        HoverDrop(null, DropKind.None);
+        Raise(nameof(Dragged));
+        Raise(nameof(IsDragging));
+        return true;
+    }
+
+    public void HoverDrop(StationViewModel? station, DropKind kind)
+    {
+        if (_dragged is null)
+        {
+            return;
+        }
+
+        if (station is null || !Accepts(station, kind))
+        {
+            (station, kind) = (null, DropKind.None);
+        }
+
+        foreach (var other in Stations)
+        {
+            other.Hover = other == station ? kind : DropKind.None;
+        }
+
+        DragKind = kind;
+        DragSentence = kind switch
+        {
+            DropKind.Link => _loc.Format("ResLink", station!.Name),
+            DropKind.Move => _loc["ResMove"],
+            _ => _loc["ResNone"],
+        };
+    }
+
+    /// <summary>Lets go. Nothing happens unless the file was over a zone; a move only opens the question.</summary>
+    public void Drop()
+    {
+        var target = Stations.FirstOrDefault(s => s.Hover != DropKind.None);
+        var kind = target?.Hover ?? DropKind.None;
+        var item = _dragged;
+        CancelDrag();
+        if (item is null || target is null || item != _selected)
+        {
+            return;
+        }
+
+        if (kind == DropKind.Move)
+        {
+            OpenConfirm();
+        }
+        else
+        {
+            LinkTo(target);
+        }
+    }
+
+    public void CancelDrag()
+    {
+        if (_dragged is null)
+        {
+            return;
+        }
+
+        _dragged = null;
+        foreach (var station in Stations)
+        {
+            station.Hover = DropKind.None;
+        }
+
+        DragKind = DropKind.None;
+        Raise(nameof(Dragged));
+        Raise(nameof(IsDragging));
+    }
+
+    private bool Accepts(StationViewModel station, DropKind kind) => kind switch
+    {
+        DropKind.Link => station.CanLink,
+        DropKind.Move => station.OffersMove,
+        _ => false,
+    };
 
     public void CloseConfirm()
     {
@@ -373,7 +551,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenConfirm()
     {
-        if (Actionable is not { Suggestion.TargetFolder: { } folder } item || IsConfirmOpen)
+        if (Actionable is not { Suggestion.TargetFolder: { } folder } item || IsConfirmOpen || _flowing)
         {
             return;
         }
@@ -480,34 +658,74 @@ public sealed class MainViewModel : ObservableObject
 
     private void LinkSuggested()
     {
+        if (Actionable is { } item)
+        {
+            Link(item, SuggestedLinks(item));
+        }
+    }
+
+    // By hand, to any collection the file is not in yet: a drop or the collection's own button.
+    private void LinkTo(StationViewModel station)
+    {
+        if (Actionable is { } item && station.CanLink)
+        {
+            Link(item, [station.Id]);
+        }
+    }
+
+    private void Link(FileItemViewModel item, IReadOnlyList<Guid> ids) => Commit(item, ids, () =>
+    {
+        var added = ids.Where(id => _catalog.Link(item.Id, id)).ToList();
+        return added.Count == 0 ? null : new Decision(item.Id, item.Name, Now, added);
+    });
+
+    private void Decide(FileDisposition disposition)
+    {
         if (Actionable is not { } item)
         {
             return;
         }
 
-        var ids = SuggestedLinks(item);
-        MarkDecision();
-        foreach (var id in ids)
+        Commit(item, [], () =>
         {
-            _catalog.Link(item.Id, id);
-        }
-    }
+            if (_catalog.Find(item.Id) is not { } record || record.Disposition == disposition)
+            {
+                return null;
+            }
 
-    private void LinkTo(StationViewModel station)
-    {
-        if (Actionable is { } item && SuggestedLinks(item).Contains(station.Id))
-        {
-            MarkDecision();
-            _catalog.Link(item.Id, station.Id);
-        }
-    }
-
-    private void Decide(FileDisposition disposition)
-    {
-        if (Actionable is { } item)
-        {
-            MarkDecision();
             _catalog.SetDisposition(item.Id, disposition);
+            return new Decision(item.Id, item.Name, Now, [], record.Disposition, disposition);
+        });
+    }
+
+    private DateTime Now => _time.GetUtcNow().UtcDateTime;
+
+    /// <summary>Lets the file flow to its place, then applies. No other decision is taken meanwhile.</summary>
+    private async void Commit(FileItemViewModel item, IReadOnlyList<Guid> destinations, Func<Decision?> apply)
+    {
+        if (_flowing)
+        {
+            return;
+        }
+
+        _flowing = true;
+        try
+        {
+            if (Flow is { } flow)
+            {
+                await flow(new FlowRequest(item.Extension, destinations));
+            }
+
+            MarkDecision();
+            if (apply() is { } decision)
+            {
+                _decisions.Push(decision);
+                RaiseHistory();
+            }
+        }
+        finally
+        {
+            _flowing = false;
         }
     }
 
@@ -865,7 +1083,6 @@ public sealed class MainViewModel : ObservableObject
         var linkedToSelected = item is null
             ? []
             : _catalog.CollectionsOf(item.Id).Select(c => c.Id).ToHashSet();
-        var offered = Actionable is { } actionable ? SuggestedLinks(actionable) : [];
 
         foreach (var station in Stations)
         {
@@ -900,7 +1117,7 @@ public sealed class MainViewModel : ObservableObject
                 ? PathDiff.Split(Path.Combine(folder, item.Name), item.Record.Path)
                 : [];
             station.Clash = station.Role == StationRole.Move && item!.HasClash ? _loc["Issue_TargetExists_Title"] : "";
-            station.CanLink = offered.Contains(station.Id);
+            station.CanLink = Actionable is not null && !linkedToSelected.Contains(station.Id);
             station.LinkName = $"{_loc["LinkHere"]}: {station.Name}";
         }
 

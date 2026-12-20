@@ -56,7 +56,17 @@ Aynı A+C kimliği. Tek kalın hat: kutudaki satır → dosya → istasyon. Dosy
 
 **WPF riskleri:** hat konumlarının yerleşimden ölçülmesi; akış animasyonu; gerçek dosya önizlemesi ve gerekçe metninin konumu (OCR/PDF koordinatı gerekir); Mica; cümle içinde `Inline` vurgu; `text-wrap: balance` karşılığı yok.
 
-## G · Cam Tezgâhı (`g-karisim-4.html`): yeni öneri, onay bekliyor
+## H · Düzeltmeler (`h-duzeltmeler.html`): seçim bekliyor
+G seçildikten sonraki kullanıcı geri bildirimi için. Üstteki taralı şerit taslak aracıdır, uygulamaya girmez.
+
+- **Şekil:** hap ve daire düğme yok. Denetim 6, etiket ve tuş 4, kart 12, pencere 14. Yalnız rayın düğüm noktaları yuvarlaktır.
+- **Karar alanı:** 1 tek ana eylem (kartın içinde, hedefi düğmede yazar) · 2 hedefte karar (koleksiyon kartlarında) · 3 seç, gör, uygula (Enter).
+- **Dil ve tema:** A raydan "Görünüm" menüsü · B "Ayarlar" paneli · C başlık çubuğunda iki açılır liste. Üçünde de "Windows’u izle" vardır.
+- **Kendi hedefiniz:** `S` (EN `C`) veya "Başka hedef…". Aranabilir liste; Boşluk ile birden çok koleksiyon, Enter; klasöre taşıma her zaman onay ekranı açar; `Ctrl+O` Windows klasör penceresi (taslakta benzetim; WPF `Microsoft.Win32.OpenFolderDialog`).
+- **Kullanım düzeltmeleri:** kuyrukta uzun ad ortadan kısalır, seçilide `_` ve `-` yerinden kırılır; yollar basamak basamak, "Tam yol" ile eksiksiz; onayda klasör ve ad ayrı satır; ana düğme hedefi söyler; sayılar düğmeye benzemez.
+- **Açık kararlar:** onay ekranı dışında kısa yol gösterimi (`system.md` "yol kısaltılmaz" diyor); Git deposundaki dosya elle de taşınamaz; Core, elle seçilen klasör için de çakışmayı denetlemeli (taslak yalnız önerilen hedefte gösterir).
+
+## G · Cam Tezgâhı (`g-karisim-4.html`): seçilen yön
 F’nin davranışı aynen; görünüm yeniden kuruldu. Yumuşak cam pencere ve dar ray, büyük durum başlığı ve sayı hapları, zaman çizgili kuyruk, ortada dosya kartı, altında koyu karar çubuğu, sağda üst üste dosya katmanlı koleksiyon kartları ve saatli geçmiş. Kalın hat yerine ince, ışıklı ve akan noktalı ray. Serif yerine Segoe UI Variable. Referanslar: `../references.md` (altıdan ikisi görülebildi). Ayrıntı: `../system.md`.
 
 **F’den yeni:** koleksiyon kartında o koleksiyondaki son dosyalar; başlıkta güç ve çakışma sayıları; kuyrukta "aynı ad" işareti; hedef kartında onaydan önce çakışma uyarısı.

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -70,7 +70,7 @@
   <data name="WillMoveTo" xml:space="preserve"><value>Moves (asks first)</value></data>
   <data name="LinkHere" xml:space="preserve"><value>Link here</value></data>
   <data name="MaybeHere" xml:space="preserve"><value>Possible; not sure</value></data>
-  <data name="Nowhere" xml:space="preserve"><value>The line ends here: the file stays in the inbox.</value></data>
+  <data name="Nowhere" xml:space="preserve"><value>The line ends here: the file stays in the inbox. Drag it onto a collection if you like.</value></data>
   <data name="NoneLinked" xml:space="preserve"><value>No linked files yet.</value></data>
   <data name="KeysHelp" xml:space="preserve"><value>navigate</value></data>
   <data name="ZeroTitle" xml:space="preserve"><value>Inbox clear.</value></data>
@@ -135,4 +135,15 @@
   <data name="Issue_SourceInGitRepository_Note" xml:space="preserve"><value>Moving it may break the repository: {0}</value></data>
   <data name="Issue_TargetFolderChanged_Title" xml:space="preserve"><value>The target folder changed</value></data>
   <data name="Issue_TargetFolderChanged_Note" xml:space="preserve"><value>After this preview, the target folder or a folder link (junction) changed. Nothing was moved. Cancel and open the plan again.</value></data>
+  <data name="DropLink" xml:space="preserve"><value>Drop: link, stays in place</value></data>
+  <data name="DropMove" xml:space="preserve"><value>Drop: move (asks first)</value></data>
+  <data name="ResLink" xml:space="preserve"><value>Drop to link it to {0}; the file stays where it is.</value></data>
+  <data name="ResMove" xml:space="preserve"><value>Drop to open the confirmation; nothing moves until you approve.</value></data>
+  <data name="ResNone" xml:space="preserve"><value>Carry it over a collection.</value></data>
+  <data name="EscHint" xml:space="preserve"><value>Esc: cancel</value></data>
+  <data name="History" xml:space="preserve"><value>History</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="NothingYet" xml:space="preserve"><value>Your decision shows here; press Z to undo.</value></data>
+  <data name="KeysUndo" xml:space="preserve"><value>undo</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Drag onto a collection</value></data>
 </root>

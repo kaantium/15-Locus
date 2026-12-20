@@ -20,3 +20,12 @@ Bitti ölçütü:
 - Test paketleri onaylandı: xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk. Testler: `tests/FileBench.Tests` (geliştirici), `tests/FileBench.SafetyTests` (denetçi).
 - Görsel yön onaylandı: G (Cam Tezgâhı), `design/directions/g-karisim-4.html` ve `design/system.md`.
 - Dilim 1 arayüzü: Gelen Kutusu, önizleme, bağla/beklet/yok say, taşıma planı onay ekranı (son onay düğmesi "sonraki sürümde" notuyla kapalı), TR/EN, koyu/açık, boş ve hata durumları. İlk açılış, sürükle-bırak, akış animasyonu ve geri al Dilim 2. Planda olmayan elle bağlama, kullanıcı onaylayana kadar eklenmez. (Ana oturumun varsayımı; kullanıcı değiştirebilir.)
+
+## Kullanıcı ekran geri bildirimi (2026-12-20)
+- TR/EN düğmesi beğenilmedi; kullanım zorluğu var.
+- Oval/hap butonlar beğenilmedi.
+- Alttaki Taşı/Bağla/Beklet/Yok say çubuğu beğenilmedi.
+- Öneri dışında kullanıcı istediği hedefi de seçebilmeli (elle bağlama ve elle taşıma hedefi). Dilim 1 kapsamına alındı.
+- Sürükle-bırak ve animasyonlar Dilim 2'den Dilim 1'e alındı; onlarsız akış anlaşılmıyor.
+- Gerçek taşıma hâlâ yok.
+- Kararları (bağla/beklet/yok say) geri alma da Dilim 1'e alındı (kullanıcı onayı).

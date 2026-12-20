@@ -32,6 +32,8 @@ public sealed class WireLayer : FrameworkElement
         new FrameworkPropertyMetadata(1d, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private Line[] _lines = [];
+    private Carried? _carried;
+    private bool _alive = true;
     private object? _shownFor;
 
     public WireLayer()
@@ -58,6 +60,52 @@ public sealed class WireLayer : FrameworkElement
     }
 
     private readonly record struct Line(Stroke Style, Point From, Point To, string Verb);
+
+    /// <summary>A file held by the pointer: its ray runs from the row to it, and on to the zone under it.</summary>
+    private sealed record Carried(Point Cursor, FrameworkElement? Zone, DropKind Kind);
+
+    /// <summary>The bead runs only while the window is in front.</summary>
+    public bool Alive
+    {
+        set
+        {
+            _alive = value;
+            InvalidateVisual();
+        }
+    }
+
+    public void Hold(Point cursor, FrameworkElement? zone, DropKind kind)
+    {
+        _carried = new Carried(cursor, zone, kind);
+        InvalidateVisual();
+    }
+
+    public void Release()
+    {
+        _carried = null;
+        InvalidateVisual();
+    }
+
+    /// <summary>The first anchored element of that name; for nodes, the one of the given collection.</summary>
+    public FrameworkElement? Anchored(string name, Guid? collection = null)
+    {
+        var found = new List<FrameworkElement>();
+        if (Root is not null)
+        {
+            Find(Root, found);
+        }
+
+        return found.FirstOrDefault(a => GetAnchor(a) == name
+            && (collection is null || (a.DataContext as StationViewModel)?.Id == collection));
+    }
+
+    public static PathGeometry Curve(Point from, Point to)
+    {
+        var bend = (to.X - from.X) * 0.55;
+        var figure = new PathFigure { StartPoint = from };
+        figure.Segments.Add(new BezierSegment(new Point(from.X + bend, from.Y), new Point(to.X - bend, to.Y), to, true));
+        return new PathGeometry([figure]);
+    }
 
     /// <summary>The element whose descendants carry the anchors.</summary>
     public FrameworkElement? Root { get; set; }
@@ -182,6 +230,12 @@ public sealed class WireLayer : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         var reveal = (double)GetValue(RevealProperty);
+        if (_carried is { } carried)
+        {
+            Tether(dc, carried);
+            return;
+        }
+
         if (_lines.Length == 0 || SystemParameters.HighContrast)
         {
             return;
@@ -190,15 +244,7 @@ public sealed class WireLayer : FrameworkElement
         dc.PushClip(new RectangleGeometry(new Rect(-20, -20, (ActualWidth + 40) * reveal, ActualHeight + 40)));
         foreach (var line in _lines)
         {
-            var bend = (line.To.X - line.From.X) * 0.55;
-            var path = new StreamGeometry();
-            using (var context = path.Open())
-            {
-                context.BeginFigure(line.From, false, false);
-                context.BezierTo(
-                    new Point(line.From.X + bend, line.From.Y), new Point(line.To.X - bend, line.To.Y), line.To, true, false);
-            }
-
+            var path = Curve(line.From, line.To);
             var (brush, halo, width) = line.Style switch
             {
                 Stroke.Move => (Accent, AccentHalo, 2.5),
@@ -230,6 +276,18 @@ public sealed class WireLayer : FrameworkElement
             {
                 dc.DrawEllipse(Surface, new Pen(brush, 2), line.To, 4.5, 4.5);
             }
+
+            // The bead shows which way the suggestion points; an unsure line has none.
+            if (line.Style is Stroke.Move or Stroke.Link && reveal >= 1 && _alive && Motion.Enabled)
+            {
+                var run = new PointAnimationUsingPath
+                {
+                    PathGeometry = path,
+                    Duration = TimeSpan.FromSeconds(2.2),
+                    RepeatBehavior = RepeatBehavior.Forever,
+                };
+                dc.DrawEllipse(brush, null, line.From, run.CreateClock(), 4, null, 4, null);
+            }
         }
 
         dc.Pop();
@@ -237,6 +295,40 @@ public sealed class WireLayer : FrameworkElement
         foreach (var line in _lines.Where(l => l.Verb.Length > 0))
         {
             Verb(dc, line);
+        }
+    }
+
+    private void Tether(DrawingContext dc, Carried carried)
+    {
+        if (SystemParameters.HighContrast)
+        {
+            return;
+        }
+
+        var brush = carried.Kind switch { DropKind.Move => Accent, DropKind.Link => Link, _ => Ink };
+        var pen = new Pen(brush, 2.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+
+        if (Anchored("Preview") is { } preview)
+        {
+            var dashed = new Pen(Muted, 1.5) { DashStyle = new DashStyle([4, 3], 0) };
+            dc.DrawRoundedRectangle(null, dashed, Bounds(preview), 16, 16);
+        }
+
+        if (Queue?.ItemContainerGenerator.ContainerFromItem(Queue.SelectedItem) is FrameworkElement { IsVisible: true } row)
+        {
+            var bounds = Bounds(row);
+            var end = new Point(carried.Cursor.X - (carried.Zone is null ? 30 : 140), carried.Cursor.Y + (carried.Zone is null ? 10 : -45));
+            dc.DrawGeometry(null, pen, Curve(new Point(bounds.Right, bounds.Top + bounds.Height / 2), end));
+        }
+
+        if (carried.Zone?.DataContext is StationViewModel station && Anchored("Node", station.Id) is { } node)
+        {
+            var bounds = Bounds(node);
+            var end = new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
+            var path = Curve(new Point(carried.Cursor.X - 85, carried.Cursor.Y - 45), end);
+            dc.DrawGeometry(null, new Pen(carried.Kind == DropKind.Move ? AccentHalo : LinkHalo, 11), path);
+            dc.DrawGeometry(null, pen, path);
+            dc.DrawEllipse(brush, null, end, 6.5, 6.5);
         }
     }
 

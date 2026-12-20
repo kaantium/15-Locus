@@ -1,4 +1,4 @@
-﻿<Window x:Class="FileBench.App.MainWindow"
+<Window x:Class="FileBench.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:FileBench.App.Controls"
@@ -84,6 +84,9 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- What is carried or flowing; never takes the pointer. -->
+        <c:CarryLayer x:Name="Carry" IsHitTestVisible="False" />
 
         <v:ConfirmView x:Name="Confirm" />
     </Grid>

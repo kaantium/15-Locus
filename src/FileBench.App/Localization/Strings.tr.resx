@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -70,7 +70,7 @@
   <data name="WillMoveTo" xml:space="preserve"><value>Taşınır (onay ister)</value></data>
   <data name="LinkHere" xml:space="preserve"><value>Buraya bağla</value></data>
   <data name="MaybeHere" xml:space="preserve"><value>Olabilir; emin değil</value></data>
-  <data name="Nowhere" xml:space="preserve"><value>Hat burada bitiyor: dosya kutuda kalır.</value></data>
+  <data name="Nowhere" xml:space="preserve"><value>Hat burada bitiyor: dosya kutuda kalır. İsterseniz bir koleksiyona sürükleyin.</value></data>
   <data name="NoneLinked" xml:space="preserve"><value>Henüz bağlı dosya yok.</value></data>
   <data name="KeysHelp" xml:space="preserve"><value>gezin</value></data>
   <data name="ZeroTitle" xml:space="preserve"><value>Kutu boş.</value></data>
@@ -135,4 +135,15 @@
   <data name="Issue_SourceInGitRepository_Note" xml:space="preserve"><value>Taşımak depoyu bozabilir: {0}</value></data>
   <data name="Issue_TargetFolderChanged_Title" xml:space="preserve"><value>Hedef klasör değişti</value></data>
   <data name="Issue_TargetFolderChanged_Note" xml:space="preserve"><value>Önizlemeden sonra hedef klasör ya da klasör bağlantısı (junction) değişti. Hiçbir dosya taşınmadı. Vazgeçip planı yeniden açın.</value></data>
+  <data name="DropLink" xml:space="preserve"><value>Bırak: bağla, yerinde kalır</value></data>
+  <data name="DropMove" xml:space="preserve"><value>Bırak: taşı (onay ister)</value></data>
+  <data name="ResLink" xml:space="preserve"><value>Bırakınca {0} koleksiyonuna bağlanır; dosya yerinde kalır.</value></data>
+  <data name="ResMove" xml:space="preserve"><value>Bırakınca onay ekranı açılır; onaylamadan taşınmaz.</value></data>
+  <data name="ResNone" xml:space="preserve"><value>Bir koleksiyonun üzerine götürün.</value></data>
+  <data name="EscHint" xml:space="preserve"><value>Esc: vazgeç</value></data>
+  <data name="History" xml:space="preserve"><value>Geçmiş</value></data>
+  <data name="Undo" xml:space="preserve"><value>Geri al</value></data>
+  <data name="NothingYet" xml:space="preserve"><value>Kararınız burada görünür; Z ile geri alınır.</value></data>
+  <data name="KeysUndo" xml:space="preserve"><value>geri al</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Koleksiyona sürükleyip bırakın</value></data>
 </root>

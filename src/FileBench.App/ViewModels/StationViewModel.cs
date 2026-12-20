@@ -33,6 +33,8 @@ public sealed class StationViewModel(Guid id, string name) : ObservableObject
     private IReadOnlyList<Segment> _newPath = [];
     private string _clash = "";
     private bool _canLink;
+    private bool _offersMove;
+    private DropKind _hover;
     private string _linkName = "";
     private IReadOnlyList<RecentFile> _recent = [];
 
@@ -56,6 +58,12 @@ public sealed class StationViewModel(Guid id, string name) : ObservableObject
     public string LinkName { get => _linkName; internal set => Set(ref _linkName, value); }
 
     public bool CanLink { get => _canLink; internal set => Set(ref _canLink, value); }
+
+    /// <summary>While dragging: dropping here can also ask to move.</summary>
+    public bool OffersMove { get => _offersMove; internal set => Set(ref _offersMove, value); }
+
+    /// <summary>The drop zone under the dragged file.</summary>
+    public DropKind Hover { get => _hover; internal set => Set(ref _hover, value); }
 
     public IReadOnlyList<RecentFile> Recent
     {

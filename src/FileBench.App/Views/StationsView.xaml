@@ -3,8 +3,75 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:FileBench.App.Controls"
              xmlns:l="clr-namespace:FileBench.App.Localization"
+             xmlns:vm="clr-namespace:FileBench.App.ViewModels"
              Focusable="False">
+    <UserControl.Resources>
+        <Style x:Key="Zone" TargetType="Grid">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+    </UserControl.Resources>
     <DockPanel>
+        <!-- History: the last three decisions and taking the latest one back -->
+        <Border DockPanel.Dock="Bottom" Margin="0,12,0,0" CornerRadius="20" Padding="16,11,16,12"
+                Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Edge}" BorderThickness="1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                            <Setter Property="Opacity" Value="0.2" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel>
+                <DockPanel MinHeight="30">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Pill}" Padding="10,4" Margin="0"
+                            Command="{Binding UndoCommand}" Visibility="{Binding CanUndo, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{l:T Undo}" />
+                            <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="5" Padding="5,0" Margin="8,0,0,0">
+                                <TextBlock Text="Z" FontSize="11" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{l:T History}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
+                </DockPanel>
+                <TextBlock Text="{l:T NothingYet}" Style="{StaticResource Text.Small}" Margin="0,4,0,0"
+                           Visibility="{Binding HasNoHistory, Converter={StaticResource Visible}}" />
+                <ItemsControl ItemsSource="{Binding History}" Focusable="False" AutomationProperties.LiveSetting="Polite">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid x:Name="Line" Margin="0,3,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="46" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Time}" FontFamily="{StaticResource Font.Display}" FontSize="13" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}">
+                                    <Run Text="{Binding Verb, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text="{Binding Name, Mode=OneWay}" />
+                                </TextBlock>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsLatest}" Value="False">
+                                    <Setter TargetName="Line" Property="TextElement.Foreground" Value="{DynamicResource Brush.Mute}" />
+                                </DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsLatest}" Value="False" />
+                                        <Condition Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                </MultiDataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
         <Border DockPanel.Dock="Bottom" Margin="0,12,0,0" CornerRadius="20" Padding="18,14" c:WireLayer.Anchor="Box"
                 Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1"
                 Visibility="{Binding HasNoTarget, Converter={StaticResource Visible}}">
@@ -35,7 +102,7 @@
                             <Ellipse x:Name="Node" c:WireLayer.Anchor="Node" Width="13" Height="13" StrokeThickness="2.5"
                                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-6,28,0,0"
                                      Stroke="{DynamicResource Brush.Control}" Fill="{DynamicResource Brush.Surface}" />
-                            <DockPanel Margin="22,12,16,12">
+                            <DockPanel x:Name="Facts" Margin="22,12,16,12">
                                 <Grid DockPanel.Dock="Top">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition />
@@ -112,8 +179,48 @@
                                     </ItemsControl>
                                 </StackPanel>
                             </DockPanel>
+
+                            <!-- While a file is carried the card is where it can be let go. -->
+                            <DockPanel x:Name="Drops" Margin="10,4" Visibility="Collapsed">
+                                <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" FontFamily="{StaticResource Font.Display}" FontSize="20"
+                                           FontWeight="SemiBold" Margin="12,4,0,0" TextTrimming="CharacterEllipsis" />
+                                <UniformGrid Columns="1">
+                                    <Grid Style="{StaticResource Zone}" Tag="{x:Static vm:DropKind.Move}"
+                                          Visibility="{Binding OffersMove, Converter={StaticResource Visible}}">
+                                        <Rectangle x:Name="MoveShape" RadiusX="16" RadiusY="16" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2"
+                                                   StrokeDashArray="4 3" Fill="{DynamicResource Brush.Surface}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    TextElement.Foreground="{DynamicResource Brush.Accent}">
+                                            <c:Icon Data="{StaticResource Icon.Move}" Size="18" Margin="0,0,9,0" />
+                                            <TextBlock Text="{l:T DropMove}" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" MaxWidth="170" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Style="{StaticResource Zone}" Tag="{x:Static vm:DropKind.Link}"
+                                          Visibility="{Binding CanLink, Converter={StaticResource Visible}}">
+                                        <Rectangle x:Name="LinkShape" RadiusX="16" RadiusY="16" Stroke="{DynamicResource Brush.Link}" StrokeThickness="2"
+                                                   StrokeDashArray="4 3" Fill="{DynamicResource Brush.Surface}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    TextElement.Foreground="{DynamicResource Brush.Link}">
+                                            <c:Icon Data="{StaticResource Icon.Link}" Size="18" Margin="0,0,9,0" />
+                                            <TextBlock Text="{l:T DropLink}" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" MaxWidth="170" />
+                                        </StackPanel>
+                                    </Grid>
+                                </UniformGrid>
+                            </DockPanel>
                         </Grid>
                         <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding DataContext.IsDragging, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
+                                <Setter TargetName="Facts" Property="Visibility" Value="Hidden" />
+                                <Setter TargetName="Drops" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Hover}" Value="{x:Static vm:DropKind.Move}">
+                                <Setter TargetName="MoveShape" Property="StrokeDashArray" Value="{x:Null}" />
+                                <Setter TargetName="MoveShape" Property="Fill" Value="{DynamicResource Brush.AccentSoft}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Hover}" Value="{x:Static vm:DropKind.Link}">
+                                <Setter TargetName="LinkShape" Property="StrokeDashArray" Value="{x:Null}" />
+                                <Setter TargetName="LinkShape" Property="Fill" Value="{DynamicResource Brush.LinkSoft}" />
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding Role}" Value="Move">
                                 <Setter TargetName="Lift" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.Surface}" />

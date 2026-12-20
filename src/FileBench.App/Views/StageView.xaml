@@ -183,7 +183,7 @@
 
                     <!-- Preview -->
                     <c:AspectBox Margin="0,10,0,18">
-                        <Grid c:WireLayer.Anchor="Preview">
+                        <Grid c:WireLayer.Anchor="Preview" x:Name="PreviewDeck" Cursor="Hand">
                             <Border CornerRadius="16" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
                                     BorderThickness="1" Margin="24,14,24,-14" Opacity="0.65" />
                             <Border CornerRadius="16" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
@@ -215,6 +215,20 @@
                                         </StackPanel>
                                     </Grid>
                                 </DockPanel>
+                            </Border>
+                            <Border Background="{DynamicResource Brush.Dock}" CornerRadius="12" Padding="12,4" Margin="0,0,0,10"
+                                    HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=PreviewDeck}" Value="True">
+                                                <Setter Property="Opacity" Value="1" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{l:T DragHint}" FontSize="11" Foreground="{DynamicResource Brush.OnDock}" />
                             </Border>
                         </Grid>
                     </c:AspectBox>

@@ -134,6 +134,8 @@
                         </ItemsControl>
                         <Button Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="5,0,0,0"
                                 Content="{l:T ZShow}" Command="{Binding ShowDecidedCommand}" />
+                        <Button Style="{StaticResource Button.Pill}" HorizontalAlignment="Left" Margin="5,12,0,0" Content="{l:T Undo}"
+                                Command="{Binding UndoCommand}" Visibility="{Binding CanUndo, Converter={StaticResource Visible}}" />
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

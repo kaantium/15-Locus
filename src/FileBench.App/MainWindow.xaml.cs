@@ -1,7 +1,10 @@
-﻿using System.ComponentModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using FileBench.App.Controls;
 using FileBench.App.Localization;
 using FileBench.App.Services;
@@ -23,13 +26,21 @@ public partial class MainWindow : Window
         _theme = theme;
         Wires.Root = Work;
         Wires.Queue = QueuePane.List;
+        Carry.Attach(this, viewModel, Wires, StagePane);
+        var opened = DateTime.UtcNow.AddSeconds(3);
+        viewModel.Queue.CollectionChanged += (_, e) => Land(e, opened);
+        Deactivated += (_, _) => Wires.Alive = false;
 
         theme.Changed += OnThemeChanged;
         Loc.Instance.PropertyChanged += OnLanguageChanged;
         viewModel.PropertyChanged += OnViewModelChanged;
         SourceInitialized += (_, _) => WindowBackdrop.Apply(this, _theme.IsDark);
         Loaded += (_, _) => FocusQueue();
-        Activated += (_, _) => _viewModel.Recheck();
+        Activated += (_, _) =>
+        {
+            Wires.Alive = true;
+            _viewModel.Recheck();
+        };
         SizeChanged += (_, _) => Fit();
         Closed += (_, _) =>
         {
@@ -43,7 +54,33 @@ public partial class MainWindow : Window
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         _keyRepeats = e.IsRepeat;
-        if (_viewModel.IsConfirmOpen)
+        if (Carry.IsCarrying)
+        {
+            // While a file is held, only Esc does anything.
+            if (e.Key == Key.Escape)
+            {
+                Carry.Cancel();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            if (!e.IsRepeat)
+            {
+                var inQueue = QueuePane.List.IsKeyboardFocusWithin;
+                _viewModel.Undo();
+                if (inQueue)
+                {
+                    FocusQueue();
+                }
+            }
+
+            e.Handled = true;
+        }
+        else if (_viewModel.IsConfirmOpen)
         {
             if (e.Key == Key.Escape)
             {
@@ -69,7 +106,7 @@ public partial class MainWindow : Window
     // Letters come as text, so they work on any keyboard layout.
     protected override void OnPreviewTextInput(TextCompositionEventArgs e)
     {
-        if (!_viewModel.IsConfirmOpen && e.Text.Length == 1)
+        if (!_viewModel.IsConfirmOpen && !Carry.IsCarrying && e.Text.Length == 1)
         {
             var queueHadFocus = QueuePane.List.IsKeyboardFocusWithin;
 
@@ -114,6 +151,7 @@ public partial class MainWindow : Window
         }
         else if (e.PropertyName == nameof(MainViewModel.Selected))
         {
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, Unfold);
             // Checked after the buttons have updated: a focused control may have just been disabled
             // or removed, which would leave the keyboard nowhere.
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, () =>
@@ -125,6 +163,61 @@ public partial class MainWindow : Window
             });
         }
     }
+
+    // A newly chosen file opens from the top and its row steps forward.
+    private void Unfold()
+    {
+        if (!Motion.Enabled || Carry.IsCarrying)
+        {
+            return;
+        }
+
+        if (Wires.Anchored("Preview") is { ActualHeight: > 0 } preview)
+        {
+            var clip = new RectangleGeometry();
+            var open = new Rect(-30, -30, preview.ActualWidth + 60, preview.ActualHeight + 60);
+            var animation = new RectAnimation(new Rect(open.X, open.Y, open.Width, 0), open, TimeSpan.FromMilliseconds(420))
+            {
+                EasingFunction = new CubicEase(),
+            };
+            animation.Completed += (_, _) => preview.Clip = null;
+            preview.Clip = clip;
+            clip.BeginAnimation(RectangleGeometry.RectProperty, animation);
+        }
+
+        if (Row(QueuePane.List.SelectedItem) is { } row)
+        {
+            var shift = new TranslateTransform();
+            row.RenderTransform = shift;
+            Motion.Play(shift, TranslateTransform.XProperty, -7, 0, 220, new BackEase());
+        }
+    }
+
+    // A file that arrives while the window is open lands in the list from above.
+    private void Land(NotifyCollectionChangedEventArgs e, DateTime opened)
+    {
+        if (e.Action != NotifyCollectionChangedAction.Add
+            || e.NewItems?[0] is not FileItemViewModel item || item.Record.FirstSeenUtc < opened || !Motion.Enabled)
+        {
+            return;
+        }
+
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (Row(item) is not { } row)
+            {
+                return;
+            }
+
+            var shift = new TranslateTransform();
+            row.RenderTransform = shift;
+            Motion.Play(shift, TranslateTransform.YProperty, -14, 0, 500, new BackEase());
+            Motion.Play(row, OpacityProperty, 0, 1, 500);
+        });
+    }
+
+    private ListBoxItem? Row(object? item) =>
+        item is null ? null : QueuePane.List.ItemContainerGenerator.ContainerFromItem(item) as ListBoxItem;
 
     private void OnToggleTheme(object sender, RoutedEventArgs e) => _theme.Toggle();
 

@@ -43,7 +43,7 @@ public class InboxTests
     }
 
     [Fact]
-    public async Task Tool_name_alone_recommends_hold_and_offers_no_manual_link()
+    public async Task Tool_name_alone_recommends_hold_and_the_bar_offers_no_link()
     {
         var h = await Three();
         h.Select(Harness.Tool);
@@ -51,7 +51,7 @@ public class InboxTests
         Assert.True(h.Model.RecommendHold);
         Assert.False(h.Model.CanMove);
         Assert.False(h.Model.CanLink);
-        Assert.All(h.Model.Stations, s => Assert.False(s.CanLink));
+        Assert.All(h.Model.Stations, s => Assert.True(s.CanLink));
         Assert.Equal("Kuzey Feneri mi, Liman Atlas mı? Henüz belli değil; bekletmek daha doğru.", Headline(h));
     }
 
