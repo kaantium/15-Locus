@@ -26,6 +26,11 @@ public sealed class PreviewService(IFileProbe probe) : IPreviewProvider
 {
     private const long MaxImageBytes = 50 * 1024 * 1024;
     private const int TextBytes = 4096;
+    private const long MaxPixels = 25_000_000;
+    private const int LongestSide = 1280;
+
+    // Decoding holds the whole picture in memory, so only a few run at once.
+    private readonly SemaphoreSlim _decoding = new(2);
 
     private static readonly HashSet<string> Images = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -37,7 +42,18 @@ public sealed class PreviewService(IFileProbe probe) : IPreviewProvider
         ".txt", ".md", ".json", ".csv", ".log", ".xml", ".cs", ".py", ".ps1",
     };
 
-    public Task<PreviewContent> LoadAsync(FileRecord file) => Task.Run(() => Load(file));
+    public async Task<PreviewContent> LoadAsync(FileRecord file)
+    {
+        await _decoding.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            return await Task.Run(() => Load(file)).ConfigureAwait(false);
+        }
+        finally
+        {
+            _decoding.Release();
+        }
+    }
 
     private PreviewContent Load(FileRecord file)
     {
@@ -73,7 +89,7 @@ public sealed class PreviewService(IFileProbe probe) : IPreviewProvider
     {
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
         var (width, height) = (frame.PixelWidth, frame.PixelHeight);
-        if ((long)width * height > 100_000_000)
+        if ((long)width * height > MaxPixels)
         {
             return PreviewContent.None;
         }
@@ -82,9 +98,17 @@ public sealed class PreviewService(IFileProbe probe) : IPreviewProvider
         var image = new BitmapImage();
         image.BeginInit();
         image.CacheOption = BitmapCacheOption.OnLoad;
-        if (width > 1280)
+        // Only the longer side is set, so the proportions are kept. The reported size stays the original.
+        if (Math.Max(width, height) > LongestSide)
         {
-            image.DecodePixelWidth = 1280;
+            if (width >= height)
+            {
+                image.DecodePixelWidth = LongestSide;
+            }
+            else
+            {
+                image.DecodePixelHeight = LongestSide;
+            }
         }
 
         image.StreamSource = stream;
