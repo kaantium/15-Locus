@@ -57,7 +57,13 @@ public static class SegmentText
             switch (segment.Kind)
             {
                 case SegmentKind.Emphasis:
+                    // A soft marker stroke behind the name, in the colour of the decision.
                     run.SetResourceReference(TextElement.ForegroundProperty, GetAccent(block));
+                    if (GetAccent(block) is "Brush.Accent" or "Brush.Link")
+                    {
+                        run.SetResourceReference(TextElement.BackgroundProperty, GetAccent(block) + "Soft");
+                    }
+
                     break;
                 case SegmentKind.Diff:
                     run.FontWeight = FontWeights.Bold;

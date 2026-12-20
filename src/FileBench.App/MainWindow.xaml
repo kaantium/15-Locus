@@ -12,72 +12,74 @@
         FontFamily="{StaticResource Font.Ui}" FontSize="14"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="-1" CornerRadius="0"
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="-1" CornerRadius="0"
                       UseAeroCaptionButtons="False" NonClientFrameEdges="None" />
     </WindowChrome.WindowChrome>
     <Grid x:Name="Frame">
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
+            <RowDefinition Height="44" />
             <RowDefinition />
         </Grid.RowDefinitions>
         <v:TitleBar x:Name="TitleBar" />
 
-        <Grid x:Name="Root" Grid.Row="1" Margin="0,0,14,14">
+        <Grid x:Name="Root" Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="RailColumn" Width="76" />
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
 
             <!-- Rail -->
-            <DockPanel LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
-                <Border DockPanel.Dock="Top" Width="52" Height="52" CornerRadius="6" Margin="0,2,0,18"
-                        Background="{DynamicResource Brush.Sun}">
-                    <c:Icon Data="{StaticResource Icon.Inbox}" Size="24" Foreground="{DynamicResource Brush.OnSun}" />
-                </Border>
-                <Button DockPanel.Dock="Top" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Inbox}"
-                        KeyboardNavigation.TabIndex="1" Content="{l:T RailPending}" c:Ui.IsOn="{Binding ShowingPending}" Command="{Binding ShowPendingCommand}" />
+            <DockPanel LastChildFill="False" Margin="0,8,0,16" KeyboardNavigation.TabNavigation="Local">
+                <Button DockPanel.Dock="Top" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Inbox}" c:Ui.Key="{Binding Badge}"
+                        KeyboardNavigation.TabIndex="1" Content="{l:T RailPending}" c:Ui.IsOn="{Binding PendingOn}" Command="{Binding ShowPendingCommand}" />
                 <Button DockPanel.Dock="Top" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Check}"
-                        KeyboardNavigation.TabIndex="2" Content="{l:T RailDone}" c:Ui.IsOn="{Binding ShowingDecided}" Command="{Binding ShowDecidedCommand}" />
+                        KeyboardNavigation.TabIndex="2" Content="{l:T RailDone}" c:Ui.IsOn="{Binding DecidedOn}" Command="{Binding ShowDecidedCommand}" />
+                <Button x:Name="SettingsButton" DockPanel.Dock="Bottom" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Gear}"
+                        KeyboardNavigation.TabIndex="3" Content="{l:T Settings}" c:Ui.IsOn="{Binding IsSettingsOpen}" Command="{Binding OpenSettingsCommand}" />
             </DockPanel>
 
-            <!-- Shell -->
-            <Border Grid.Column="1" Style="{StaticResource Card.Inset}" Background="{DynamicResource Brush.Glass}" CornerRadius="14" Padding="16,0,16,16">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
-
-                    <v:HeaderView />
-
-                    <Grid x:Name="Body" Grid.Row="1">
-                        <Grid x:Name="Work">
-                            <Grid.Style>
-                                <Style TargetType="Grid">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding State}" Value="Work">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Grid.Style>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition x:Name="QueueColumn" Width="316" />
-                                <ColumnDefinition x:Name="GapLeft" Width="56" />
-                                <ColumnDefinition />
-                                <ColumnDefinition x:Name="GapRight" Width="56" />
-                                <ColumnDefinition x:Name="StationColumn" Width="304" />
-                            </Grid.ColumnDefinitions>
-                            <v:QueueView x:Name="QueuePane" />
-                            <v:StageView Grid.Column="2" x:Name="StagePane" />
-                            <v:StationsView Grid.Column="4" />
-                            <c:WireLayer x:Name="Wires" Grid.ColumnSpan="5" />
-                        </Grid>
-                        <v:ScreenView />
-                    </Grid>
+            <Grid x:Name="Body" Grid.Column="1" KeyboardNavigation.TabIndex="4" KeyboardNavigation.TabNavigation="Local">
+                <Grid x:Name="Work" Margin="8,4,20,16">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding State}" Value="Work" />
+                                        <Condition Binding="{Binding IsSettingsOpen}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="QueueColumn" Width="288" />
+                        <ColumnDefinition x:Name="GapLeft" Width="48" />
+                        <ColumnDefinition />
+                        <ColumnDefinition x:Name="GapRight" Width="48" />
+                        <ColumnDefinition x:Name="StationColumn" Width="320" />
+                    </Grid.ColumnDefinitions>
+                    <v:QueueView x:Name="QueuePane" />
+                    <v:StageView Grid.Column="2" x:Name="StagePane" />
+                    <v:StationsView Grid.Column="4" />
+                    <c:WireLayer x:Name="Wires" Grid.ColumnSpan="5" />
                 </Grid>
-            </Border>
+                <Grid Margin="0,0,14,14">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSettingsOpen}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <v:ScreenView />
+                </Grid>
+                <v:SettingsView x:Name="SettingsPane" />
+            </Grid>
         </Grid>
 
         <!-- What is carried or flowing; never takes the pointer. -->

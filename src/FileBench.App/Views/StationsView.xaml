@@ -6,10 +6,6 @@
              xmlns:vm="clr-namespace:FileBench.App.ViewModels"
              Focusable="False">
     <UserControl.Resources>
-        <Style x:Key="Zone" TargetType="Grid">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Margin" Value="0,4" />
-        </Style>
         <Style x:Key="DimWhileCarrying" TargetType="FrameworkElement">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsDragging}" Value="True">
@@ -17,45 +13,43 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- The second line of a choice: where the file goes, or where it stays. -->
+        <Style x:Key="Sub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Opacity" Value="0.78" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Path=(c:Ui.IsSlim), RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
     <DockPanel>
-        <!-- Decisions that need no target -->
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,10" Style="{StaticResource DimWhileCarrying}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition />
-                <ColumnDefinition Width="8" />
-                <ColumnDefinition />
-            </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource Button.Action}" Tag="{StaticResource Icon.Hold}" Content="{l:T Hold}" c:Motion.Peek="hold"
-                    c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyHold]}" c:Ui.IsOn="{Binding RecommendHold}"
-                    Command="{Binding HoldCommand}" />
-            <Button Grid.Column="2" Style="{StaticResource Button.Action}" Tag="{StaticResource Icon.Ignore}" Content="{l:T Ignore}" c:Motion.Peek="ignore"
-                    c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyIgnore]}" Command="{Binding IgnoreCommand}" />
-        </Grid>
-
-        <!-- History: the last three decisions and taking the latest one back -->
-        <Border DockPanel.Dock="Bottom" Margin="0,12,0,0" CornerRadius="12" Padding="16,11,16,12" Style="{x:Null}"
-                Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Edge}" BorderThickness="1">
+        <!-- History: the last three decisions, flat at the bottom -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="4,8,4,0"
+                Margin="0,8,0,0">
             <StackPanel Style="{StaticResource DimWhileCarrying}">
                 <DockPanel MinHeight="30">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Action}" MinHeight="30" FontSize="12"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Action}" MinHeight="28" FontSize="12"
                             Content="{l:T Undo}" c:Ui.Key="Z"
                             Command="{Binding UndoCommand}" Visibility="{Binding CanUndo, Converter={StaticResource Visible}}" />
-                    <TextBlock Text="{l:T History}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                    <TextBlock Text="{l:T History}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
                 </DockPanel>
-                <TextBlock Text="{l:T NothingYet}" Style="{StaticResource Text.Small}" Margin="0,4,0,0"
+                <TextBlock Text="{l:T NothingYet}" Style="{StaticResource Text.Small}" Margin="0,2,0,0"
                            Visibility="{Binding HasNoHistory, Converter={StaticResource Visible}}" />
                 <ItemsControl ItemsSource="{Binding History}" Focusable="False" AutomationProperties.LiveSetting="Polite">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid x:Name="Line" Margin="0,3,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="58" />
+                                    <ColumnDefinition Width="48" />
                                     <ColumnDefinition />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Time}" FontFamily="{StaticResource Font.Display}" FontSize="13" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="1" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}">
+                                <TextBlock Text="{Binding Time}" FontSize="11.5" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Name}">
                                     <Run Text="{Binding Verb, Mode=OneWay}" FontWeight="SemiBold" />
                                     <Run Text="{Binding Name, Mode=OneWay}" />
                                 </TextBlock>
@@ -78,35 +72,38 @@
             </StackPanel>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="-10,0,0,0" Padding="0">
-            <StackPanel Margin="10,0,0,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="-12,0,0,0">
+            <StackPanel Margin="12,4,4,4">
                 <ItemsControl ItemsSource="{Binding Stations}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="0,0,0,10" MinHeight="140" AutomationProperties.Name="{Binding Name}">
+                            <Grid Margin="0,0,0,10" AutomationProperties.Name="{Binding Name}">
                                 <Border x:Name="Lift" CornerRadius="12" Background="{DynamicResource Brush.Surface}"
                                         Effect="{DynamicResource Shadow.Card}" Visibility="Collapsed" />
-                                <Border x:Name="Card" CornerRadius="12" Background="{DynamicResource Brush.Inset}"
-                                        BorderBrush="{DynamicResource Brush.Edge}" BorderThickness="1" />
+                                <Border x:Name="Card" CornerRadius="12" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" />
                                 <Rectangle x:Name="Dashed" RadiusX="12" RadiusY="12" Stroke="{DynamicResource Brush.Control}" StrokeThickness="1.5"
                                            StrokeDashArray="4 3" Visibility="Collapsed" />
-                                <Ellipse x:Name="Node" c:WireLayer.Anchor="Node" Width="13" Height="13" StrokeThickness="2.5"
-                                         HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-6,28,0,0"
+                                <Ellipse x:Name="Node" c:WireLayer.Anchor="Node" Width="11" Height="11" StrokeThickness="2.5"
+                                         HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-5,24,0,0"
                                          Stroke="{DynamicResource Brush.Control}" Fill="{DynamicResource Brush.Surface}" />
-                                <StackPanel x:Name="Facts" Margin="17,11,9,12">
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="11" Foreground="{DynamicResource Brush.Mute}">
-                                            <Run Text="{Binding Count, Mode=OneWay}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Brush.Ink}" />
+
+                                <StackPanel Margin="10,11,10,9">
+                                    <DockPanel Margin="6,0,6,6" Style="{x:Null}">
+                                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,2" FontSize="11"
+                                                   Foreground="{DynamicResource Brush.Mute}">
+                                            <Run Text="{Binding Count, Mode=OneWay}" />
                                             <Run Text="{Binding CountLabel, Mode=OneWay}" />
                                         </TextBlock>
+                                        <TextBlock x:Name="Tag" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,2" FontSize="11"
+                                                   Visibility="Collapsed" />
                                         <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Font.Display}" FontWeight="SemiBold"
                                                    TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="FontSize" Value="24" />
+                                                    <Setter Property="FontSize" Value="22" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                            <Setter Property="FontSize" Value="21" />
+                                                            <Setter Property="FontSize" Value="19" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -114,26 +111,62 @@
                                         </TextBlock>
                                     </DockPanel>
 
-                                    <StackPanel x:Name="What" Orientation="Horizontal" Margin="0,5,0,0" Visibility="Collapsed">
-                                        <c:Icon x:Name="WhatIcon" Data="{StaticResource Icon.Link}" Size="16" Margin="0,0,7,0" />
-                                        <TextBlock x:Name="WhatText" Text="{Binding What}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <TextBlock x:Name="Path" c:SegmentText.Segments="{Binding NewCrumbs}" FontSize="12" FontWeight="SemiBold"
-                                               TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
                                     <Border x:Name="Clash" Background="{DynamicResource Brush.DangerSoft}" CornerRadius="6" Padding="10,6"
-                                            Margin="0,8,0,0" Visibility="Collapsed">
+                                            Margin="0,0,0,6" Visibility="Collapsed">
                                         <DockPanel>
-                                            <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Warn}" Size="16" Foreground="{DynamicResource Brush.Danger}" Margin="0,0,8,0" />
-                                            <TextBlock Text="{Binding Clash}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
+                                            <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Warn}" Size="16"
+                                                    Foreground="{DynamicResource Brush.Danger}" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding Clash}" FontSize="12" FontWeight="Bold"
+                                                       Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
                                         </DockPanel>
                                     </Border>
 
-                                    <WrapPanel Margin="0,4,-6,0">
-                                        <Button Style="{StaticResource Button.Action}" Margin="0,6,5,0" MinHeight="30" FontSize="12" Padding="7,3"
-                                                Tag="{StaticResource Icon.Move}" Content="{l:T MoveHere}" c:Motion.Peek="move"
+                                    <!-- Each choice is also the place a carried file can be let go. -->
+                                    <Grid x:Name="Choices" KeyboardNavigation.TabNavigation="Local">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                    <Grid x:Name="MoveZone">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CanMoveHere}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding DataContext.IsDragging, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True" />
+                                                            <Condition Binding="{Binding OffersMove}" Value="False" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Opacity" Value="0.2" />
+                                                    </MultiDataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding DataContext.IsDragging, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True" />
+                                                            <Condition Binding="{Binding OffersMove}" Value="True" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Setter Property="Tag" Value="{x:Static vm:DropKind.Move}" />
+                                                        <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <Button x:Name="MoveButton" Style="{StaticResource Button.Choice.Move}" c:Motion.Peek="move"
                                                 c:Ui.IsOn="{Binding RecommendMove}" AutomationProperties.Name="{Binding MoveName}"
+                                                AutomationProperties.HelpText="{Binding MoveNote}"
                                                 Command="{Binding DataContext.MoveHereCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}" Visibility="{Binding CanMoveHere, Converter={StaticResource Visible}}">
+                                                CommandParameter="{Binding}">
+                                            <StackPanel>
+                                                <WrapPanel>
+                                                    <TextBlock Text="{l:T MoveHere}" FontWeight="SemiBold" FontSize="14" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{l:T AsksFirst}" FontSize="11" Opacity="0.78" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding MoveNote}" Style="{StaticResource Sub}" />
+                                            </StackPanel>
                                             <c:Ui.Key>
                                                 <MultiBinding Converter="{x:Static c:Ui.KeyWhenRecommended}">
                                                     <Binding Path="RecommendMove" />
@@ -141,11 +174,39 @@
                                                 </MultiBinding>
                                             </c:Ui.Key>
                                         </Button>
-                                        <Button Style="{StaticResource Button.Action}" Margin="0,6,5,0" MinHeight="30" FontSize="12" Padding="7,3"
-                                                Tag="{StaticResource Icon.Link}" Content="{l:T LinkHere}" c:Motion.Peek="link"
+                                        <Border x:Name="MoveRing" CornerRadius="10" BorderThickness="3" Margin="-2" IsHitTestVisible="False"
+                                                BorderBrush="{DynamicResource Brush.Accent}" Visibility="Collapsed" />
+                                    </Grid>
+
+                                    <Grid x:Name="AddZone" Grid.Row="1" Margin="0,6,0,0">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CanLink}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding DataContext.IsDragging, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True" />
+                                                            <Condition Binding="{Binding CanLink}" Value="True" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Tag" Value="{x:Static vm:DropKind.Link}" />
+                                                        <Setter Property="Background" Value="{DynamicResource Brush.LinkSoft}" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <Button x:Name="AddButton" Style="{StaticResource Button.Choice.Add}" c:Motion.Peek="link"
                                                 c:Ui.IsOn="{Binding RecommendLink}" AutomationProperties.Name="{Binding LinkName}"
+                                                AutomationProperties.HelpText="{Binding AddNote}"
                                                 Command="{Binding DataContext.LinkHereCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}" Visibility="{Binding CanLink, Converter={StaticResource Visible}}">
+                                                CommandParameter="{Binding}">
+                                            <StackPanel>
+                                                <TextBlock Text="{l:T LinkHere}" FontWeight="SemiBold" FontSize="14" />
+                                                <TextBlock Text="{Binding AddNote}" Style="{StaticResource Sub}" />
+                                            </StackPanel>
                                             <c:Ui.Key>
                                                 <MultiBinding Converter="{x:Static c:Ui.KeyWhenRecommended}">
                                                     <Binding Path="RecommendLink" />
@@ -153,122 +214,74 @@
                                                 </MultiBinding>
                                             </c:Ui.Key>
                                         </Button>
-                                    </WrapPanel>
+                                        <Border x:Name="AddRing" CornerRadius="10" BorderThickness="3" Margin="-2" IsHitTestVisible="False"
+                                                BorderBrush="{DynamicResource Brush.Link}" Visibility="Collapsed" />
+                                    </Grid>
 
-                                    <!-- The collection's newest file -->
-                                    <Border>
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <TextBlock Text="{l:T NoneLinked}" Style="{StaticResource Text.Small}" FontSize="11" Margin="0,8,0,0"
-                                                   Visibility="{Binding HasNoFiles, Converter={StaticResource Visible}}" />
+                                    </Grid>
+
+                                    <Border x:Name="Done" CornerRadius="8" Padding="12,8" Margin="0,6,0,0" Visibility="Collapsed"
+                                            Background="{DynamicResource Brush.LinkSoft}" BorderBrush="{DynamicResource Brush.Link}" BorderThickness="1">
+                                        <StackPanel Orientation="Horizontal" TextElement.Foreground="{DynamicResource Brush.Link}">
+                                            <c:Icon Data="{StaticResource Icon.Check}" Size="16" Margin="0,0,9,0" />
+                                            <TextBlock Text="{l:T ShownInProject}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        </StackPanel>
                                     </Border>
-                                    <ItemsControl ItemsSource="{Binding Newest}" Focusable="False" AutomationProperties.Name="{l:T RecentIn}" Margin="0,8,0,0">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}"
-                                                        BorderThickness="1" CornerRadius="6" Padding="8,5">
-                                                    <DockPanel>
-                                                        <Border Width="30" Height="21" CornerRadius="4" Margin="0,0,8,0" DockPanel.Dock="Left"
-                                                                Background="{DynamicResource Brush.Surface}">
-                                                            <Grid>
-                                                                <c:Icon Data="{StaticResource Icon.File}" Size="14" Foreground="{DynamicResource Brush.Mute}" />
-                                                                <Image Source="{Binding Preview.Image}" Stretch="UniformToFill"
-                                                                       Visibility="{Binding Preview.HasPicture, Converter={StaticResource Visible}}" />
-                                                            </Grid>
-                                                        </Border>
-                                                        <TextBlock Text="{Binding Name}" FontSize="11" VerticalAlignment="Center"
-                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                                                    </DockPanel>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
                                 </StackPanel>
-
-                                <!-- While a file is carried the card is where it can be let go. -->
-                                <DockPanel x:Name="Drops" Margin="10,4" Visibility="Collapsed">
-                                    <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" FontFamily="{StaticResource Font.Display}" FontSize="19"
-                                               FontWeight="SemiBold" Margin="12,4,0,0" TextTrimming="CharacterEllipsis" />
-                                    <UniformGrid Columns="1">
-                                        <Grid Style="{StaticResource Zone}" Tag="{x:Static vm:DropKind.Move}"
-                                              Visibility="{Binding OffersMove, Converter={StaticResource Visible}}">
-                                            <Rectangle x:Name="MoveShape" RadiusX="12" RadiusY="12" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2"
-                                                       StrokeDashArray="4 3" Fill="{DynamicResource Brush.Surface}" />
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                        TextElement.Foreground="{DynamicResource Brush.Accent}">
-                                                <c:Icon Data="{StaticResource Icon.Move}" Size="18" Margin="0,0,9,0" />
-                                                <TextBlock Text="{l:T DropMove}" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" MaxWidth="170" />
-                                            </StackPanel>
-                                        </Grid>
-                                        <Grid Style="{StaticResource Zone}" Tag="{x:Static vm:DropKind.Link}"
-                                              Visibility="{Binding CanLink, Converter={StaticResource Visible}}">
-                                            <Rectangle x:Name="LinkShape" RadiusX="12" RadiusY="12" Stroke="{DynamicResource Brush.Link}" StrokeThickness="2"
-                                                       StrokeDashArray="4 3" Fill="{DynamicResource Brush.Surface}" />
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                        TextElement.Foreground="{DynamicResource Brush.Link}">
-                                                <c:Icon Data="{StaticResource Icon.Link}" Size="18" Margin="0,0,9,0" />
-                                                <TextBlock Text="{l:T DropLink}" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" MaxWidth="170" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </UniformGrid>
-                                </DockPanel>
                             </Grid>
                             <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding DataContext.IsDragging, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
-                                    <Setter TargetName="Facts" Property="Visibility" Value="Hidden" />
-                                    <Setter TargetName="Drops" Property="Visibility" Value="Visible" />
+                                <!-- A choice that is not suggested is a thin row. -->
+                                <DataTrigger Binding="{Binding Role}" Value="Idle">
+                                    <Setter TargetName="MoveButton" Property="c:Ui.IsSlim" Value="True" />
+                                    <Setter TargetName="AddButton" Property="c:Ui.IsSlim" Value="True" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Hover}" Value="{x:Static vm:DropKind.Move}">
-                                    <Setter TargetName="MoveShape" Property="StrokeDashArray" Value="{x:Null}" />
-                                    <Setter TargetName="MoveShape" Property="Fill" Value="{DynamicResource Brush.AccentSoft}" />
+                                <DataTrigger Binding="{Binding Role}" Value="Maybe">
+                                    <Setter TargetName="MoveButton" Property="c:Ui.IsSlim" Value="True" />
+                                    <Setter TargetName="AddButton" Property="c:Ui.IsSlim" Value="True" />
+                                    <Setter TargetName="Card" Property="BorderThickness" Value="0" />
+                                    <Setter TargetName="Dashed" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Tag" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Tag" Property="Text" Value="{l:T Possible}" />
+                                    <Setter TargetName="Tag" Property="Foreground" Value="{DynamicResource Brush.Mute}" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Hover}" Value="{x:Static vm:DropKind.Link}">
-                                    <Setter TargetName="LinkShape" Property="StrokeDashArray" Value="{x:Null}" />
-                                    <Setter TargetName="LinkShape" Property="Fill" Value="{DynamicResource Brush.LinkSoft}" />
+                                <DataTrigger Binding="{Binding Role}" Value="Linked">
+                                    <Setter TargetName="MoveButton" Property="c:Ui.IsSlim" Value="True" />
+                                    <Setter TargetName="Done" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Node" Property="Stroke" Value="{DynamicResource Brush.Link}" />
+                                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource Brush.Link}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Role}" Value="Move">
                                     <Setter TargetName="Lift" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.Surface}" />
                                     <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
-                                    <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                    <Setter TargetName="Card" Property="BorderThickness" Value="1.5" />
                                     <Setter TargetName="Node" Property="Stroke" Value="{DynamicResource Brush.Accent}" />
                                     <Setter TargetName="Node" Property="Fill" Value="{DynamicResource Brush.Accent}" />
-                                    <Setter TargetName="What" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="WhatIcon" Property="Data" Value="{StaticResource Icon.Move}" />
-                                    <Setter TargetName="What" Property="TextElement.Foreground" Value="{DynamicResource Brush.Accent}" />
-                                    <Setter TargetName="Path" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Tag" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Tag" Property="Text" Value="{l:T Suggested}" />
+                                    <Setter TargetName="Tag" Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Role}" Value="Link">
+                                    <Setter TargetName="MoveButton" Property="c:Ui.IsSlim" Value="True" />
                                     <Setter TargetName="Lift" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.Surface}" />
                                     <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Link}" />
-                                    <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                    <Setter TargetName="Card" Property="BorderThickness" Value="1.5" />
                                     <Setter TargetName="Node" Property="Stroke" Value="{DynamicResource Brush.Link}" />
                                     <Setter TargetName="Node" Property="Fill" Value="{DynamicResource Brush.Link}" />
-                                    <Setter TargetName="What" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="What" Property="TextElement.Foreground" Value="{DynamicResource Brush.Link}" />
+                                    <Setter TargetName="Tag" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Tag" Property="Text" Value="{l:T Suggested}" />
+                                    <Setter TargetName="Tag" Property="FontWeight" Value="Bold" />
+                                    <!-- The suggested choice comes first. -->
+                                    <Setter TargetName="AddZone" Property="Grid.Row" Value="0" />
+                                    <Setter TargetName="AddZone" Property="Margin" Value="0,0,0,6" />
+                                    <Setter TargetName="MoveZone" Property="Grid.Row" Value="1" />
+                                    <Setter TargetName="AddButton" Property="KeyboardNavigation.TabIndex" Value="0" />
+                                    <Setter TargetName="MoveButton" Property="KeyboardNavigation.TabIndex" Value="1" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Role}" Value="Linked">
-                                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Link}" />
-                                    <Setter TargetName="Node" Property="Stroke" Value="{DynamicResource Brush.Link}" />
-                                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource Brush.Link}" />
-                                    <Setter TargetName="What" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="WhatIcon" Property="Data" Value="{StaticResource Icon.Check}" />
-                                    <Setter TargetName="What" Property="TextElement.Foreground" Value="{DynamicResource Brush.Link}" />
+                                <DataTrigger Binding="{Binding Hover}" Value="{x:Static vm:DropKind.Move}">
+                                    <Setter TargetName="MoveRing" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Role}" Value="Maybe">
-                                    <Setter TargetName="Card" Property="BorderThickness" Value="0" />
-                                    <Setter TargetName="Dashed" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="What" Property="Visibility" Value="Visible" />
-                                    <Setter TargetName="WhatIcon" Property="Visibility" Value="Collapsed" />
-                                    <Setter TargetName="What" Property="TextElement.Foreground" Value="{DynamicResource Brush.Mute}" />
+                                <DataTrigger Binding="{Binding Hover}" Value="{x:Static vm:DropKind.Link}">
+                                    <Setter TargetName="AddRing" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
                                 <MultiDataTrigger>
                                     <MultiDataTrigger.Conditions>
@@ -282,18 +295,42 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <Button x:Name="OtherButton" Style="{StaticResource Button.Action}" Margin="0,0,0,10" Tag="{StaticResource Icon.Folder}"
-                        Content="{l:T PickOther}" c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyPick]}" Command="{Binding PickCommand}" />
+                <StackPanel Style="{StaticResource DimWhileCarrying}">
+                    <TextBlock Text="{Binding ManyHint}" Style="{StaticResource Text.Small}" FontSize="11" Margin="4,0,4,8" />
 
-                <Border CornerRadius="12" Padding="18,14" c:WireLayer.Anchor="Box"
-                        Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1"
-                        Visibility="{Binding HasNoTarget, Converter={StaticResource Visible}}">
-                    <Grid>
-                        <Ellipse c:WireLayer.Anchor="Nowhere" Width="9" Height="9" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                 Margin="-23,0,0,0" Fill="{DynamicResource Brush.Surface}" Stroke="{DynamicResource Brush.Control}" StrokeThickness="2" />
-                        <TextBlock Text="{l:T Nowhere}" Style="{StaticResource Text.Small}" />
-                    </Grid>
-                </Border>
+                    <Border CornerRadius="10" Padding="16,12" Margin="0,0,0,10" c:WireLayer.Anchor="Box"
+                            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1"
+                            Visibility="{Binding HasNoTarget, Converter={StaticResource Visible}}">
+                        <Grid>
+                            <Ellipse c:WireLayer.Anchor="Nowhere" Width="9" Height="9" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                     Margin="-21,0,0,0" Fill="{DynamicResource Brush.Surface}" Stroke="{DynamicResource Brush.Control}" StrokeThickness="2" />
+                            <TextBlock Text="{l:T Nowhere}" Style="{StaticResource Text.Small}" />
+                        </Grid>
+                    </Border>
+
+                    <Button x:Name="OtherButton" Style="{StaticResource Button.Other}" Content="{l:T PickOther}"
+                            c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyPick]}" Command="{Binding PickCommand}" />
+
+                    <!-- Decisions that need no target -->
+                    <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:T ForNow}" Style="{StaticResource Text.Small}" FontSize="11" Margin="4,0,4,6" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource Button.Action}" Tag="{StaticResource Icon.Hold}" Content="{l:T Hold}" c:Motion.Peek="hold"
+                                        c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyHold]}" c:Ui.IsOn="{Binding RecommendHold}"
+                                        Command="{Binding HoldCommand}" />
+                                <Button Grid.Column="2" Style="{StaticResource Button.Action}" Tag="{StaticResource Icon.Ignore}" Content="{l:T Ignore}"
+                                        c:Motion.Peek="ignore" c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyIgnore]}"
+                                        Command="{Binding IgnoreCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

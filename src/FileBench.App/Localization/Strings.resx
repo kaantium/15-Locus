@@ -12,14 +12,14 @@
   <data name="Unsure" xml:space="preserve"><value>Uncertain</value></data>
   <data name="NoneLevel" xml:space="preserve"><value>No match</value></data>
   <data name="Move" xml:space="preserve"><value>Move</value></data>
-  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Link" xml:space="preserve"><value>Add</value></data>
   <data name="Hold" xml:space="preserve"><value>Hold</value></data>
   <data name="Ignore" xml:space="preserve"><value>Ignore</value></data>
   <data name="KeyMove" xml:space="preserve"><value>M</value></data>
-  <data name="KeyLink" xml:space="preserve"><value>L</value></data>
+  <data name="KeyLink" xml:space="preserve"><value>A</value></data>
   <data name="KeyHold" xml:space="preserve"><value>H</value></data>
   <data name="KeyIgnore" xml:space="preserve"><value>I</value></data>
-  <data name="Linked" xml:space="preserve"><value>Linked</value></data>
+  <data name="Linked" xml:space="preserve"><value>Added to project</value></data>
   <data name="Held" xml:space="preserve"><value>On hold</value></data>
   <data name="Ignored" xml:space="preserve"><value>Ignored</value></data>
   <data name="Current" xml:space="preserve"><value>Current path</value></data>
@@ -41,9 +41,9 @@
   <data name="Theme" xml:space="preserve"><value>Dark / light theme</value></data>
   <data name="Lang" xml:space="preserve"><value>Language: Türkçe</value></data>
   <data name="HeadMove" xml:space="preserve"><value>This file seems to belong in {0}.</value></data>
-  <data name="HeadLink2" xml:space="preserve"><value>Leave it where it is and link it to both {0} and {1}.</value></data>
-  <data name="HeadLinkMany" xml:space="preserve"><value>Leave it where it is and link it to: {0}.</value></data>
-  <data name="HeadLink1" xml:space="preserve"><value>Do not move it; link it to {0}.</value></data>
+  <data name="HeadLink2" xml:space="preserve"><value>Leave it in place and add it to {0} and {1}.</value></data>
+  <data name="HeadLinkMany" xml:space="preserve"><value>Leave it in place and add it to these projects: {0}.</value></data>
+  <data name="HeadLink1" xml:space="preserve"><value>Leave it in place and add it to project {0}.</value></data>
   <data name="HeadUnsure" xml:space="preserve"><value>{0} or {1}? Not clear yet; better to hold it.</value></data>
   <data name="HeadUnsureOne" xml:space="preserve"><value>Possibly {0}, but not certain; better to hold it.</value></data>
   <data name="HeadUnsureMany" xml:space="preserve"><value>Several projects are possible: {0}. Better to hold it.</value></data>
@@ -68,22 +68,22 @@
   <data name="CountMany" xml:space="preserve"><value>files</value></data>
   <data name="WillLink" xml:space="preserve"><value>Will link, stays in place</value></data>
   <data name="WillMoveTo" xml:space="preserve"><value>Moves (asks first)</value></data>
-  <data name="LinkHere" xml:space="preserve"><value>Link here</value></data>
+  <data name="LinkHere" xml:space="preserve"><value>Add to project</value></data>
   <data name="MaybeHere" xml:space="preserve"><value>Possible; not sure</value></data>
-  <data name="Nowhere" xml:space="preserve"><value>The line ends here: the file stays in the inbox. Drag it onto a collection if you like.</value></data>
-  <data name="NoneLinked" xml:space="preserve"><value>No linked files yet.</value></data>
+  <data name="Nowhere" xml:space="preserve"><value>No project is suggested: the file stays in the inbox. You can still choose one.</value></data>
+  <data name="NoneLinked" xml:space="preserve"><value>No files in this project yet.</value></data>
   <data name="KeysHelp" xml:space="preserve"><value>navigate</value></data>
   <data name="ZeroTitle" xml:space="preserve"><value>Inbox clear.</value></data>
   <data name="ZeroBody" xml:space="preserve"><value>You have decided on every file. New ones will show up here.</value></data>
   <data name="ZMoved" xml:space="preserve"><value>moved</value></data>
-  <data name="ZLinked" xml:space="preserve"><value>linked</value></data>
+  <data name="ZLinked" xml:space="preserve"><value>added to a project</value></data>
   <data name="ZHeld" xml:space="preserve"><value>on hold</value></data>
   <data name="ZIgnored" xml:space="preserve"><value>ignored</value></data>
   <data name="ZShow" xml:space="preserve"><value>Show decided files</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No file is awaiting a decision.</value></data>
   <data name="EmptyBody" xml:space="preserve"><value>New files in the watched location appear here.</value></data>
   <data name="DecidedEmptyTitle" xml:space="preserve"><value>No decided files yet.</value></data>
-  <data name="DecidedEmptyBody" xml:space="preserve"><value>Files you link, hold or ignore appear here.</value></data>
+  <data name="DecidedEmptyBody" xml:space="preserve"><value>Files you add, hold and ignore show up here.</value></data>
   <data name="LoadingTitle" xml:space="preserve"><value>Scanning the folder…</value></data>
   <data name="LoadingBody" xml:space="preserve"><value>Files are listed once they are completely written.</value></data>
   <data name="Preparing" xml:space="preserve"><value>{0} file(s) still being read…</value></data>
@@ -135,30 +135,30 @@
   <data name="Issue_SourceInGitRepository_Note" xml:space="preserve"><value>Moving it may break the repository: {0}</value></data>
   <data name="Issue_TargetFolderChanged_Title" xml:space="preserve"><value>The target folder changed</value></data>
   <data name="Issue_TargetFolderChanged_Note" xml:space="preserve"><value>After this preview, the target folder or a folder link (junction) changed. Nothing was moved. Cancel and open the plan again.</value></data>
-  <data name="DropLink" xml:space="preserve"><value>Drop: link, stays in place</value></data>
+  <data name="DropLink" xml:space="preserve"><value>Drop: add to project, stays put</value></data>
   <data name="DropMove" xml:space="preserve"><value>Drop: move (asks first)</value></data>
-  <data name="ResLink" xml:space="preserve"><value>Drop to link it to {0}; the file stays where it is.</value></data>
+  <data name="ResLink" xml:space="preserve"><value>Drop to add it to {0}; the file stays where it is.</value></data>
   <data name="ResMove" xml:space="preserve"><value>Drop to open the confirmation; nothing moves until you approve.</value></data>
-  <data name="ResNone" xml:space="preserve"><value>Carry it over a collection.</value></data>
+  <data name="ResNone" xml:space="preserve"><value>Carry it onto a choice on a project card.</value></data>
   <data name="EscHint" xml:space="preserve"><value>Esc: cancel</value></data>
   <data name="History" xml:space="preserve"><value>History</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="NothingYet" xml:space="preserve"><value>Your decision shows here; press Z to undo.</value></data>
   <data name="KeysUndo" xml:space="preserve"><value>undo</value></data>
-  <data name="DragHint" xml:space="preserve"><value>Drag onto a collection</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Drag it onto a project</value></data>
   <data name="KeyPick" xml:space="preserve"><value>C</value></data>
   <data name="PickOther" xml:space="preserve"><value>Other target…</value></data>
   <data name="MoveHere" xml:space="preserve"><value>Move here</value></data>
   <data name="PickTitle" xml:space="preserve"><value>Choose the target yourself</value></data>
-  <data name="PickSearch" xml:space="preserve"><value>Search collections or folders</value></data>
-  <data name="PickLink" xml:space="preserve"><value>Link to a collection · the file stays put</value></data>
+  <data name="PickSearch" xml:space="preserve"><value>Search projects or folders</value></data>
+  <data name="PickLink" xml:space="preserve"><value>Add to a project · the file stays put</value></data>
   <data name="PickMove" xml:space="preserve"><value>Move to a folder · a confirmation opens first</value></data>
   <data name="PickBrowse" xml:space="preserve"><value>Choose a folder…</value></data>
   <data name="PickBrowseSub" xml:space="preserve"><value>Opens the Windows folder dialog</value></data>
-  <data name="PickApply" xml:space="preserve"><value>Link ({0})</value></data>
+  <data name="PickApply" xml:space="preserve"><value>Add to project ({0})</value></data>
   <data name="PickKeys" xml:space="preserve"><value>↑↓ move · Space tick · Enter choose · Esc close</value></data>
   <data name="PickNone" xml:space="preserve"><value>No matching target.</value></data>
-  <data name="Already" xml:space="preserve"><value>already linked</value></data>
+  <data name="Already" xml:space="preserve"><value>already in it</value></data>
   <data name="ProjectFolder" xml:space="preserve"><value>project folder</value></data>
   <data name="FullPath" xml:space="preserve"><value>Full path</value></data>
   <data name="HidePath" xml:space="preserve"><value>Hide full path</value></data>
@@ -171,9 +171,54 @@
   <data name="Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Restore" xml:space="preserve"><value>Restore</value></data>
   <data name="CloseWindow" xml:space="preserve"><value>Close</value></data>
-  <data name="PickWill" xml:space="preserve"><value>Will link: {0}</value></data>
+  <data name="PickWill" xml:space="preserve"><value>Will add to: {0}</value></data>
   <data name="Issue_TargetProtected_Title" xml:space="preserve"><value>This folder is protected</value></data>
   <data name="Issue_TargetProtected_Note" xml:space="preserve"><value>Files are not moved into Git internals or Windows and program folders: {0}</value></data>
   <data name="Issue_TargetNotWritable_Title" xml:space="preserve"><value>You cannot add files to this folder</value></data>
   <data name="Issue_TargetNotWritable_Note" xml:space="preserve"><value>Choose a folder you may write to: {0}</value></data>
+  <data name="SuggestMove" xml:space="preserve"><value>Move suggested</value></data>
+  <data name="SuggestAdd" xml:space="preserve"><value>Add to project suggested</value></data>
+  <data name="NewPlace" xml:space="preserve"><value>New place: {0}</value></data>
+  <data name="StaysIn" xml:space="preserve"><value>File stays where it is: {0}</value></data>
+  <data name="ManyKey" xml:space="preserve"><value>Press {0} to add to every suggested project.</value></data>
+  <data name="AsksFirst" xml:space="preserve"><value>asks first</value></data>
+  <data name="ShownInProject" xml:space="preserve"><value>Shown in this project</value></data>
+  <data name="Suggested" xml:space="preserve"><value>suggested</value></data>
+  <data name="Possible" xml:space="preserve"><value>possible</value></data>
+  <data name="ForNow" xml:space="preserve"><value>Without choosing a place</value></data>
+  <data name="Watching" xml:space="preserve"><value>Watching</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="BackInbox" xml:space="preserve"><value>Back to Inbox</value></data>
+  <data name="SecLook" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="SecLookP" xml:space="preserve"><value>Changes apply at once; no restart needed.</value></data>
+  <data name="NowIs" xml:space="preserve"><value>Now: {0}</value></data>
+  <data name="DefaultChoice" xml:space="preserve"><value>Default</value></data>
+  <data name="SecMotion" xml:space="preserve"><value>Motion</value></data>
+  <data name="SecMotionP" xml:space="preserve"><value>The line, card transitions and window buttons.</value></data>
+  <data name="MotionTitle" xml:space="preserve"><value>Animations</value></data>
+  <data name="MotionNote" xml:space="preserve"><value>If animations are off in Windows, they stay off here.</value></data>
+  <data name="MotionLess" xml:space="preserve"><value>Reduce</value></data>
+  <data name="SecFolder" xml:space="preserve"><value>Watched folder</value></data>
+  <data name="SecFolderP" xml:space="preserve"><value>Only the top level of this folder is watched. The whole disk is never scanned.</value></data>
+  <data name="NoFolder" xml:space="preserve"><value>No folder is being watched.</value></data>
+  <data name="SecExcluded" xml:space="preserve"><value>Exclusions</value></data>
+  <data name="SecExcludedP" xml:space="preserve"><value>These never reach the inbox.</value></data>
+  <data name="ExTemporary" xml:space="preserve"><value>Temporary and partly downloaded files</value></data>
+  <data name="ExHidden" xml:space="preserve"><value>Hidden, system and temporary-flagged files, symbolic links</value></data>
+  <data name="ExHiddenNote" xml:space="preserve"><value>Link loops are never followed.</value></data>
+  <data name="Always" xml:space="preserve"><value>Always</value></data>
+  <data name="SecSafe" xml:space="preserve"><value>Guarantees</value></data>
+  <data name="SecSafeP" xml:space="preserve"><value>These are not settings; they cannot be turned off.</value></data>
+  <data name="SafeMove" xml:space="preserve"><value>Nothing moves without your OK</value></data>
+  <data name="SafeKeep" xml:space="preserve"><value>Nothing is overwritten or auto-deleted</value></data>
+  <data name="SafePrivate" xml:space="preserve"><value>File content never leaves this PC or enters logs</value></data>
+  <data name="SecKeys" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="SecKeysP" xml:space="preserve"><value>Letter keys follow the interface language.</value></data>
+  <data name="KeyWalk" xml:space="preserve"><value>Move between files</value></data>
+  <data name="KeyBack" xml:space="preserve"><value>Cancel / back</value></data>
+  <data name="SecAbout" xml:space="preserve"><value>About</value></data>
+  <data name="AboutNote" xml:space="preserve"><value>Preview build · moves no real files</value></data>
+  <data name="VersionIs" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>The choice could not be saved; it applies until you close the application.</value></data>
+  <data name="LevelAdd" xml:space="preserve"><value>Add to project</value></data>
 </root>

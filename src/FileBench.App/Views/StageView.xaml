@@ -4,31 +4,12 @@
              xmlns:c="clr-namespace:FileBench.App.Controls"
              xmlns:l="clr-namespace:FileBench.App.Localization"
              Focusable="False">
-    <DockPanel>
-        <!-- File card -->
-        <Grid c:WireLayer.Anchor="Card">
-            <Border Style="{StaticResource Card.Shadow}" />
-            <Border Style="{StaticResource Card.Face}" Padding="20,14,20,12">
-                <DockPanel DataContext="{Binding Stage}">
-                    <WrapPanel DockPanel.Dock="Top">
-                        <Border CornerRadius="12" Padding="12,3" Margin="0,0,10,0" BorderThickness="1">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Control}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Tone}" Value="Strong">
-                                            <Setter Property="BorderBrush" Value="Transparent" />
-                                            <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Tone}" Value="Link">
-                                            <Setter Property="BorderBrush" Value="Transparent" />
-                                            <Setter Property="Background" Value="{DynamicResource Brush.LinkSoft}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,7,0" Height="11">
+    <DockPanel DataContext="{Binding Stage}" c:WireLayer.Anchor="Card">
+        <!-- No box around the middle: a sentence, the file itself, and the reasons as a footnote. -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,4,0,0">
+            <WrapPanel MinHeight="24">
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,7,0" Height="11">
                                     <Rectangle Width="3" Height="5" VerticalAlignment="Bottom" Margin="0,0,2,0" Fill="{Binding Foreground, ElementName=LevelText}">
                                         <Rectangle.Style>
                                             <Style TargetType="Rectangle">
@@ -54,37 +35,21 @@
                                         </Rectangle.Style>
                                     </Rectangle>
                                 </StackPanel>
-                                <TextBlock x:Name="LevelText" Text="{Binding Level}" FontSize="12" FontWeight="Bold">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Tone}" Value="Strong">
-                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Tone}" Value="Link">
-                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Link}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{Binding Meta}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" />
-                        <Border Background="{DynamicResource Brush.Ink}" CornerRadius="11" Padding="12,2" Margin="10,0,0,0" VerticalAlignment="Center"
-                                Visibility="{Binding HasState, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
-                            <TextBlock Text="{Binding State}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Bg}" />
-                        </Border>
-                    </WrapPanel>
-
-                    <TextBlock x:Name="Headline" DockPanel.Dock="Top" Margin="0,8,0,0" TextWrapping="Wrap"
+                    <TextBlock x:Name="LevelText" Text="{Binding Level}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brush.Ink}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Meta}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" />
+                <Border Background="{DynamicResource Brush.Ink}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding HasState, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
+                    <TextBlock Text="{Binding State}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Bg}" />
+                </Border>
+            </WrapPanel>
+            <TextBlock x:Name="Headline" DockPanel.Dock="Top" Margin="0,8,0,0" TextWrapping="Wrap"
                                FontFamily="{StaticResource Font.Display}" FontWeight="SemiBold" LineStackingStrategy="BlockLineHeight"
                                c:SegmentText.Segments="{Binding Headline}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
-                                <Setter Property="FontSize" Value="24" />
-                                <Setter Property="LineHeight" Value="30" />
+                                <Setter Property="FontSize" Value="32" />
+                                <Setter Property="LineHeight" Value="38" />
                                 <Setter Property="c:SegmentText.Accent" Value="Brush.Accent" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Tone}" Value="Link">
@@ -94,25 +59,44 @@
                                         <Setter Property="c:SegmentText.Accent" Value="Brush.Ink" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                        <Setter Property="FontSize" Value="19" />
-                                        <Setter Property="LineHeight" Value="24" />
+                                        <Setter Property="FontSize" Value="22" />
+                                        <Setter Property="LineHeight" Value="27" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+        </StackPanel>
 
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,8,0,0">
                     <!-- Reasons, numbered like the marks in the file name -->
-                    <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Reasons}" Margin="-4,6,-4,0" Focusable="False"
+                    <ItemsControl ItemsSource="{Binding Reasons}" Margin="-4,8,-4,0" Focusable="False"
                                   AutomationProperties.Name="{l:T Why}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="{Binding DataContext.ReasonColumns, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="ItemsPanel">
+                                    <Setter.Value>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="{Binding DataContext.ReasonColumns, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                        </ItemsPanelTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                        <Setter Property="ItemsPanel">
+                                            <Setter.Value>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel />
+                                                </ItemsPanelTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Note" Focusable="True" CornerRadius="8" Padding="8,6" Background="Transparent"
+                                <Border x:Name="Note" Focusable="True" CornerRadius="8" Padding="8,3" Background="Transparent"
                                         FocusVisualStyle="{StaticResource Focus.Row}" KeyboardNavigation.IsTabStop="True"
                                         AutomationProperties.Name="{Binding Text}"
                                         MouseEnter="OnReasonEnter" MouseLeave="OnReasonLeave"
@@ -124,12 +108,15 @@
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
+                                            <TextBlock x:Name="ReasonLabel" Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
                                             <TextBlock Text="{Binding Text}" FontSize="12" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
                                 <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                        <Setter TargetName="ReasonLabel" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
                                     <Trigger SourceName="Note" Property="IsMouseOver" Value="True">
                                         <Setter TargetName="Note" Property="Background" Value="{DynamicResource Brush.Sunken}" />
                                     </Trigger>
@@ -137,50 +124,40 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+        </Border>
 
-                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Brush.Sunken}" CornerRadius="6" Padding="12,7">
-                        <StackPanel>
-                            <DockPanel>
-                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Label}" Text="{l:T Current, Upper=True}"
-                                           VerticalAlignment="Center" Margin="0,0,10,0" />
-                                <Button DockPanel.Dock="Right" Margin="10,0,0,0"
-                                        Command="{Binding DataContext.ToggleFullPathCommand, RelativeSource={RelativeSource AncestorType=Window}}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Link}">
-                                            <Setter Property="Content" Value="{l:T FullPath}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding DataContext.ShowFullPath, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                    <Setter Property="Content" Value="{l:T HidePath}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <TextBlock c:SegmentText.Segments="{Binding Crumbs}" ToolTip="{Binding CurrentPath}" FontSize="13" FontWeight="SemiBold"
-                                           TextWrapping="Wrap" />
-                            </DockPanel>
-                            <TextBlock x:Name="FullPath" Text="{Binding CurrentPath}" FontFamily="{StaticResource Font.Path}" FontSize="12"
-                                       TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Visibility="{Binding DataContext.ShowFullPath, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}}" />
-                        </StackPanel>
-                    </Border>
+        <!-- The file's name, place and, on request, its full path -->
+        <StackPanel DockPanel.Dock="Bottom">
+            <WrapPanel HorizontalAlignment="Center">
+                <TextBlock c:SegmentText.Segments="{Binding Name}" c:SegmentText.LitMark="{Binding LitMark}" FontWeight="SemiBold" FontSize="13"
+                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <TextBlock c:SegmentText.Segments="{Binding Crumbs}" ToolTip="{Binding CurrentPath}" Style="{StaticResource Text.Small}"
+                           VerticalAlignment="Center" Margin="0,0,14,0" AutomationProperties.HelpText="{l:T Current}" />
+                <Button Command="{Binding DataContext.ToggleFullPathCommand, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Center">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Link}">
+                            <Setter Property="Content" Value="{l:T FullPath}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DataContext.ShowFullPath, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                    <Setter Property="Content" Value="{l:T HidePath}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </WrapPanel>
+            <TextBlock Text="{Binding CurrentPath}" FontFamily="{StaticResource Font.Path}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                       Margin="0,4,0,0" Visibility="{Binding DataContext.ShowFullPath, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}}" />
+        </StackPanel>
 
-                    <!-- Preview -->
-                    <c:AspectBox Margin="0,10,0,18">
-                        <Grid c:WireLayer.Anchor="Preview" x:Name="PreviewDeck" Cursor="Hand">
-                            <Border CornerRadius="8" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
-                                    BorderThickness="1" Margin="24,14,24,-14" Opacity="0.65" />
-                            <Border CornerRadius="8" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
-                                    BorderThickness="1" Margin="12,7,12,-7" />
-                            <Border CornerRadius="8" Background="{DynamicResource Brush.Sunken}" Effect="{DynamicResource Shadow.Card}" />
-                            <Border CornerRadius="8" Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}"
-                                    BorderThickness="1">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1" Padding="16,9">
-                                        <TextBlock c:SegmentText.Segments="{Binding Name}" c:SegmentText.LitMark="{Binding LitMark}"
-                                                   FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
-                                    </Border>
-                                    <Grid Margin="16,10">
+        <!-- Preview: one object standing on the ground, lit from behind -->
+        <Grid Margin="0,14,0,14">
+            <Ellipse Fill="{DynamicResource Brush.Glow}" Margin="-60,-30" IsHitTestVisible="False" />
+            <c:AspectBox>
+                <Grid c:WireLayer.Anchor="Preview" x:Name="PreviewDeck" Cursor="Hand">
+                    <Border CornerRadius="10" Background="{DynamicResource Brush.Surface}" Effect="{DynamicResource Shadow.Paper}" />
+                    <Border CornerRadius="10" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1">
+                        <Grid Margin="10">
                                         <Image Source="{Binding File.Preview.Image}" Stretch="Uniform" StretchDirection="DownOnly"
                                                AutomationProperties.Name="{l:T Preview}"
                                                Visibility="{Binding ShowPicture, Converter={StaticResource Visible}}" />
@@ -198,26 +175,23 @@
                                             <TextBlock Text="{Binding PreviewNote}" Style="{StaticResource Text.Small}" Margin="0,10,0,0" TextAlignment="Center" />
                                         </StackPanel>
                                     </Grid>
-                                </DockPanel>
-                            </Border>
-                            <Border Background="{DynamicResource Brush.Dock}" CornerRadius="6" Padding="12,4" Margin="0,0,0,10"
-                                    HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Opacity" Value="0" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=PreviewDeck}" Value="True">
-                                                <Setter Property="Opacity" Value="1" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <TextBlock Text="{l:T DragHint}" FontSize="11" Foreground="{DynamicResource Brush.OnDock}" />
-                            </Border>
-                        </Grid>
-                    </c:AspectBox>
-                </DockPanel>
-            </Border>
+                    </Border>
+                    <Border Background="{DynamicResource Brush.Dock}" CornerRadius="6" Padding="12,4" Margin="0,0,0,10"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Opacity" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=PreviewDeck}" Value="True">
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{l:T DragHint}" FontSize="11" Foreground="{DynamicResource Brush.OnDock}" />
+                    </Border>
+                </Grid>
+            </c:AspectBox>
         </Grid>
     </DockPanel>
 </UserControl>

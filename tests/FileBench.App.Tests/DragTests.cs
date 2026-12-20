@@ -27,7 +27,7 @@ public class DragTests
         Assert.True(h.Model.BeginDrag(item));
         Assert.Same(item, h.Model.Selected);
         h.Model.HoverDrop(Atlas(h), DropKind.Link);
-        Assert.Equal("Bırakınca Liman Atlas koleksiyonuna bağlanır; dosya yerinde kalır.", h.Model.DragSentence);
+        Assert.Equal("Bırakınca Liman Atlas projesine eklenir; dosya yerinde kalır.", h.Model.DragSentence);
         h.Model.Drop();
         await h.Settle();
 

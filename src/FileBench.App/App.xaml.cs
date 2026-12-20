@@ -1,7 +1,8 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
+using FileBench.App.Controls;
 using FileBench.App.Localization;
 using FileBench.App.Services;
 using FileBench.App.ViewModels;
@@ -23,15 +24,27 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // For checking a screen: --lang tr|en, --theme light|dark. Without them Windows decides.
-        var language = Option(e.Args, "--lang");
-        if (language is not null)
+        var path = SettingsStore.DefaultPath;
+#if DEBUG
+        // For checking screens without touching the real settings. Not in a release build.
+        path = Option(e.Args, "--settings") ?? path;
+#endif
+        var store = new SettingsStore(path);
+        var stored = store.Load();
+
+        // --lang and --theme hold for this run only and are never written.
+        var settings = stored with
+        {
+            Language = Option(e.Args, "--lang") ?? stored.Language,
+            Theme = Option(e.Args, "--theme") ?? stored.Theme,
+        };
+        if (settings.Language is { } language)
         {
             Loc.Instance.SetLanguage(language);
         }
 
-        var theme = Option(e.Args, "--theme");
-        _theme = new ThemeService(this, theme is null ? null : theme == "dark");
+        Motion.Reduced = settings.ReduceMotion;
+        _theme = new ThemeService(this, settings.DarkChoice);
 
         var (projects, workspace, error, detail) = Prepare();
         var probe = new WindowsFileProbe();
@@ -39,6 +52,10 @@ public partial class App : Application
         var viewModel = new MainViewModel(
             Loc.Instance, catalog, new NameRuleSuggestionEngine(), new MovePlanner(probe), projects, probe,
             new PreviewService(probe), action => Dispatcher.BeginInvoke(action));
+        viewModel.Settings = new SettingsViewModel(
+            Loc.Instance, settings, store.Save, _theme.Choose, reduced => Motion.Reduced = reduced,
+            ThemeService.SystemUsesDark, typeof(App).Assembly.GetName().Version?.ToString(3) ?? "", stored);
+        _theme.Changed += (_, _) => viewModel.Settings.Refresh();
 
         if (error != StartupError.None)
         {

@@ -7,7 +7,10 @@ namespace FileBench.App.Controls;
 /// <summary>One place for the "reduce motion" rule of Windows: without it, nothing moves.</summary>
 public static class Motion
 {
-    public static bool Enabled => SystemParameters.ClientAreaAnimation;
+    public static bool Enabled => SystemParameters.ClientAreaAnimation && !Reduced;
+
+    /// <summary>Chosen in the settings; Windows' own "no animations" counts regardless.</summary>
+    public static bool Reduced { get; set; }
 
     /// <summary>What pointing at a decision button previews: move, link, hold or ignore.</summary>
     public static readonly DependencyProperty PeekProperty = DependencyProperty.RegisterAttached(

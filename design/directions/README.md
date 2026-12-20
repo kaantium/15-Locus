@@ -56,6 +56,16 @@ Aynı A+C kimliği. Tek kalın hat: kutudaki satır → dosya → istasyon. Dosy
 
 **WPF riskleri:** hat konumlarının yerleşimden ölçülmesi; akış animasyonu; gerçek dosya önizlemesi ve gerekçe metninin konumu (OCR/PDF koordinatı gerekir); Mica; cümle içinde `Inline` vurgu; `text-wrap: balance` karşılığı yok.
 
+## I · Tezgâh ve Ayarlar (`i-ayarlar.html`): onaylandı
+H’yi denedikten sonraki geri bildirim için. Alttaki taralı şerit taslak aracıdır. Derin bağlantı: `#page=settings&sec=priv&lang=en&theme=dark&nolab=1`.
+
+- **Ayarlar:** raydan veya `Ctrl+,`; tam sayfa, `Esc` döner. Dil ve tema yalnız burada. Henüz çalışmayanlar dilim etiketiyle ve kapalı denetimle durur.
+- **Pencere tuşları:** 44×44 tıklama alanı, içinde 34×28 yuvarlatılmış kare. Küçült çizgisi iner, büyüt karesi genişler, kapat kızarır ve çarpı döner. WPF: `WindowChrome`; yaslama menüsü için büyüt tuşu `WM_NCHITTEST`’te `HTMAXBUTTON` döndürmeli, o tuşun üzerinde/basılı durumu `WM_NCMOUSEMOVE`, `WM_NCLBUTTONDOWN/UP`, `WM_NCMOUSELEAVE` ile elle yönetilir.
+- **Ana ekran:** iç içe kutular kalktı (kabuk, kuyruk paneli, sahne kartı). Başlık solda, önizleme zeminde duran tek nesne; üç sütun aynı üst ve alt çizgide.
+- **Fiiller:** “Buraya bağla” yerine “Projeye ekle” (dosya yerinde kalır); taşıma “Buraya taşı · onay ister”. Tuş TR `E`, EN `A` (önceden `B`/`L`). Sürüklerken bırakma alanı bu iki satırdır.
+- **WPF notu:** önizleme gölgesi ayrı `Border`; arkasındaki ışık `RadialGradientBrush`; başlık altındaki renkli çizgi `TextDecoration` (kalın, saydam); `text-wrap: balance` karşılığı yok.
+- **Taslakta yok:** ilk açılış, boş kutu ayrıntısı ve sürüm sorusu ekranı (H ve `system.md` geçerli). Hedef seçici sadeleştirilmiştir; uygulamadaki arama ve çoklu seçim korunur.
+
 ## H · Düzeltmeler (`h-duzeltmeler.html`): seçildi (2 · C · kısa yol)
 G seçildikten sonraki kullanıcı geri bildirimi için. Üstteki taralı şerit taslak aracıdır, uygulamaya girmez.
 

@@ -51,7 +51,7 @@ public class TargetTests
 
         h.Model.Picker.Toggle(Row(h, PickKind.Link, "Kuzey"));
         h.Model.Picker.Toggle(Row(h, PickKind.Link, "Atlas"));
-        Assert.Equal("Bağla (2)", h.Model.Picker.ApplyText);
+        Assert.Equal("Projeye ekle (2)", h.Model.Picker.ApplyText);
         h.Model.LinkPicked();
         await h.Settle();
 
@@ -93,7 +93,7 @@ public class TargetTests
         h.Model.PickCommand.Execute(null);
 
         Assert.False(Row(h, PickKind.Link, "Atlas").IsEnabled);
-        Assert.Equal("zaten bağlı", Row(h, PickKind.Link, "Atlas").Note);
+        Assert.Equal("zaten bu projede", Row(h, PickKind.Link, "Atlas").Note);
     }
 
     [Fact]

@@ -32,10 +32,10 @@ public class UndoTests
     public async Task Decisions_come_back_one_by_one_latest_first()
     {
         var h = await Three();
-        var linked = await Decide(h, Harness.Both, 'b');
+        var linked = await Decide(h, Harness.Both, 'e');
         var held = await Decide(h, Harness.Strong, 'k');
         var ignored = await Decide(h, Harness.Tool, 'y');
-        Assert.Equal(["Bağlandı", "Bekletildi", "Yok sayıldı"], h.Model.History.Select(l => l.Verb));
+        Assert.Equal(["Projeye eklendi", "Bekletildi", "Yok sayıldı"], h.Model.History.Select(l => l.Verb));
 
         await Press(h);
         Assert.Equal(FileDisposition.Inbox, h.Catalog.Find(ignored)!.Disposition);

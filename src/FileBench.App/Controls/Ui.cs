@@ -24,6 +24,22 @@ public static class Ui
             throw new NotSupportedException();
     }
 
+    /// <summary>A choice drawn as a thin row: offered, but not suggested.</summary>
+    public static readonly DependencyProperty IsSlimProperty = DependencyProperty.RegisterAttached(
+        "IsSlim", typeof(bool), typeof(Ui), new PropertyMetadata(false));
+
+    public static void SetIsSlim(DependencyObject element, bool value) => element.SetValue(IsSlimProperty, value);
+
+    public static bool GetIsSlim(DependencyObject element) => (bool)element.GetValue(IsSlimProperty);
+
+    /// <summary>Pressed, for a button that Windows treats as part of its frame.</summary>
+    public static readonly DependencyProperty IsHeldProperty = DependencyProperty.RegisterAttached(
+        "IsHeld", typeof(bool), typeof(Ui), new PropertyMetadata(false));
+
+    public static void SetIsHeld(DependencyObject element, bool value) => element.SetValue(IsHeldProperty, value);
+
+    public static bool GetIsHeld(DependencyObject element) => (bool)element.GetValue(IsHeldProperty);
+
     public static void SetIsOn(DependencyObject element, bool value) => element.SetValue(IsOnProperty, value);
 
     public static bool GetIsOn(DependencyObject element) => (bool)element.GetValue(IsOnProperty);

@@ -1,14 +1,17 @@
 # Tasarım sistemi: Gelen Kutusu (Cam Tezgâhı)
 
-Durum: **kullanıcı seçimi yapıldı** (G görünümü; H’den: karar alanı 2 "hedefte karar", dil/tema C "başlık çubuğu", ana ekranda kısa yol). Görsel referans: `directions/h-duzeltmeler.html#bar=2&ui=c&nolab=1`; `h-` ile `g-` çelişirse `h-` geçerlidir. Bu belge ile taslak çelişirse sorun. Üstteki taslak seçici şeridi ve H’nin 1/3 ile A/B seçenekleri uygulamaya girmez. Ölçüler DIP’tir. İlham: `references.md`.
+Durum: **kullanıcı onayladı** (I · Tezgâh ve Ayarlar). Görsel referans: `directions/i-ayarlar.html` (`#nolab=1`); `h-` ve `g-` ile çelişirse `i-` geçerlidir. Sürüm sorusu, ilk açılış, boş kutu ve aramalı/çoklu hedef seçici için `h-duzeltmeler.html` geçerli kalır (fiiller ve tuşlar bu belgedeki gibi). Bu belge ile taslak çelişirse sorun. Alttaki taslak aracı şeridi uygulamaya girmez. Ölçüler DIP’tir. İlham: `references.md`.
+
+Onayla gelen kararlar: tema varsayılanı **Açık**; ekleme kısayolu TR `E`, EN `A`; henüz çalışmayan ayarlar **gizli**.
 
 ## 1. İlke
-- **Sakin yüzey, tek canlı renk.** Yumuşak cam kabuk ve beyaz kartlar; güneş sarısı yalnız "şimdi bakılacak yer"dir: marka sekmesi, seçili noktası, önerilen karar, gerekçe işareti.
-- **İmza "Ray":** seçili satırdan dosya kartına, karttan koleksiyona uzanan ince, ışıklı hat; öneri yönünde küçük bir boncuk akar. E/F'deki kalın hattın yerini alır.
+- **Sakin yüzey, tek canlı renk.** Yumuşak cam kabuk ve beyaz kartlar; güneş sarısı yalnız "şimdi bakılacak yer"dir: marka işareti, seçili çubuğu, önerilen karar, gerekçe işareti.
+- **İmza "Ray":** seçili satırdan dosya kartına, karttan koleksiyona uzanan ince, ışıklı hat. E/F'deki kalın hattın yerini alır.
 - Öneri bir cümledir. Gerekçenin numarası önizlemedeki işarette aynen görünür.
 - **Yol gösterimi:** ana ekranda kısa (basamak basamak), **onay ekranında ve hedef seçicide tam**; onayda yol hiçbir zaman kısaltılmaz. Çakışma dört yerde işaretlenir: başlık uyarısı, kuyruk satırı ("aynı ad"), hedef kartı, onay ekranı.
-- Yüzde gösterilmez. Renk tek başına anlam taşımaz: çizgi deseni, fiil etiketi (ikon + Taşı, Bağla, ?) ve metin de vardır.
-- Taşıma (geri taşıma dahil) her zaman onay ister. Bağla, Beklet, Yok say anında uygulanır ve geri alınır.
+- Yüzde gösterilmez. Renk tek başına anlam taşımaz: çizgi deseni, eylem satırının çizimi ve metni de vardır.
+- Taşıma (geri taşıma dahil) her zaman onay ister. Projeye ekle, Beklet, Yok say anında uygulanır ve geri alınır.
+- **Arayüzde "Bağla" denmez.** Fiiller: *Projeye ekle* (dosya yerinde kalır) ve *Buraya taşı* (yeri değişir, onay ister). Arayüzdeki "proje", veri modelindeki koleksiyondur; `Link` kod ve renk anahtarı adları değişmez.
 
 ## 2. Renk anahtarları
 `Themes/Light.xaml` ve `Themes/Dark.xaml` aynı anahtarları tanımlar; görünümler yalnız `DynamicResource` kullanır. "%" saydamlıktır (WPF'te ARGB).
@@ -87,21 +90,19 @@ Saydam `Glass` üstündeki metnin oranı arkadaki zemine bağlıdır: taslağın
 - Büyük harf seçili kültürle çevrilir (`ToUpper(culture)`); İ/ı test edilir.
 
 ## 4. Yerleşim, boşluk, malzeme
-- Ölçek: 4, 8, 12, 16, 24, 40, 56. **Yarıçap:** denetim (düğme, giriş, açılır liste, fiil etiketi) 6; küçük etiket ve tuş kutusu 4; satır ve önizleme 8; açılır menü 10; kart, kuyruk, koleksiyon, pencere içi paneller 12; pencere kabuğu 14. **Hap ve daire düğme yoktur**; yalnız ray düğümleri yuvarlaktır.
-- Sütunlar: ray 76, pencere kabuğu esnek. Kabukta üstte başlık bandı, altta üç sütun: kuyruk 316, sahne esnek, koleksiyonlar 304; aralık 56. Dar: 68 / 262, esnek, 248; aralık 40. **Aralık rayın yeridir, daraltılmaz.**
-- **Başlık çubuğu** (`WindowChrome`, 40): solda uygulama adı; sağda pencere düğmelerinden önce etiketli iki açılır liste: **Dil: Türkçe**, **Tema: Açık** (bkz. 8b). Açılır listeler `WindowChrome.IsHitTestVisibleInChrome=True`; pencere düğmeleri, sürükleme ve yaslama düzeni çalışır kalmalı.
-- **Ray:** marka sekmesi (sarı, 52), *Bekleyen*, *Kararlar*; altta *İlk açılış* (yalnız taslak). Düğme 38 kare (yarıçap 6) + 10 punto etiket. Rayda dil/tema düğmesi yoktur.
-- **Başlık bandı:** "{n} dosya kararınızı bekliyor" + izlenen konum (kısa yol); sağda çakışma varsa kırmızı çubuklu uyarı; üç sayı düz metin olarak, ince dikey ayırıcıyla (**düğmeye benzemez**, tıklanmaz). Dar pencerede yalnız "karar verildi".
-- **Kuyruk satırı:** saat | zaman çizgisi ve nokta | küçük resim 56×40 (dar 44×32) | ad + durum tiki. Seçili satır panelden her iki yana 8 taşar ve yükselir. Uzun ad: bkz. 8c.
-- **Sahne:** yalnız dosya kartı (güç rozeti, cümle, önizleme 640:420, kısa yol + "Tam yol", gerekçeler). **Altta karar çubuğu yoktur.**
-- **Karar sütunu (sağ, yukarıdan aşağı):** *Beklet* ve *Yok say* yan yana; koleksiyon kartları; *Başka hedef…*; "hat burada bitiyor" kutusu (gerekirse); geçmiş (dibe yaslı). Sığmazsa sütun kayar.
-- **Koleksiyon kartı:** ad + sayı, öneri durumu (taşımada kısa yeni yol), yan yana **Buraya taşı** ve **Buraya bağla**, dipte koleksiyondaki son dosya(lar).
-- **Geçmiş:** sağ sütun dibinde son üç karar (saat, fiil, ad) ve *Geri al*.
+- Ölçek: 4, 8, 12, 16, 24, 40, 56. **Yarıçap:** küçük etiket ve tuş kutusu 4; küçük resim 5; denetim 6; pencere tuşu 7; satır ve eylem satırı 8; satır (kuyruk), önizleme kâğıdı 10; proje kartı, ayar kartı 12; kip pencereleri 14. **Hap düğme yoktur**; yuvarlak yalnız ray düğümleri ve seçenek düğmesi (radio) işaretidir.
+- **İç içe kutu yoktur:** pencere kabuğu, kuyruk paneli ve sahne kartı kaldırıldı. Zemin `Bg` → `Bg2` dikey geçişi.
+- **Başlık çubuğu (44):** solda 20×20 sarı marka işareti, uygulama adı, `/`, sayfa adı; sağda yalnız pencere tuşları (bkz. 8e).
+- **Ray (76; dar 68):** *Bekleyen* (sayı rozetli), *Kararlar*; altta *Ayarlar*. İkon 22 + 11 punto etiket; seçili: `Surface`, gölge, solda 3 kalınlık `Sun` çubuk.
+- **Gelen Kutusu sütunları:** kuyruk 288, sahne esnek, karar 320; aralık 48 (hattın yeri). Dar (< 1340): 240 / esnek / 290; aralık 34. Üç sütun aynı üst ve alt çizgiyi paylaşır.
+- **Kuyruk:** başında "{n} dosya bekliyor" (27), izlenen konum, dosya başına bir ilerleme çentiği (26×4), varsa çakışma satırı. Satır: küçük resim 64×44 (dar 44×32), ad, durum + saat, "aynı ad" etiketi. Seçili: `Surface`, gölge, sol `Sun` çubuk. Altta tuş yardımı.
+- **Sahne:** yukarıdan güç + tür/boyut/saat, başlık cümlesi (32; dar 24; kısa 22); ortada kalan alanda önizleme kâğıdı (640:420, en çok 820) ve hemen altında dosya adı, kısa yol, *Tam yol*; dipte gerekçeler yan yana (dar pencerede alt alta).
+- **Karar sütunu:** proje kartları; (iki öneri varsa "E tuşu iki projeye birden ekler"); *Başka hedef…*; "Şimdilik karar vermeden" altında *Beklet*, *Yok say*; dipte geçmiş (son üç, *Geri al*).
+- **Proje kartı:** ad, "önerilen"/"olabilir", dosya sayısı, iki eylem satırı. Önerilen kart: `Surface`, 1,5 `Accent`/`Link` kenar, derin gölge, ana eylem `Sun`. Olası: kesik `Control` kenar. Diğer: 1 `Line` kenar. Önerilmeyen satırlar ince (kenarsız, açıklamasız, 34 yükseklik).
+- **Eylem satırı:** 48×34 çizim + başlık + açıklama + tuş. *Buraya taşı* başlığında küçük "onay ister"; açıklama "Yeni yeri: …". *Projeye ekle* açıklaması "Dosya yerinde kalır: …". Zaten ekliyse tek satır "Bu projede görünüyor".
 - En küçük pencere 1100 × 720.
 
-**Malzeme:** pencere Mica (`DWMWA_SYSTEMBACKDROP_TYPE = 2`, Windows 11 22H2+); yoksa düz `Brush.Bg`. Taslaktaki renkli zemin lekeleri Mica'nın yerine geçen benzetmedir, uygulamada çizilmez. İç yüzeyler yalnız yarı saydam dolgu + 1 `Edge` kenar; uygulama içinde bulanıklık yok.
-
-**Derinlik:** kart gölgesi Blur 40, Depth 18, Opacity 0,3 (koyu 0,7); önizleme ve karar çubuğu Blur 60, Depth 30. Gölge ayrı arka `Border` üzerinde; aynı anda en çok altı gölgeli yüzey.
+**Malzeme ve derinlik:** pencere Mica (`DWMWA_SYSTEMBACKDROP_TYPE = 2`), yoksa düz `Bg`. Önizleme kâğıdının arkasında `RadialGradientBrush` ışık (açık: beyaz %95; koyu: `#788CD2` %16). Gölge iki düzey: kart (Blur 24, Depth 10, Opacity 0,3) ve kâğıt (Blur 70, Depth 34, Opacity 0,4; koyu 0,85); ayrı arka `Border` üzerinde. WPF'te harf aralığı ve `text-wrap: balance` yoktur, taklit edilmez.
 
 ## 5. İkonlar
 24 × 24 kutu, dolgu yok, çizgi 1,7, uçlar ve birleşimler yuvarlak, renk metinden. Boyut 16-22. `Path.Data`:
@@ -109,7 +110,7 @@ Saydam `Glass` üstündeki metnin oranı arkadaki zemine bağlıdır: taslağın
 | Anahtar | Anlam | Geometri |
 |---|---|---|
 | `Icon.Move` | Taşı | `M4 12h13M12 6l6 6-6 6 M21 5v14` |
-| `Icon.Link` | Bağla | `M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2` |
+| `Icon.Link` | bağlantı (proje) | `M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2` |
 | `Icon.Hold` | Beklet | `M3.5,12a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0 M12 7v5l3.5 2` |
 | `Icon.Ignore` | Yok say | `M3.5,12a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0 M6 6l12 12` |
 | `Icon.File` | dosya | `M6 3h8l5 5v13H6z M14 3v5h5` |
@@ -123,6 +124,10 @@ Saydam `Glass` üstündeki metnin oranı arkadaki zemine bağlıdır: taslağın
 | `Icon.Down` | eski→yeni (onayda -90° döner) | `M12 4v15M6 13l6 6 6-6` |
 | `Icon.Git` | Git deposundaki dosya | `M3.5,6a2.5,2.5 0 1 0 5,0a2.5,2.5 0 1 0 -5,0 M3.5,18a2.5,2.5 0 1 0 5,0a2.5,2.5 0 1 0 -5,0 M15.5,9a2.5,2.5 0 1 0 5,0a2.5,2.5 0 1 0 -5,0 M6 8.500v7M18 11.500c0 4-6 3-10 5` |
 
+**Çift ton:** çizginin altında aynı renkten %16 opak dolgu `Path`; çizgi 1,6. Ayarlar, görünüm, hareket, kilit, klavye, bilgi ikonlarının ve eylem çizimlerinin geometrisi taslaktaki `I` ve `PIC` nesnelerindedir.
+- *Buraya taşı* çizimi: solda kesik çizgili boş yer, ok, sağda dolu dosya (`Accent`).
+- *Projeye ekle* çizimi: solda dolu dosya, kesik ip, sağda katman yığını (`Link`).
+
 İkon tek başına düğmeyse `AutomationProperties.Name` zorunlu.
 
 ## 6. Ray (imza)
@@ -135,19 +140,18 @@ Gövdenin üstünde, fare olaylarını yutmayan tek `Canvas`. `Path` + `BezierSe
 | Bağlantı | `Link` | 2,5 | `StrokeDashArray` 3,2 2,4 | altında %16; boncuk |
 | Belirsiz / hedef yok | `Control` | 2 | noktalı (0,1 3,5; yuvarlak uç) | boncuk yok |
 
-Düğümler: kart kenarında 9 çap, istasyon kenarında 13 çap (hedefse dolu + 5 hale). Fiil etiketi (ikon + metin, hap) aralığın ortasında. Boncuk 8 çap, 2,2 sn, sürekli (`MatrixAnimationUsingPath`); hareketi azaltta yoktur, pencere arka plandayken durur. İkiden çok koleksiyon çözülmedi (bkz. açık kararlar).
+Uçlar: satır → önizleme kâğıdının sol kenarı; kâğıdın sağ kenarı → proje kartının sol kenarı (üstten 28). Uç noktaları 8 çap; hedefte dolu. Hat üzerinde fiil etiketi ve akan boncuk yoktur (anlamı kart ve eylem satırı taşır). İkiden çok koleksiyon çözülmedi (bkz. açık kararlar).
 
 ## 7. Hareket ve etkileşim
 | Ne | Süre | Ayrıntı |
 |---|---|---|
 | Rayın çizilmesi (satır ve taşıma parçaları) | 700 ms | cubic 0.4, 0, 0.2, 1 |
 | Önizlemenin yukarıdan açılması | 420 ms | `Clip` animasyonu |
-| Karar sonrası dosyanın hat boyunca akması | 560 ms | `MatrixAnimationUsingPath`; iki hedefte iki kopya |
-| İstasyon düğümü "vurması" | 600 ms | 1 → 1,9 → 1 |
+| Karar sonrası küçük resmin hat boyunca akması | 520 ms | `MatrixAnimationUsingPath`; iki hedefte iki kopya. Eklemede kâğıt yerinde durur; taşımada solar |
 | Seçili satırın yükselmesi | 220 ms | hafif yaylı |
 | Karar düğmesine basma | 120 ms | %95 ölçek |
 | Katmana yeni dosya inmesi | 500 ms | yukarıdan, hafif yaylı |
-| Üzerine gelince önizleme | 300 ms | Taşı: 18 sağa, %97,5; Yok say: gri, %40; Beklet/Yok say: ray %15 |
+| Eylemin üzerine gelince | 250-350 ms | Taşı: kâğıt 18 sağa, 8 yukarı, eski yerde kesik çerçeve, alt etiket "… konumundan ayrılır"; Ekle: kâğıt kımıldamaz, "Dosya … konumunda kalır", ip akar; Yok say: gri, %35 |
 
 `SystemParameters.ClientAreaAnimation` kapalıysa tüm süreler 0 ve akış atlanır.
 
@@ -162,16 +166,15 @@ Sürüklenen: önizleme veya kuyruktaki herhangi bir satır (satır seçilir). 8
 
 | Aşama | Görünen |
 |---|---|
-| Kaldırma | 220 genişliğinde kart (küçük önizleme + ad); yerinde kalan önizleme %18, kesik çerçeve; cümle, gerekçe, geçmiş %20 |
-| Taşıma | Hat satırdan karta bağlıdır; kart hıza göre en çok ±7° eğilir; koleksiyon kartları bırakma alanına döner; her alanda koleksiyon adı ve eylem yazar |
-| Kenetlenme | Kart %50'ye küçülüp imlecin soluna çekilir (etiket örtülmez); hat ve kenar `Link` veya `Accent`; alan %104 |
-| Sonuç cümlesi | Üst ortada konuşma balonu, bırakmadan önce ne olacağı yazılır (`ResLink`, `ResMove`, `ResNone`) + `EscHint` |
-| Bırakma | Bağla: kart düğüme çekilir (240 ms), sayaç artar, Geri al makbuzu. Taşı: onay ekranı; onaysız hiçbir şey taşınmaz |
-| Vazgeçme | Esc, alan dışına bırakma veya pencere odağının gitmesi: kart 280 ms'de yerine yaylanır, hiçbir şey değişmez |
+| Kaldırma | 176 genişliğinde kart (küçük önizleme + ad), 3° eğik; kâğıt %20, kesik çerçeve |
+| Taşıma | Hat seçili satırdan karta bağlıdır. **Bırakma alanları eylem satırlarının kendisidir**; ayrı alan açılmaz |
+| Üzerinde | Satır %103, 3 kalınlık `Accent`/`Link` kenar; kâğıtta aynı sonuç etiketi (bırakmadan önce ne olacağı) |
+| Bırakma | Ekle: hemen uygulanır, geri alınabilir. Taşı: onay ekranı; onaysız hiçbir şey taşınmaz |
+| Vazgeçme | Esc, satır dışına bırakma veya pencere odağının gitmesi: hiçbir şey değişmez |
 
 - Sürüklerken Esc dışındaki tuşlar yok sayılır.
-- Fare kullanmadan aynı iş "Buraya bağla" düğmeleri ve karar tuşlarıyla yapılır.
-- WPF: fare yakalama + `Adorner`; hat her `MouseMove`'da `PathFigure` noktaları güncellenerek çizilir (yeni nesne üretilmez).
+- Fare kullanmadan aynı iş eylem satırları ve karar tuşlarıyla yapılır.
+- WPF: fare yakalama + `Adorner`.
 
 ### Küçük resimler
 - Kuyrukta ve koleksiyon katmanlarında. Üretilemezse tür ikonu gösterilir. Yalnız bellekte tutulur; içerik günlüğe yazılmaz.
@@ -181,28 +184,49 @@ Sürüklenen: önizleme veya kuyruktaki herhangi bir satır (satır seçilir). 8
 |---|---|---|---|---|---|---|
 | Düğme (ikincil) | 1 `Control` kenar, `Surface`; yükseklik 36, küçük 30 | `AccentSoft` | 1 aşağı | 2 `Focus` | - | %34 |
 | Düğme (önerilen) | `Sun`/`OnSun` | %7 parlak | 1 aşağı | 2 `Focus` | - | önerilen olamaz |
-| Ray düğmesi | kare `Glass` | 2 yukarı, `Surface` | - | 2 `Focus` | dolu `Ink`, ikon `Bg` | - |
-| Kuyruk satırı | saydam | `Inset` | - | 2 `Focus` | `Selected`, taşar, gölge, sarı nokta | - |
-| Başlık çubuğu açılır listesi | 1 `Control` kenar | `AccentSoft` | - | 2 `Focus` | menüde seçili: onay işareti + kalın | - |
+| Ray düğmesi | saydam | `Surface` | - | 2 `Focus` | `Surface`, gölge, sol `Sun` çubuk | - |
+| Kuyruk satırı | saydam | `Edge` | - | 2 `Focus` | `Selected`, gölge, sol `Sun` çubuk | - |
+| Eylem satırı | 1 `Line` iç kenar | kenar `Accent`/`Link`, zemin `AccentSoft`/`LinkSoft` | %98,5 | 2 `Focus` | ana: `Sun`/`OnSun`; ekli: `LinkSoft` + `Link` kenar | - |
 | Vazgeç | `Dock`/`OnDock` | aynı | - | 2 `Focus`, 3 dışarıda | açılışta odaklı | - |
 | Onayda Taşı | 1 `Control` kenar | `Sunken` | - | 2 `Focus` | - | %35 (çakışma) |
-| Koleksiyon kartı | `Inset` | - | - | - | hedefse `Surface`, 2 `Accent`/`Link` kenar, gölge; olasıysa kesik kenar | - |
-| Bırakma alanı | gizli | kesik → düz, `LinkSoft` / `AccentSoft`, %104 | - | - | - | - |
 | Seçici satırı | saydam | - | - | etkin satır `AccentSoft` + 2 `Focus` | onay kutusu dolu `Link` | %45 |
-| Anahtar | 36×20, yarıçap 4, kenar `Control` | - | - | 2 `Focus` | zemin `Link`, topuz `OnLink` sağda | %34 |
+| Anahtar | 40×22, yarıçap 6, kenar `Control`, topuz 14 | - | - | 2 `Focus` | zemin `Link`, topuz `OnLink` sağda | %40 |
 | Gerekçe | - | `Sunken`, önizlemede 3 `Highlight` çerçeve | - | üzerindeyle aynı | - | - |
 
 ### 8a. Hedefte karar
-- Önerilen eylem sarıdır: taşımada o kartın *Buraya taşı*, bağlantıda ilgili kart(lar)ın *Buraya bağla*, beklet önerisinde *Beklet*.
-- *Buraya taşı* önerilen kartta önerilen alt klasöre, diğer kartta o projenin klasörüne plan açar. **Her zaman onay ekranı.** Vazgeçince öneri eski haline döner.
-- Git deposundaki dosyada *Buraya taşı* yoktur.
-- Zaten bağlı kartta *Buraya bağla* gizlenir. Taşınmış dosyada karar düğmeleri gizlenir.
+- Önerilen eylem sarıdır: taşımada o kartın *Buraya taşı*, eklemede ilgili kart(lar)ın *Projeye ekle*, beklet önerisinde *Beklet*.
+- *Buraya taşı* önerilen kartta önerilen alt klasöre, diğer kartta o projenin klasörüne plan açar. **Her zaman onay ekranı.**
+- Git deposundaki dosyada *Buraya taşı* yoktur; "Git deposundaki dosya taşınmaz" notu görünür.
+- Taşınmış dosyada karar düğmeleri gizlenir.
 - Sürüm sorusu ve otomatik aktarımda (Dilim 2) sütunun üstünde o yanıtlar durur; Beklet/Yok say ve *Başka hedef* görünmez.
 
-### 8b. Dil ve tema (başlık çubuğu)
-- Dil menüsü: **Windows’u izle** (altında geçerli dil), Türkçe, English. Tema menüsü: **Windows’u izle** (altında geçerli tema), Açık, Koyu. Dil adları çevrilmez.
-- Varsayılan "Windows’u izle"; seçim hemen uygulanır, yeniden başlatma istemez. Kapalıyken liste geçerli değeri yazar.
-- Klavye: açılınca seçili öğe odaklı; ↑/↓ gezer, Enter seçer, Esc kapatır ve odak listeye döner; dışarı tıklama kapatır.
+### 8b. Ayarlar sayfası
+- Raydaki *Ayarlar* veya `Ctrl+,`; Gelen Kutusu'nun yerine tam sayfa. `Esc` veya *Gelen Kutusu’na dön* geri döner. **Dil ve tema yalnız buradadır.**
+- Solda bölüm listesi (256; dar 200), sağda en çok 880 genişlikte kayan bölümler. Liste tıklayınca o bölüme kayar, kaydırınca seçili bölümü izler.
+- **Tema:** üç küçük pencere görseli (seçenek düğmeli): *Windows’u izle* (altında geçerli tema), *Açık*, *Koyu*. **Varsayılan Açık.**
+- **Dil:** satır listesi: *Windows’u izle*, *Türkçe*, *English*; her satırda tarih ve boyut biçimi örneği. Varsayılan *Windows’u izle*. Dil adları çevrilmez.
+- Seçim hemen uygulanır ve kalıcıdır (yeniden başlatmada korunur).
+- **Hareket:** *Windows’u izle* (varsayılan) / *Azalt*. Windows'ta animasyon kapalıysa her durumda kapalı.
+- **Çalışmayan ayar gösterilmez**; devre dışı satır veya "Dilim n" etiketi uygulamaya girmez. Boş kalan bölüm listede de yer almaz.
+
+| Bölüm | Uygulamada ne zaman görünür |
+|---|---|
+| Görünüm ve dil, Hareket | Dilim 1 |
+| İzlenen klasörler | Dilim 1: yalnız geçerli klasör (salt okunur). Ekleme ve mevcutları alma Dilim 2 |
+| Hariç tutulanlar | Dilim 1: yerleşik kurallar ("Her zaman"). Kullanıcı kuralları Dilim 2 |
+| Projeler ve ipuçları | Dilim 3 |
+| Dosya güncellenince | Dilim 2 (bkz. 10) |
+| Gizlilik ve indeks | Dilim 1: üç kilitli güvence. OCR ve indeks temizleme Dilim 3 |
+| Kısayollar, Hakkında | Dilim 1 |
+
+Dilim dağılımı `docs/plan.md`'ye göre öneridir.
+
+### 8e. Pencere tuşları
+- Tıklama alanı 44×44 (kapatınki pencere köşesine kadar), görünen kare 34×28, yarıçap 7. İkon 12, çizgi 1,25, yuvarlak uç.
+- Üzerinde: `Surface` + 1 `Line` + gölge; küçült çizgisi 2 iner, büyüt karesi %114. Kapat: `#E5484D` → `#B91C32` geçişi, beyaz çarpı 90° döner.
+- Basılı: `Sunken`, iç gölge, %93 (kapat `#93142A`). Pencere arka planda: ikon `Mute`, %55.
+- Büyütülmüşken "önceki boyut" ikonu. Süre 140-200 ms; hareket azaltmada anlık. Yüksek karşıtlıkta sistem renkleri.
+- **WPF:** `WindowChrome`. Windows 11 yaslama menüsü için büyüt tuşu `WM_NCHITTEST`'te `HTMAXBUTTON` döndürür; o tuşun üzerinde/basılı/tıklama durumu `WM_NCMOUSEMOVE`, `WM_NCLBUTTONDOWN/UP`, `WM_NCMOUSELEAVE` ile elle yönetilir.
 
 ### 8c. Uzun ad ve yol
 - Kuyrukta uzun ad **ortadan** kısalır (baş + … + son ek ve uzantı); tam ad ipucunda ve ekran okuyucu adında. Seçili satırda tam ad, `_` ve `-` sonrasında kırılır.
@@ -212,16 +236,16 @@ Sürüklenen: önizleme veya kuyruktaki herhangi bir satır (satır seçilir). 8
 
 ### 8d. Kendi hedefini seçme
 - *Başka hedef…* (`S`; EN `C`): kipli pencere, odak arama kutusunda; arama yazdıkça süzer.
-- *Koleksiyona bağla*: onay kutulu satırlar; Boşluk birden çok işaretler, Enter veya *Bağla (n)* uygular. Dosya yerinde kalır.
+- *Projeye ekle*: onay kutulu satırlar; Boşluk birden çok işaretler, Enter veya *Ekle (n)* uygular. Dosya yerinde kalır.
 - *Klasöre taşı*: proje klasörleri, onaylanmış hedefler (tam yollarıyla), *Klasör seç…* (`Ctrl+O`, `Microsoft.Win32.OpenFolderDialog`). Seçim **her zaman onay ekranını açar**.
 - ↑/↓ gezer, Esc kapatır ve odak düğmeye döner, Tab pencere içinde kalır. Git deposundaki dosyada taşıma bölümü kapalıdır (`PickGit`).
 - **Core:** elle seçilen her klasör için aynı plan denetimi (çakışma, hedef değişti, erişim) yapılır.
 
 - Karar verilen satır kuyruktan çıkar; *Kararlar* görünümünde adı üstü çizilidir. Taşınan dosyada tüm kararlar kapanır.
-- `Taşı` hedef yoksa kapalıdır; ipucu `MoveOff`. `Bağla` koleksiyon yoksa kapalıdır.
+- Proje yoksa eylem satırı yoktur.
 
 ### Klavye
-- ↑/↓ görünen kuyrukta gezer. Z geri alır. TR: T, B, K, Y, S (başka hedef). EN: M, L, H, I, C. Kapalı kararın tuşu etkisizdir. Sürüm sorusunda harf tuşu yoktur.
+- ↑/↓ görünen kuyrukta gezer. Z geri alır. TR: T, E (ekle), K, Y, S (başka hedef). EN: M, A (ekle), H, I, C. `Ctrl+,` Ayarlar. Kapalı kararın tuşu etkisizdir. Sürüm sorusunda harf tuşu yoktur.
 - Onayda: odak Vazgeç'te açılır; `Vazgeç` hem `IsDefault` hem `IsCancel`; Esc kapatır; Tab pencere içinde döner; Taşı'nın kısayolu yoktur. Kapanınca odak onayı açan düğmeye döner.
 
 ## 9. Onay ekranı
@@ -256,12 +280,13 @@ Taslaktaki anahtarlar soru ekranında (koleksiyonunki istasyonda) durur. Koleksi
 - **Boş kutu:** "Kutu boş.", dört sayı kutusu (taşındı, bağlandı, bekliyor, yok sayıldı), koleksiyon sayıları, *Karar verilenleri göster*. "Taslağı baştan başlat" uygulamaya girmez.
 
 ## 10b. Kararlar ve açık noktalar
-**Kullanıcı seçti:** hedefte karar; başlık çubuğunda dil/tema; ana ekranda kısa yol, onayda tam. Kullanıcı ayrıca öneri dışında hedef seçmeyi ve geri almayı istedi.
+**Kullanıcı seçti:** hedefte karar; dil/tema Ayarlar sayfasında; tema varsayılanı Açık; ekleme tuşu `E`/`A`; çalışmayan ayarlar gizli; ana ekranda kısa yol, onayda tam. Kullanıcı ayrıca öneri dışında hedef seçmeyi ve geri almayı istedi.
 
 **Açık:**
 - İkiden çok koleksiyonda sütun ve hat: öneri, hedefler + en son kullanılanlar, kalanı seçiciden.
 - Git deposundaki dosya elle de taşınamaz (planla uyumlu tutuldu); kullanıcıya sorulacak.
-- Koleksiyon kartındaki son dosyalar ve başlıktaki sayılar ayrıca onaylanmadı.
+- "Windows açılışında başlat" planda yok, eklenmedi.
+- Koleksiyon kartındaki son dosyalar ve başlık sayı bandı onaylanan taslakta yoktur.
 
 ## 11. Arayüz metinleri
 Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer tutucudur; cümlede koleksiyon/klasör adı vurgulu `Run` olarak basılır (`TextBlock` + `Inline`). Türkçe kalıplar ada ek gelmeyecek biçimde yazılmıştır. `MockNote`, `Slice2`, `Replay` ve `ZReset` yalnız taslak içindir, uygulamaya girmez.
@@ -275,11 +300,11 @@ Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer t
 | `Unsure` | Belirsiz | Uncertain |
 | `None` | Eşleşme yok | No match |
 | `Move` | Taşı | Move |
-| `Link` | Bağla | Link |
+| `Link` | Projeye ekle | Add to project |
 | `Hold` | Beklet | Hold |
 | `Ignore` | Yok say | Ignore |
 | `Moved` | Taşındı | Moved |
-| `Linked` | Bağlandı | Linked |
+| `Linked` | Projeye eklendi | Added to project |
 | `Held` | Bekletildi | On hold |
 | `Ignored` | Yok sayıldı | Ignored |
 | `Current` | Şu anki yol | Current path |
@@ -306,8 +331,8 @@ Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer t
 | `Theme` | Koyu / açık tema | Dark / light theme |
 | `Lang` | Dil: English | Language: Türkçe |
 | `HeadMove` | Bu dosyanın yeri {0} klasörü gibi görünüyor. | This file seems to belong in {0}. |
-| `HeadLink2` | Yerinde kalsın; {0} ve {1} ikisine de bağlansın. | Leave it where it is and link it to both {0} and {1}. |
-| `HeadLink1` | Taşınmasın; {0} koleksiyonuna bağlansın. | Do not move it; link it to {0}. |
+| `HeadLink2` | Yerinde kalsın; {0} ve {1} projelerine eklensin. | Leave it in place and add it to {0} and {1}. |
+| `HeadLink1` | Yerinde kalsın; {0} projesine eklensin. | Leave it in place and add it to project {0}. |
 | `HeadUnsure` | {0} mı, {1} mi? Henüz belli değil; bekletmek daha doğru. | {0} or {1}? Not clear yet; better to hold it. |
 | `HeadNone` | Bu dosya için bir yer önermiyorum. | I have no place to suggest for this file. |
 | `HeadVersion` | Bu, eski dosyanın yeni hali mi? | Is this the new version of the old file? |
@@ -332,20 +357,20 @@ Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer t
 | `AutoFolder` | {0} klasöründe sormadan aktar | Carry over without asking in folder {0} |
 | `AutoColl` | Bu koleksiyonda sormadan aktar | Carry over without asking in this collection |
 | `AutoNote` | Sonraki değişiklikte geçerli olur. Yalnız bağları etkiler, dosya taşımaz. | Applies from the next change. Affects links only, never moves files. |
-| `LinkOnly` | Bağlantı eklenir, dosya taşınmaz. | A link is added; the file does not move. |
+| `LinkOnly` | Projeye eklenir, dosya taşınmaz. | Added to the project; the file does not move. |
 | `Of` | {0} / {1} karar verildi | {0} of {1} decided |
 | `QueueDone` | Karar verilenler ({0}) | Decided ({0}) |
 | `QueueBack` | Bekleyenlere dön | Back to pending |
 | `Replay` | İlk açılışı göster | Show first run |
 | `Count` | dosya | files |
-| `WillLink` | Bağlanır, yerinde kalır | Will link, stays in place |
+| `WillLink` | Projeye eklenir, yerinde kalır | Will be added, stays in place |
 | `WillMoveTo` | Taşınır (onay ister) | Moves (asks first) |
-| `LinkHere` | Buraya bağla | Link here |
-| `DropLink` | Bırak: bağla, yerinde kalır | Drop: link, stays in place |
+| `LinkHere` | Projeye ekle | Add to project |
+| `DropLink` | Bırak: ekle, yerinde kalır | Drop: add, stays in place |
 | `DropMove` | Bırak: taşı (onay ister) | Drop: move (asks first) |
-| `DragHint` | Koleksiyona sürükleyip bırakın | Drag onto a collection |
+| `DragHint` | Bir eylemin üzerine sürükleyin | Drag onto an action |
 | `MaybeHere` | Olabilir; emin değil | Possible; not sure |
-| `Nowhere` | Hat burada bitiyor: dosya kutuda kalır. İsterseniz bir koleksiyona sürükleyin. | The line ends here: the file stays in the inbox. Drag it onto a collection if you like. |
+| `Nowhere` | Dosya kutuda kalır. İsterseniz bir projeye ekleyin. | The file stays in the inbox. Add it to a project if you like. |
 | `UndoKey` | Geri al | Undo |
 | `UndoMoveTitle` | Geri taşımayı onayla | Confirm moving back |
 | `UndoMoveBtn` | Geri taşı | Move back |
@@ -355,7 +380,7 @@ Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer t
 | `ZeroTitle` | Kutu boş. | Inbox clear. |
 | `ZeroBody` | Her dosya için kararınız alındı. Yenisi gelince burada görünür. | You have decided on every file. New ones will show up here. |
 | `ZMoved` | taşındı | moved |
-| `ZLinked` | bağlandı | linked |
+| `ZLinked` | projeye eklendi | added to projects |
 | `ZHeld` | bekliyor | on hold |
 | `ZIgnored` | yok sayıldı | ignored |
 | `ZShow` | Karar verilenleri göster | Show decided files |
@@ -373,7 +398,7 @@ Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer t
 | `TargetChanged` | Hedef klasör değişti | The target folder changed |
 | `TargetChangedNote` | Önizlemeden sonra hedef klasör ya da klasör bağlantısı (junction) değişti. Hiçbir dosya taşınmadı. Vazgeçip planı yeniden açın. | After this preview, the target folder or a folder link (junction) changed. Nothing was moved. Cancel and open the plan again. |
 | `PreviewedPath` | Önizlenen yeni yol (artık geçerli değil) | Previewed new path (no longer valid) |
-| `ResLink` | Bırakınca {0} koleksiyonuna bağlanır; dosya yerinde kalır. | Drop to link it to {0}; the file stays where it is. |
+| `ResLink` | Bırakınca {0} projesine eklenir; dosya yerinde kalır. | Drop to add it to {0}; the file stays where it is. |
 | `ResMove` | Bırakınca onay ekranı açılır; onaylamadan taşınmaz. | Drop to open the confirmation; nothing moves until you approve. |
 | `ResNone` | Bir koleksiyonun üzerine götürün. | Carry it over a collection. |
 | `EscHint` | Esc: vazgeç | Esc: cancel |
@@ -411,21 +436,54 @@ Metinler kaynak dosyasından gelir. `{0} / {1}` sayılardır. `{0}`, `{1}` yer t
 | `OtherTarget` | Başka hedef… | Other target… |
 | `PickTitle` | Hedefi siz seçin | Choose the target yourself |
 | `PickSearch` | Koleksiyon veya klasör ara | Search collections or folders |
-| `PickLink` | Koleksiyona bağla · dosya yerinde kalır | Link to a collection · the file stays put |
+| `PickLink` | Projeye ekle · dosya yerinde kalır | Add to a project · the file stays put |
 | `PickMove` | Klasöre taşı · önce onay ekranı açılır | Move to a folder · a confirmation opens first |
 | `PickBrowse` | Klasör seç… | Choose a folder… |
 | `PickBrowseSub` | Windows klasör penceresi açılır | Opens the Windows folder dialog |
-| `PickApply` | Bağla ({0}) | Link ({0}) |
+| `PickApply` | Ekle ({0}) | Add ({0}) |
 | `PickKeys` | ↑↓ gez · Boşluk işaretle · Enter seç · Esc kapat | ↑↓ move · Space tick · Enter choose · Esc close |
 | `PickNone` | Eşleşen hedef yok. | No matching target. |
-| `PickGit` | Git deposundaki dosya taşınmaz; bağlayabilirsiniz. | A file inside a Git repository is not moved; you can link it. |
-| `AlreadyLinked` | zaten bağlı | already linked |
+| `PickGit` | Git deposundaki dosya taşınmaz; projeye ekleyebilirsiniz. | A file inside a Git repository is not moved; you can add it to a project. |
+| `AlreadyLinked` | zaten projede | already added |
 | `ProjectFolder` | proje klasörü | project folder |
 | `ApprovedFolder` | onayladığınız hedef | approved target |
 | `FullPath` | Tam yol | Full path |
 | `HidePath` | Tam yolu gizle | Hide full path |
 
-`Theme` ve `Lang` anahtarları bu seçimle kullanılmaz.
+`Theme`, `Lang`, `Target`, `ChipStrong`, `ChipUnsure`, `ChipDone` ve `RailFirst` kullanılmaz.
+
+### Tezgâh ve Ayarlar ile eklenenler
+| Anahtar | TR | EN |
+|---|---|---|
+| `FilesWait1` | 1 dosya bekliyor | 1 file waiting |
+| `FilesWaitN` | {0} dosya bekliyor | {0} files waiting |
+| `WatchingName` | {0} izleniyor | Watching {0} |
+| `MoveSuggested` | Taşıma önerisi | Move suggested |
+| `AddSuggested` | Projeye ekleme önerisi | Add to project suggested |
+| `AsksFirst` | onay ister | asks first |
+| `NewPlace` | Yeni yeri: {0} | New place: {0} |
+| `StaysAt` | Dosya yerinde kalır: {0} | File stays where it is: {0} |
+| `InProject` | Bu projede görünüyor | Shown in this project |
+| `StampAdd` | Dosya {0} konumunda kalır | The file stays in {0} |
+| `StampMove` | {0} konumundan ayrılır; önce onay istenir | Leaves {0}; asks you first |
+| `Suggested` | önerilen | suggested |
+| `Possible` | olabilir | possible |
+| `AddBoth` | {0} tuşu iki projeye birden ekler. | Press {0} to add to both projects. |
+| `ForNow` | Şimdilik karar vermeden | Without choosing a place |
+| `Settings` | Ayarlar | Settings |
+| `BackInbox` | Gelen Kutusu’na dön | Back to Inbox |
+| `SecLook` | Görünüm ve dil | Appearance and language |
+| `SecMotion` | Hareket | Motion |
+| `SecFolders` | İzlenen klasörler | Watched folders |
+| `SecExclusions` | Hariç tutulanlar | Exclusions |
+| `SecProjects` | Projeler ve ipuçları | Projects and clues |
+| `SecVersions` | Dosya güncellenince | When a file changes |
+| `SecPrivacy` | Gizlilik ve indeks | Privacy and index |
+| `SecKeys` | Kısayollar | Shortcuts |
+| `SecAbout` | Hakkında | About |
+| `Now` | Şu an: {0} | Now: {0} |
+
+Ayar satırlarının açıklama metinleri taslaktaki `S` nesnesinden birebir alınır.
 
 ### Taslakta görünmeyen durumlar
 | Anahtar | TR | EN |

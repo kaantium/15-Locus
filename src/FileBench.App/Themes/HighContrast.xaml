@@ -34,4 +34,8 @@
     <DropShadowEffect x:Key="Shadow.Card" Opacity="0" />
     <DropShadowEffect x:Key="Shadow.Float" Opacity="0" />
     <Thickness x:Key="Card.Border">1</Thickness>
+    <SolidColorBrush x:Key="Brush.Bg2" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+    <SolidColorBrush x:Key="Brush.Glow" Color="Transparent" />
+    <DropShadowEffect x:Key="Shadow.Small" Opacity="0" />
+    <DropShadowEffect x:Key="Shadow.Paper" Opacity="0" />
 </ResourceDictionary>

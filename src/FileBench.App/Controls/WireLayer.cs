@@ -148,7 +148,7 @@ public sealed class WireLayer : FrameworkElement
         if (selected != _shownFor && lines.Length > 0)
         {
             _shownFor = selected;
-            var duration = SystemParameters.ClientAreaAnimation ? TimeSpan.FromMilliseconds(700) : TimeSpan.Zero;
+            var duration = Motion.Enabled ? TimeSpan.FromMilliseconds(700) : TimeSpan.Zero;
             BeginAnimation(RevealProperty, new DoubleAnimation(0, 1, duration)
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
@@ -166,17 +166,16 @@ public sealed class WireLayer : FrameworkElement
     {
         var anchors = new List<FrameworkElement>();
         Find(Root!, anchors);
-        if (anchors.FirstOrDefault(a => GetAnchor(a) == "Card") is not { } card
-            || anchors.FirstOrDefault(a => GetAnchor(a) == "Preview") is not { } preview)
+        if (anchors.FirstOrDefault(a => GetAnchor(a) == "Preview") is not { } preview)
         {
             yield break;
         }
 
-        var cardBounds = Bounds(card);
+        // The lines start and end at the file itself.
         var previewBounds = Bounds(preview);
         var y = Math.Round(previewBounds.Top + previewBounds.Height / 2);
-        var left = new Point(cardBounds.Left, y);
-        var right = new Point(cardBounds.Right, y);
+        var left = new Point(previewBounds.Left, y);
+        var right = new Point(previewBounds.Right, y);
 
         if (Queue?.ItemContainerGenerator.ContainerFromItem(Queue.SelectedItem) is FrameworkElement row && row.IsVisible)
         {
@@ -308,11 +307,6 @@ public sealed class WireLayer : FrameworkElement
         }
 
         dc.Pop();
-
-        foreach (var line in _lines.Where(l => l.Verb.Length > 0))
-        {
-            Verb(dc, line);
-        }
     }
 
     private void Tether(DrawingContext dc, Carried carried)
@@ -334,7 +328,7 @@ public sealed class WireLayer : FrameworkElement
         if (Queue?.ItemContainerGenerator.ContainerFromItem(Queue.SelectedItem) is FrameworkElement { IsVisible: true } row)
         {
             var bounds = Bounds(row);
-            var end = new Point(carried.Cursor.X - (carried.Zone is null ? 30 : 140), carried.Cursor.Y + (carried.Zone is null ? 10 : -45));
+            var end = carried.Zone is null ? carried.Cursor + new Vector(-30, 10) : carried.Cursor - new Vector(55, 0);
             dc.DrawGeometry(null, pen, Curve(new Point(bounds.Right, bounds.Top + bounds.Height / 2), end));
         }
 
@@ -342,29 +336,11 @@ public sealed class WireLayer : FrameworkElement
         {
             var bounds = Bounds(node);
             var end = new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
-            var path = Curve(new Point(carried.Cursor.X - 85, carried.Cursor.Y - 45), end);
+            var path = Curve(carried.Cursor + new Vector(55, 0), end);
             dc.DrawGeometry(null, new Pen(carried.Kind == DropKind.Move ? AccentHalo : LinkHalo, 11), path);
             dc.DrawGeometry(null, pen, path);
             dc.DrawEllipse(brush, null, end, 6.5, 6.5);
         }
     }
 
-    private void Verb(DrawingContext dc, Line line)
-    {
-        var (fill, text) = line.Style switch
-        {
-            Stroke.Move => (Accent, OnAccent),
-            Stroke.Link => (Link, OnLink),
-            _ => (Surface, Ink),
-        };
-        var label = new FormattedText(
-            line.Verb, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
-            11, text, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        var centre = new Point((line.From.X + line.To.X) / 2, (line.From.Y + line.To.Y) / 2);
-        var width = Math.Min(Math.Max(label.Width + 16, 22), Math.Max(line.To.X - line.From.X - 4, 22));
-        var pill = new Rect(centre.X - width / 2, centre.Y - 11, width, 22);
-        dc.DrawRoundedRectangle(fill, line.Style == Stroke.Maybe ? new Pen(Muted, 1) : null, pill, 6, 6);
-        dc.DrawText(label, new Point(centre.X - label.Width / 2, centre.Y - label.Height / 2));
-    }
 }

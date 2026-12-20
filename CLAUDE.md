@@ -25,7 +25,7 @@ Windows Explorer'ın üstünde çalışan dosya düzenleme ve işleme katmanı. 
 - Kod ve dosya adları İngilizce. Raporlar ve notlar Türkçe.
 - Arayüz Türkçe ve İngilizce. Koda metin gömülmez; dil kaynak dosyaları kullanılır. Core cümle değil, kod ve parametre döndürür. Tarih ve sayı biçimi seçilen dile uyar; Türkçe İ/ı ayrıca test edilir.
 - Koyu ve açık tema. Renkler tema anahtarlarından gelir.
-- Dil ve tema varsayılan olarak Windows ayarını izler, ayarlardan değişir, yeniden başlatma istemez.
+- Dil varsayılan olarak Windows ayarını izler. Tema varsayılanı açıktır; koyu veya "Windows'u izle" seçilebilir. İkisi de ayarlardan değişir, yeniden başlatma istemez.
 - Bir ekran iki dil ve iki temada kontrol edilmeden bitmiş sayılmaz.
 
 ## Ana oturum (koordinatör)

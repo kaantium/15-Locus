@@ -4,143 +4,168 @@
              xmlns:c="clr-namespace:FileBench.App.Controls"
              xmlns:l="clr-namespace:FileBench.App.Localization"
              Focusable="False">
-    <Border Style="{StaticResource Card.Inset}" Margin="8,0,0,0">
-        <DockPanel>
-            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="16,9">
-                <StackPanel Orientation="Horizontal">
-                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,4,0">
-                        <TextBlock Text="↑" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
-                    </Border>
-                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0">
-                        <TextBlock Text="↓" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
-                    </Border>
-                    <TextBlock Text="{l:T KeysHelp}" Style="{StaticResource Text.Small}" FontSize="11" />
-                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="14,0,6,0">
-                        <TextBlock Text="Z" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
-                    </Border>
-                    <TextBlock Text="{l:T KeysUndo}" Style="{StaticResource Text.Small}" FontSize="11" />
-                </StackPanel>
-            </Border>
-
-            <ListBox x:Name="Files" Margin="-8,8" Background="Transparent" BorderThickness="0"
-                     ItemsSource="{Binding Queue}" SelectedItem="{Binding Selected, Mode=TwoWay}"
-                     ItemContainerStyle="{StaticResource Row}" IsTextSearchEnabled="False" IsSynchronizedWithCurrentItem="False"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{l:T Inbox}">
-                <ListBox.Template>
-                    <ControlTemplate TargetType="ListBox">
-                        <ScrollViewer Focusable="False" Padding="0">
-                            <ItemsPresenter />
-                        </ScrollViewer>
-                    </ControlTemplate>
-                </ListBox.Template>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="27" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Day}" FontSize="11" Foreground="{DynamicResource Brush.Mute}" TextAlignment="Right">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <Trigger Property="Text" Value="">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <TextBlock Text="{Binding Time}" FontSize="11" Foreground="{DynamicResource Brush.Mute}" TextAlignment="Right" />
-                            </StackPanel>
-                            <Grid Grid.Column="1">
-                                <Rectangle Width="1" Fill="{DynamicResource Brush.Line}" />
-                                <Ellipse x:Name="Dot" Width="9" Height="9" StrokeThickness="1.5"
-                                         Stroke="{DynamicResource Brush.Ink}" Fill="{DynamicResource Brush.Surface}" />
-                            </Grid>
-
-                            <Grid x:Name="Thumb" Grid.Column="2" Width="56" Height="40" Margin="0,12,12,12">
-                                <Border CornerRadius="8" Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1">
-                                    <Grid>
-                                        <c:Icon Data="{StaticResource Icon.File}" Size="18" Foreground="{DynamicResource Brush.Mute}" />
-                                        <Border x:Name="Picture" CornerRadius="7">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding Preview.Image}" Stretch="UniformToFill" />
-                                            </Border.Background>
-                                        </Border>
-                                    </Grid>
-                                </Border>
-                                <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-5"
-                                        Background="{DynamicResource Brush.Ink}" CornerRadius="6" Padding="4,0">
-                                    <TextBlock Text="{Binding Extension}" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource Brush.Bg}" />
-                                </Border>
-                            </Grid>
-
-                            <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,8">
-                                <TextBlock x:Name="Name" FontWeight="SemiBold" FontSize="13" ToolTip="{Binding Name}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="{Binding ShortName}" />
-                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                    <Setter Property="Text" Value="{Binding ShorterName}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                                    <Setter Property="Text" Value="{Binding SoftName}" />
-                                                    <Setter Property="TextWrapping" Value="Wrap" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <WrapPanel Margin="0,2,0,0">
-                                    <Rectangle x:Name="Bar" Width="3" Height="11" RadiusX="1.5" RadiusY="1.5" Margin="0,0,6,0" Fill="{DynamicResource Brush.Control}" />
-                                    <TextBlock x:Name="Status" Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Mute}" />
-                                    <Border x:Name="Clash" Background="{DynamicResource Brush.DangerSoft}" CornerRadius="6" Padding="6,0" Margin="6,0,0,0" Visibility="Collapsed">
-                                        <TextBlock Text="{Binding ClashText}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.Danger}" />
-                                    </Border>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Grid>
-                        <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Tone}" Value="Strong">
-                                <Setter TargetName="Bar" Property="Fill" Value="{DynamicResource Brush.Accent}" />
-                                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Tone}" Value="Link">
-                                <Setter TargetName="Bar" Property="Fill" Value="{DynamicResource Brush.Link}" />
-                                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Link}" />
-                            </DataTrigger>
+    <DockPanel>
+        <!-- Heading: how much is waiting, where it comes from, how far along -->
+        <StackPanel DockPanel.Dock="Top" Margin="8,4,8,12">
+            <TextBlock x:Name="Heading" Text="{Binding Title}" FontFamily="{StaticResource Font.Display}" FontWeight="SemiBold"
+                       TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="27" />
+                        <Style.Triggers>
                             <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                <Setter TargetName="Thumb" Property="Width" Value="42" />
-                                <Setter TargetName="Thumb" Property="Margin" Value="0,12,9,12" />
+                                <Setter Property="FontSize" Value="21" />
                             </DataTrigger>
-                            <DataTrigger Binding="{Binding IsDone}" Value="True">
-                                <Setter TargetName="Name" Property="TextDecorations" Value="Strikethrough" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding HasClash}" Value="True">
-                                <Setter TargetName="Clash" Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding IsMissing}" Value="True">
-                                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Danger}" />
-                                <Setter TargetName="Bar" Property="Fill" Value="{DynamicResource Brush.Danger}" />
-                                <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Preview.HasPicture}" Value="False">
-                                <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Brush.Sun}" />
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <WrapPanel Margin="0,4,0,0">
+                <Border Width="7" Height="7" CornerRadius="2" Margin="3,0,11,0" VerticalAlignment="Center" Background="{DynamicResource Brush.Link}" />
+                <TextBlock Text="{l:T Watching}" Style="{StaticResource Text.Small}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <TextBlock c:SegmentText.Segments="{Binding WatchedCrumbs}" ToolTip="{Binding WatchedPath}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.Mute}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Border Background="{DynamicResource Brush.Sun}" CornerRadius="4" Padding="6,0" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{l:T DemoData}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.OnSun}" />
+                </Border>
+            </WrapPanel>
+            <TextBlock Text="{Binding PreparingText}" Style="{StaticResource Text.Small}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite" />
+            <ItemsControl ItemsSource="{Binding Progress}" Margin="0,12,0,0" Focusable="False" AutomationProperties.Name="{Binding DoneText}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="Mark" Width="26" Height="4" CornerRadius="2" Margin="0,0,4,4" Background="{DynamicResource Brush.Line}" />
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="True">
+                                <Setter TargetName="Mark" Property="Background" Value="{DynamicResource Brush.Ink}" />
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </DockPanel>
-    </Border>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Visibility="{Binding HasClashes, Converter={StaticResource Visible}}"
+                        ToolTip="{l:T ClashAttnSub}">
+                <c:Icon Data="{StaticResource Icon.Warn}" Size="15" Margin="0,0,8,0" Foreground="{DynamicResource Brush.Danger}" />
+                <TextBlock Text="{Binding ClashTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Danger}"
+                           AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="8,10,0,0">
+            <StackPanel Orientation="Horizontal">
+                <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,4,0">
+                    <TextBlock Text="↑" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
+                </Border>
+                <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0">
+                    <TextBlock Text="↓" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
+                </Border>
+                <TextBlock Text="{l:T KeysHelp}" Style="{StaticResource Text.Small}" FontSize="11" />
+                <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="14,0,6,0">
+                    <TextBlock Text="Z" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
+                </Border>
+                <TextBlock Text="{l:T KeysUndo}" Style="{StaticResource Text.Small}" FontSize="11" />
+            </StackPanel>
+        </Border>
+
+        <ListBox x:Name="Files" Margin="-8,0" Background="Transparent" BorderThickness="0"
+                 ItemsSource="{Binding Queue}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 ItemContainerStyle="{StaticResource Row}" IsTextSearchEnabled="False" IsSynchronizedWithCurrentItem="False"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{l:T Inbox}">
+            <ListBox.Template>
+                <ControlTemplate TargetType="ListBox">
+                    <ScrollViewer Focusable="False" Padding="0,2">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid x:Name="Thumb" Width="64" Height="44" Margin="0,11,12,11">
+                            <Border CornerRadius="5" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
+                                    BorderThickness="1">
+                                <Grid>
+                                    <c:Icon Data="{StaticResource Icon.File}" Size="18" Foreground="{DynamicResource Brush.Mute}" />
+                                    <Border x:Name="Picture" CornerRadius="4">
+                                        <Border.Background>
+                                            <ImageBrush ImageSource="{Binding Preview.Image}" Stretch="UniformToFill" />
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Border x:Name="Extension" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"
+                                    Background="{DynamicResource Brush.Ink}" CornerRadius="4" Padding="4,0">
+                                <TextBlock Text="{Binding Extension}" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource Brush.Bg}" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8">
+                            <TextBlock x:Name="Name" FontWeight="SemiBold" FontSize="13" ToolTip="{Binding Name}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding ShortName}" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                <Setter Property="Text" Value="{Binding ShorterName}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                <Setter Property="Text" Value="{Binding SoftName}" />
+                                                <Setter Property="TextWrapping" Value="Wrap" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <WrapPanel Margin="0,2,0,0">
+                                <TextBlock x:Name="Status" Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Mute}" />
+                                <TextBlock FontSize="11" Foreground="{DynamicResource Brush.Mute}" Margin="6,0,0,0">
+                                    <Run Text="·" /> <Run Text="{Binding Day, Mode=OneWay}" /> <Run Text="{Binding Time, Mode=OneWay}" />
+                                </TextBlock>
+                                <Border x:Name="Clash" Background="{DynamicResource Brush.DangerSoft}" CornerRadius="4" Padding="5,0" Margin="6,0,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding ClashText}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.Danger}" />
+                                </Border>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Tone}" Value="Strong">
+                            <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Tone}" Value="Link">
+                            <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Link}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                            <Setter TargetName="Thumb" Property="Width" Value="42" />
+                            <Setter TargetName="Thumb" Property="Height" Value="32" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,11,9,11" />
+                            <Setter TargetName="Extension" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                            <Setter TargetName="Name" Property="TextDecorations" Value="Strikethrough" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding HasClash}" Value="True">
+                            <Setter TargetName="Clash" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                            <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                            <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Preview.HasPicture}" Value="False">
+                            <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
 </UserControl>

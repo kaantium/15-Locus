@@ -33,5 +33,12 @@
     <SolidColorBrush x:Key="Brush.Scrim" Color="#B8000000" />
     <DropShadowEffect x:Key="Shadow.Card" BlurRadius="40" ShadowDepth="16" Direction="270" Opacity="0.7" Color="#000000" />
     <DropShadowEffect x:Key="Shadow.Float" BlurRadius="56" ShadowDepth="24" Direction="270" Opacity="0.75" Color="#000000" />
+    <SolidColorBrush x:Key="Brush.Bg2" Color="#0A0C10" />
+    <RadialGradientBrush x:Key="Brush.Glow">
+        <GradientStop Color="#297888D2" Offset="0" />
+        <GradientStop Color="#007888D2" Offset="1" />
+    </RadialGradientBrush>
+    <DropShadowEffect x:Key="Shadow.Small" BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.55" Color="#000000" />
+    <DropShadowEffect x:Key="Shadow.Paper" BlurRadius="64" ShadowDepth="24" Direction="270" Opacity="0.75" Color="#000000" />
     <Thickness x:Key="Card.Border">0</Thickness>
 </ResourceDictionary>

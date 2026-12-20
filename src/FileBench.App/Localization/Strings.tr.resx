@@ -12,14 +12,14 @@
   <data name="Unsure" xml:space="preserve"><value>Belirsiz</value></data>
   <data name="NoneLevel" xml:space="preserve"><value>Eşleşme yok</value></data>
   <data name="Move" xml:space="preserve"><value>Taşı</value></data>
-  <data name="Link" xml:space="preserve"><value>Bağla</value></data>
+  <data name="Link" xml:space="preserve"><value>Ekle</value></data>
   <data name="Hold" xml:space="preserve"><value>Beklet</value></data>
   <data name="Ignore" xml:space="preserve"><value>Yok say</value></data>
   <data name="KeyMove" xml:space="preserve"><value>T</value></data>
-  <data name="KeyLink" xml:space="preserve"><value>B</value></data>
+  <data name="KeyLink" xml:space="preserve"><value>E</value></data>
   <data name="KeyHold" xml:space="preserve"><value>K</value></data>
   <data name="KeyIgnore" xml:space="preserve"><value>Y</value></data>
-  <data name="Linked" xml:space="preserve"><value>Bağlandı</value></data>
+  <data name="Linked" xml:space="preserve"><value>Projeye eklendi</value></data>
   <data name="Held" xml:space="preserve"><value>Bekletildi</value></data>
   <data name="Ignored" xml:space="preserve"><value>Yok sayıldı</value></data>
   <data name="Current" xml:space="preserve"><value>Şu anki yol</value></data>
@@ -41,9 +41,9 @@
   <data name="Theme" xml:space="preserve"><value>Koyu / açık tema</value></data>
   <data name="Lang" xml:space="preserve"><value>Dil: English</value></data>
   <data name="HeadMove" xml:space="preserve"><value>Bu dosyanın yeri {0} klasörü gibi görünüyor.</value></data>
-  <data name="HeadLink2" xml:space="preserve"><value>Yerinde kalsın; {0} ve {1} ikisine de bağlansın.</value></data>
-  <data name="HeadLinkMany" xml:space="preserve"><value>Yerinde kalsın; şu koleksiyonlara bağlansın: {0}.</value></data>
-  <data name="HeadLink1" xml:space="preserve"><value>Taşınmasın; {0} koleksiyonuna bağlansın.</value></data>
+  <data name="HeadLink2" xml:space="preserve"><value>Yerinde kalsın; {0} ve {1} projelerine eklensin.</value></data>
+  <data name="HeadLinkMany" xml:space="preserve"><value>Yerinde kalsın; şu projelere eklensin: {0}.</value></data>
+  <data name="HeadLink1" xml:space="preserve"><value>Yerinde kalsın; {0} projesine eklensin.</value></data>
   <data name="HeadUnsure" xml:space="preserve"><value>{0} {2}, {1} {3}? Henüz belli değil; bekletmek daha doğru.</value></data>
   <data name="HeadUnsureOne" xml:space="preserve"><value>{0} olabilir; emin değil. Bekletmek daha doğru.</value></data>
   <data name="HeadUnsureMany" xml:space="preserve"><value>Birkaç proje olabilir: {0}. Bekletmek daha doğru.</value></data>
@@ -68,22 +68,22 @@
   <data name="CountMany" xml:space="preserve"><value>dosya</value></data>
   <data name="WillLink" xml:space="preserve"><value>Bağlanır, yerinde kalır</value></data>
   <data name="WillMoveTo" xml:space="preserve"><value>Taşınır (onay ister)</value></data>
-  <data name="LinkHere" xml:space="preserve"><value>Buraya bağla</value></data>
+  <data name="LinkHere" xml:space="preserve"><value>Projeye ekle</value></data>
   <data name="MaybeHere" xml:space="preserve"><value>Olabilir; emin değil</value></data>
-  <data name="Nowhere" xml:space="preserve"><value>Hat burada bitiyor: dosya kutuda kalır. İsterseniz bir koleksiyona sürükleyin.</value></data>
-  <data name="NoneLinked" xml:space="preserve"><value>Henüz bağlı dosya yok.</value></data>
+  <data name="Nowhere" xml:space="preserve"><value>Önerilen proje yok: dosya kutuda kalır. İsterseniz birini seçin.</value></data>
+  <data name="NoneLinked" xml:space="preserve"><value>Bu projede henüz dosya yok.</value></data>
   <data name="KeysHelp" xml:space="preserve"><value>gezin</value></data>
   <data name="ZeroTitle" xml:space="preserve"><value>Kutu boş.</value></data>
   <data name="ZeroBody" xml:space="preserve"><value>Her dosya için kararınız alındı. Yenisi gelince burada görünür.</value></data>
   <data name="ZMoved" xml:space="preserve"><value>taşındı</value></data>
-  <data name="ZLinked" xml:space="preserve"><value>bağlandı</value></data>
+  <data name="ZLinked" xml:space="preserve"><value>projeye eklendi</value></data>
   <data name="ZHeld" xml:space="preserve"><value>bekliyor</value></data>
   <data name="ZIgnored" xml:space="preserve"><value>yok sayıldı</value></data>
   <data name="ZShow" xml:space="preserve"><value>Karar verilenleri göster</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Kutuda karar bekleyen dosya yok.</value></data>
   <data name="EmptyBody" xml:space="preserve"><value>İzlenen konuma yeni dosya gelince burada görünür.</value></data>
   <data name="DecidedEmptyTitle" xml:space="preserve"><value>Henüz karar verilen dosya yok.</value></data>
-  <data name="DecidedEmptyBody" xml:space="preserve"><value>Bağladığınız, beklettiğiniz ve yok saydığınız dosyalar burada görünür.</value></data>
+  <data name="DecidedEmptyBody" xml:space="preserve"><value>Projeye eklediğiniz, beklettiğiniz ve yok saydığınız dosyalar burada görünür.</value></data>
   <data name="LoadingTitle" xml:space="preserve"><value>Klasör taranıyor…</value></data>
   <data name="LoadingBody" xml:space="preserve"><value>Dosyalar tamamen yazılınca listeye eklenir.</value></data>
   <data name="Preparing" xml:space="preserve"><value>{0} dosya hazırlanıyor…</value></data>
@@ -135,30 +135,30 @@
   <data name="Issue_SourceInGitRepository_Note" xml:space="preserve"><value>Taşımak depoyu bozabilir: {0}</value></data>
   <data name="Issue_TargetFolderChanged_Title" xml:space="preserve"><value>Hedef klasör değişti</value></data>
   <data name="Issue_TargetFolderChanged_Note" xml:space="preserve"><value>Önizlemeden sonra hedef klasör ya da klasör bağlantısı (junction) değişti. Hiçbir dosya taşınmadı. Vazgeçip planı yeniden açın.</value></data>
-  <data name="DropLink" xml:space="preserve"><value>Bırak: bağla, yerinde kalır</value></data>
+  <data name="DropLink" xml:space="preserve"><value>Bırak: projeye ekle, yerinde kalır</value></data>
   <data name="DropMove" xml:space="preserve"><value>Bırak: taşı (onay ister)</value></data>
-  <data name="ResLink" xml:space="preserve"><value>Bırakınca {0} koleksiyonuna bağlanır; dosya yerinde kalır.</value></data>
+  <data name="ResLink" xml:space="preserve"><value>Bırakınca {0} projesine eklenir; dosya yerinde kalır.</value></data>
   <data name="ResMove" xml:space="preserve"><value>Bırakınca onay ekranı açılır; onaylamadan taşınmaz.</value></data>
-  <data name="ResNone" xml:space="preserve"><value>Bir koleksiyonun üzerine götürün.</value></data>
+  <data name="ResNone" xml:space="preserve"><value>Bir proje kartındaki seçeneğin üzerine götürün.</value></data>
   <data name="EscHint" xml:space="preserve"><value>Esc: vazgeç</value></data>
   <data name="History" xml:space="preserve"><value>Geçmiş</value></data>
   <data name="Undo" xml:space="preserve"><value>Geri al</value></data>
   <data name="NothingYet" xml:space="preserve"><value>Kararınız burada görünür; Z ile geri alınır.</value></data>
   <data name="KeysUndo" xml:space="preserve"><value>geri al</value></data>
-  <data name="DragHint" xml:space="preserve"><value>Koleksiyona sürükleyip bırakın</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Projeye sürükleyip bırakın</value></data>
   <data name="KeyPick" xml:space="preserve"><value>S</value></data>
   <data name="PickOther" xml:space="preserve"><value>Başka hedef…</value></data>
   <data name="MoveHere" xml:space="preserve"><value>Buraya taşı</value></data>
   <data name="PickTitle" xml:space="preserve"><value>Hedefi siz seçin</value></data>
-  <data name="PickSearch" xml:space="preserve"><value>Koleksiyon veya klasör ara</value></data>
-  <data name="PickLink" xml:space="preserve"><value>Koleksiyona bağla · dosya yerinde kalır</value></data>
+  <data name="PickSearch" xml:space="preserve"><value>Proje veya klasör ara</value></data>
+  <data name="PickLink" xml:space="preserve"><value>Projeye ekle · dosya yerinde kalır</value></data>
   <data name="PickMove" xml:space="preserve"><value>Klasöre taşı · önce onay ekranı açılır</value></data>
   <data name="PickBrowse" xml:space="preserve"><value>Klasör seç…</value></data>
   <data name="PickBrowseSub" xml:space="preserve"><value>Windows klasör penceresi açılır</value></data>
-  <data name="PickApply" xml:space="preserve"><value>Bağla ({0})</value></data>
+  <data name="PickApply" xml:space="preserve"><value>Projeye ekle ({0})</value></data>
   <data name="PickKeys" xml:space="preserve"><value>↑↓ gez · Boşluk işaretle · Enter seç · Esc kapat</value></data>
   <data name="PickNone" xml:space="preserve"><value>Eşleşen hedef yok.</value></data>
-  <data name="Already" xml:space="preserve"><value>zaten bağlı</value></data>
+  <data name="Already" xml:space="preserve"><value>zaten bu projede</value></data>
   <data name="ProjectFolder" xml:space="preserve"><value>proje klasörü</value></data>
   <data name="FullPath" xml:space="preserve"><value>Tam yol</value></data>
   <data name="HidePath" xml:space="preserve"><value>Tam yolu gizle</value></data>
@@ -171,9 +171,54 @@
   <data name="Maximize" xml:space="preserve"><value>Ekranı kapla</value></data>
   <data name="Restore" xml:space="preserve"><value>Önceki boyut</value></data>
   <data name="CloseWindow" xml:space="preserve"><value>Kapat</value></data>
-  <data name="PickWill" xml:space="preserve"><value>Bağlanacak: {0}</value></data>
+  <data name="PickWill" xml:space="preserve"><value>Eklenecek: {0}</value></data>
   <data name="Issue_TargetProtected_Title" xml:space="preserve"><value>Bu klasör korumalı</value></data>
   <data name="Issue_TargetProtected_Note" xml:space="preserve"><value>Git iç klasörlerine, Windows ve program klasörlerine dosya taşınmaz: {0}</value></data>
   <data name="Issue_TargetNotWritable_Title" xml:space="preserve"><value>Bu klasöre dosya ekleme izniniz yok</value></data>
   <data name="Issue_TargetNotWritable_Note" xml:space="preserve"><value>Yazma izniniz olan bir klasör seçin: {0}</value></data>
+  <data name="SuggestMove" xml:space="preserve"><value>Taşıma önerisi</value></data>
+  <data name="SuggestAdd" xml:space="preserve"><value>Projeye ekleme önerisi</value></data>
+  <data name="NewPlace" xml:space="preserve"><value>Yeni yeri: {0}</value></data>
+  <data name="StaysIn" xml:space="preserve"><value>Dosya yerinde kalır: {0}</value></data>
+  <data name="ManyKey" xml:space="preserve"><value>{0} tuşu önerilen projelerin hepsine ekler.</value></data>
+  <data name="AsksFirst" xml:space="preserve"><value>onay ister</value></data>
+  <data name="ShownInProject" xml:space="preserve"><value>Bu projede görünüyor</value></data>
+  <data name="Suggested" xml:space="preserve"><value>önerilen</value></data>
+  <data name="Possible" xml:space="preserve"><value>olabilir</value></data>
+  <data name="ForNow" xml:space="preserve"><value>Şimdilik karar vermeden</value></data>
+  <data name="Watching" xml:space="preserve"><value>İzlenen</value></data>
+  <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="BackInbox" xml:space="preserve"><value>Gelen Kutusu’na dön</value></data>
+  <data name="SecLook" xml:space="preserve"><value>Görünüm ve dil</value></data>
+  <data name="SecLookP" xml:space="preserve"><value>Seçim hemen uygulanır; yeniden başlatma gerekmez.</value></data>
+  <data name="NowIs" xml:space="preserve"><value>Şu an: {0}</value></data>
+  <data name="DefaultChoice" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="SecMotion" xml:space="preserve"><value>Hareket</value></data>
+  <data name="SecMotionP" xml:space="preserve"><value>Hat, kart geçişleri ve pencere tuşu devinimleri.</value></data>
+  <data name="MotionTitle" xml:space="preserve"><value>Animasyonlar</value></data>
+  <data name="MotionNote" xml:space="preserve"><value>Windows’ta animasyonlar kapalıysa burada da kapalıdır.</value></data>
+  <data name="MotionLess" xml:space="preserve"><value>Azalt</value></data>
+  <data name="SecFolder" xml:space="preserve"><value>İzlenen klasör</value></data>
+  <data name="SecFolderP" xml:space="preserve"><value>Yalnız bu klasörün ilk düzeyi izlenir. Tüm disk taranmaz.</value></data>
+  <data name="NoFolder" xml:space="preserve"><value>İzlenen klasör yok.</value></data>
+  <data name="SecExcluded" xml:space="preserve"><value>Hariç tutulanlar</value></data>
+  <data name="SecExcludedP" xml:space="preserve"><value>Bunlar kutuya hiç düşmez.</value></data>
+  <data name="ExTemporary" xml:space="preserve"><value>Geçici ve yarım indirilmiş dosyalar</value></data>
+  <data name="ExHidden" xml:space="preserve"><value>Gizli, sistem ve geçici işaretli dosyalar, kısayol bağlantıları</value></data>
+  <data name="ExHiddenNote" xml:space="preserve"><value>Bağlantı döngüleri izlenmez.</value></data>
+  <data name="Always" xml:space="preserve"><value>Her zaman</value></data>
+  <data name="SecSafe" xml:space="preserve"><value>Güvenceler</value></data>
+  <data name="SecSafeP" xml:space="preserve"><value>Bunlar ayar değildir; kapatılamaz.</value></data>
+  <data name="SafeMove" xml:space="preserve"><value>Onayınız olmadan taşınmaz</value></data>
+  <data name="SafeKeep" xml:space="preserve"><value>Üzerine yazılmaz, otomatik silinmez</value></data>
+  <data name="SafePrivate" xml:space="preserve"><value>Dosya içeriği dışarı gönderilmez, günlüğe yazılmaz</value></data>
+  <data name="SecKeys" xml:space="preserve"><value>Kısayollar</value></data>
+  <data name="SecKeysP" xml:space="preserve"><value>Harf tuşları arayüz diline göre değişir.</value></data>
+  <data name="KeyWalk" xml:space="preserve"><value>Dosyalar arasında gez</value></data>
+  <data name="KeyBack" xml:space="preserve"><value>Vazgeç / geri</value></data>
+  <data name="SecAbout" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="AboutNote" xml:space="preserve"><value>Deneme sürümü · gerçek dosya taşımaz</value></data>
+  <data name="VersionIs" xml:space="preserve"><value>Sürüm {0}</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Seçim kaydedilemedi; uygulama kapanana kadar geçerli.</value></data>
+  <data name="LevelAdd" xml:space="preserve"><value>Projeye ekleme</value></data>
 </root>

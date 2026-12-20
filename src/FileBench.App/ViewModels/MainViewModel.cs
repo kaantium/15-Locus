@@ -35,7 +35,7 @@ public enum StartupError
 /// </summary>
 public sealed class MainViewModel : ObservableObject
 {
-    /// <summary>Decision keys are ignored this long after a decision, so no unseen file is decided.</summary>
+    /// <summary>Right after a decision, keys are ignored, and so are buttons on any other file: no unseen file is decided.</summary>
     public static readonly TimeSpan KeyGuard = TimeSpan.FromMilliseconds(350);
 
     private readonly Loc _loc;
@@ -67,6 +67,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _showingDecided;
     private bool _syncing;
     private long? _decidedAt;
+    private Guid? _decidedFile;
     private bool _flowing;
     private FileItemViewModel? _dragged;
     private string _dragSentence = "";
@@ -74,6 +75,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly Stack<Decision> _decisions = new();
     private PickerViewModel? _picker;
     private bool _showFullPath;
+    private bool _settingsOpen;
 
     public MainViewModel(
         Loc loc, IFileCatalog catalog, ISuggestionEngine engine, IMovePlanner planner,
@@ -95,12 +97,14 @@ public sealed class MainViewModel : ObservableObject
         }
 
         MoveCommand = new RelayCommand(OpenConfirm, () => CanMove);
-        LinkCommand = new RelayCommand(LinkSuggested, () => CanLink);
-        HoldCommand = new RelayCommand(() => Decide(FileDisposition.Held), () => CanHold);
-        IgnoreCommand = new RelayCommand(() => Decide(FileDisposition.Ignored), () => CanIgnore);
-        LinkHereCommand = new RelayCommand(p => LinkTo((StationViewModel)p!), p => p is StationViewModel { CanLink: true });
-        ShowPendingCommand = new RelayCommand(() => ShowingDecided = false);
-        ShowDecidedCommand = new RelayCommand(() => ShowingDecided = true);
+        // The second click of a double click must not decide the file that has just taken the first one's place.
+        LinkCommand = new RelayCommand(() => WhenSettled(LinkSuggested), () => CanLink);
+        HoldCommand = new RelayCommand(() => WhenSettled(() => Decide(FileDisposition.Held)), () => CanHold);
+        IgnoreCommand = new RelayCommand(() => WhenSettled(() => Decide(FileDisposition.Ignored)), () => CanIgnore);
+        LinkHereCommand = new RelayCommand(
+            p => WhenSettled(() => LinkTo((StationViewModel)p!)), p => p is StationViewModel { CanLink: true });
+        ShowPendingCommand = new RelayCommand(() => (IsSettingsOpen, ShowingDecided) = (false, false));
+        ShowDecidedCommand = new RelayCommand(() => (IsSettingsOpen, ShowingDecided) = (false, true));
         CancelConfirmCommand = new RelayCommand(CloseConfirm);
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
         MoveHereCommand = new RelayCommand(p => MoveTo((StationViewModel)p!), p => p is StationViewModel { CanMoveHere: true });
@@ -108,6 +112,8 @@ public sealed class MainViewModel : ObservableObject
         ClosePickerCommand = new RelayCommand(ClosePicker);
         ToggleFullPathCommand = new RelayCommand(() => ShowFullPath = !ShowFullPath);
         ToggleLanguageCommand = new RelayCommand(() => _loc.Toggle());
+        OpenSettingsCommand = new RelayCommand(OpenSettings);
+        CloseSettingsCommand = new RelayCommand(() => IsSettingsOpen = false);
 
         catalog.Changed += (_, _) => _post(() =>
         {
@@ -151,6 +157,48 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand CancelConfirmCommand { get; }
 
     public RelayCommand ToggleLanguageCommand { get; }
+
+    public RelayCommand OpenSettingsCommand { get; }
+
+    public RelayCommand CloseSettingsCommand { get; }
+
+    /// <summary>The settings page; set by the application.</summary>
+    public SettingsViewModel? Settings { get; set; }
+
+    /// <summary>While the settings page is open no decision can be made behind it.</summary>
+    public bool IsSettingsOpen
+    {
+        get => _settingsOpen;
+        private set
+        {
+            if (Set(ref _settingsOpen, value))
+            {
+                Raise(nameof(PendingOn));
+                Raise(nameof(DecidedOn));
+            }
+        }
+    }
+
+    public bool PendingOn => !_settingsOpen && !_showingDecided;
+
+    public bool DecidedOn => !_settingsOpen && _showingDecided;
+
+    /// <summary>Files still waiting, for the rail; empty when none.</summary>
+    public string Badge { get; private set; } = "";
+
+    /// <summary>One mark per file, filled for each one decided.</summary>
+    public IReadOnlyList<bool> Progress { get; private set; } = [];
+
+    /// <summary>Said when one key adds the file to several projects at once.</summary>
+    public string ManyHint { get; private set; } = "";
+
+    private void OpenSettings()
+    {
+        if (!IsConfirmOpen && !IsPickerOpen && !IsDragging)
+        {
+            IsSettingsOpen = true;
+        }
+    }
 
     public RelayCommand UndoCommand { get; }
 
@@ -357,7 +405,7 @@ public sealed class MainViewModel : ObservableObject
 
     public void MoveSelection(int delta)
     {
-        if (Queue.Count == 0 || IsConfirmOpen || IsPickerOpen || IsDragging)
+        if (Queue.Count == 0 || IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging)
         {
             return;
         }
@@ -369,6 +417,11 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>A decision key. Returns true when the letter is one, even if it cannot be used now.</summary>
     public bool HandleLetter(char letter)
     {
+        if (IsSettingsOpen)
+        {
+            return false;
+        }
+
         if (letter is 'z' or 'Z')
         {
             Undo();
@@ -401,7 +454,7 @@ public sealed class MainViewModel : ObservableObject
     /// </summary>
     public void Undo()
     {
-        if (IsConfirmOpen || IsPickerOpen || IsDragging || _flowing || !_decisions.TryPop(out var decision))
+        if (IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing || !_decisions.TryPop(out var decision))
         {
             return;
         }
@@ -444,7 +497,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Picks a file up. False when it cannot go anywhere.</summary>
     public bool BeginDrag(FileItemViewModel item)
     {
-        if (IsConfirmOpen || IsPickerOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing)
+        if (IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing)
         {
             return false;
         }
@@ -628,7 +681,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenPicker()
     {
-        if (Actionable is not { } item || IsConfirmOpen || IsPickerOpen || IsDragging || _flowing)
+        if (Actionable is not { } item || IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing)
         {
             return;
         }
@@ -870,7 +923,7 @@ public sealed class MainViewModel : ObservableObject
                 await flow(new FlowRequest(item.Extension, destinations));
             }
 
-            MarkDecision();
+            MarkDecision(item.Id);
             if (apply() is { } decision)
             {
                 _decisions.Push(decision);
@@ -883,7 +936,17 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private void MarkDecision() => _decidedAt = _time.GetTimestamp();
+    private void MarkDecision(Guid? file = null) => (_decidedAt, _decidedFile) = (_time.GetTimestamp(), file);
+
+    // A button still works on the file that was just decided: that one is in sight, a successor may not be.
+    private void WhenSettled(Action decide)
+    {
+        if (_decidedAt is not { } at || _time.GetElapsedTime(at) >= KeyGuard
+            || (Actionable is { } item && item.Id == _decidedFile))
+        {
+            decide();
+        }
+    }
 
     private bool IsDecided(FileRecord file) =>
         file.Disposition != FileDisposition.Inbox || _catalog.CollectionsOf(file.Id).Count > 0;
@@ -933,7 +996,12 @@ public sealed class MainViewModel : ObservableObject
         };
         item.Status = record.IsMissing ? _loc["NotFound"]
             : StateText(record) is { Length: > 0 } state ? state
-            : LevelText(item.Tone);
+            : suggestion.Action switch
+            {
+                SuggestedAction.Move => _loc["SuggestMove"],
+                SuggestedAction.Link => _loc["SuggestAdd"],
+                _ => LevelText(item.Tone),
+            };
         item.Time = Formats.Time(record.FirstSeenUtc, _loc.Culture);
         var day = DayText(record.FirstSeenUtc);
         item.Day = day == _loc["Today"] ? "" : day;
@@ -1068,6 +1136,12 @@ public sealed class MainViewModel : ObservableObject
         StrongCount = pending.Count(i => i.Suggestion.Level == SuggestionLevel.Strong);
         UnsureCount = pending.Count - StrongCount;
         DoneText = $"{done}/{pending.Count + done}";
+        Badge = pending.Count == 0 ? "" : pending.Count.ToString(_loc.Culture);
+        Progress = Enumerable.Range(0, Math.Min(pending.Count + done, 24)).Select(i => i < done).ToList();
+        Raise(nameof(Badge));
+        Raise(nameof(Progress));
+        Raise(nameof(PendingOn));
+        Raise(nameof(DecidedOn));
         LinkedCount = items.Count(i => _catalog.CollectionsOf(i.Id).Count > 0);
         HeldCount = items.Count(i => i.Record.Disposition == FileDisposition.Held);
         IgnoredCount = items.Count(i => i.Record.Disposition == FileDisposition.Ignored);
@@ -1237,6 +1311,8 @@ public sealed class MainViewModel : ObservableObject
         };
     }
 
+    private string Short(string folder) => string.Join(" › ", ShortText.Crumbs(folder, Root));
+
     private void UpdateStations(IReadOnlyList<FileRecord> files)
     {
         var item = _selected;
@@ -1286,9 +1362,17 @@ public sealed class MainViewModel : ObservableObject
             station.RecommendMove = station.Role == StationRole.Move && station.CanMoveHere;
             station.RecommendLink = station.Role == StationRole.Link && station.CanLink;
             station.MoveName = $"{_loc["MoveHere"]}: {station.Name}";
+            station.MoveNote = Actionable is { } moving && FolderOf(moving, station.Id) is { } destination
+                ? _loc.Format("NewPlace", Short(destination)) : "";
+            station.AddNote = Actionable is { } staying
+                ? _loc.Format("StaysIn", Short(Path.GetDirectoryName(staying.Record.Path) ?? staying.Record.Path))
+                : "";
             station.LinkName = $"{_loc["LinkHere"]}: {station.Name}";
         }
 
+        ManyHint = Actionable is not null && Stations.Count(s => s.Role == StationRole.Link && s.CanLink) > 1
+            ? _loc.Format("ManyKey", _loc["KeyLink"]) : "";
+        Raise(nameof(ManyHint));
         HasNoTarget = item is not null && Stations.All(s => s.Role == StationRole.Idle);
         Raise(nameof(HasNoTarget));
         LinkHereCommand.RaiseCanExecuteChanged();
@@ -1324,7 +1408,7 @@ public sealed class MainViewModel : ObservableObject
     private string LevelText(Tone tone) => tone switch
     {
         Tone.Strong => _loc["Strong"],
-        Tone.Link => _loc["Link"],
+        Tone.Link => _loc["LevelAdd"],
         Tone.Unsure => _loc["Unsure"],
         _ => _loc["NoneLevel"],
     };

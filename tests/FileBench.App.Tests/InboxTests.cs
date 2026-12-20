@@ -96,8 +96,10 @@ public class InboxTests
         var h = await Three();
         h.Model.HoldCommand.Execute(null);
         await h.Settle();
+        h.Time.Advance(MainViewModel.KeyGuard);
         h.Model.IgnoreCommand.Execute(null);
         await h.Settle();
+        h.Time.Advance(MainViewModel.KeyGuard);
         h.Model.HoldCommand.Execute(null);
         await h.Settle();
 
@@ -121,8 +123,8 @@ public class InboxTests
     }
 
     [Theory]
-    [InlineData("tr", 'b', 'l')]
-    [InlineData("en", 'l', 'b')]
+    [InlineData("tr", 'e', 'a')]
+    [InlineData("en", 'a', 'e')]
     public async Task Decision_letters_follow_the_language(string language, char link, char other)
     {
         var h = await Three(language);
@@ -240,7 +242,7 @@ public class InboxTests
 
         Assert.Equal("3 files are waiting for you", h.Model.Title);
         Assert.Equal("This file seems to belong in kuzey-feneri.", Headline(h));
-        Assert.Equal("Strong", h.Model.Selected!.Status);
+        Assert.Equal("Move suggested", h.Model.Selected!.Status);
         Assert.Contains(h.Model.Stage!.Name, s => s.Kind == SegmentKind.Mark && s.Text == "KuzeyFeneri");
     }
 }

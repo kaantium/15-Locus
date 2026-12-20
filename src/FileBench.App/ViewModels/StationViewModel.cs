@@ -85,6 +85,15 @@ public sealed class StationViewModel(Guid id, string name) : ObservableObject
     /// <summary>Spoken name of the move button.</summary>
     public string MoveName { get => _moveName; internal set => Set(ref _moveName, value); }
 
+    private string _moveNote = "";
+    private string _addNote = "";
+
+    /// <summary>Under "move here": where the file would go.</summary>
+    public string MoveNote { get => _moveNote; internal set => Set(ref _moveNote, value); }
+
+    /// <summary>Under "add to project": where the file stays.</summary>
+    public string AddNote { get => _addNote; internal set => Set(ref _addNote, value); }
+
     /// <summary>The destination folder, shortened.</summary>
     public IReadOnlyList<Segment> NewCrumbs { get => _newCrumbs; internal set => Set(ref _newCrumbs, value); }
 

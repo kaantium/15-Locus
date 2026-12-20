@@ -143,7 +143,17 @@ public sealed class CarryLayer : Canvas
             Hover(zone);
         }
 
-        _wires!.Hold(e.GetPosition(_wires), _zone, _viewModel!.DragKind);
+        // Snapped, the card waits to the left of the choice so that it covers none of them. At half size it is
+        // 110 wide and drawn 22 in and 59 down to its middle.
+        var tether = e.GetPosition(_wires);
+        if (_zone is { IsVisible: true })
+        {
+            var corner = _zone.TransformToVisual(this).Transform(default);
+            (place.X, place.Y) = (corner.X - 146, corner.Y + (_zone.ActualHeight / 2) - 59);
+            tether = TranslatePoint(new Point(place.X + 77, place.Y + 59), _wires);
+        }
+
+        _wires!.Hold(tether, _zone, _viewModel!.DragKind);
     }
 
     private bool Begin(FileItemViewModel item)
@@ -184,8 +194,7 @@ public sealed class CarryLayer : Canvas
             Zoom(_zone, 1.04);
         }
 
-        // Snapped, the card shrinks and steps aside so that it does not cover the zone's words.
-        Scale(_face!, _zone is null ? 1 : 0.5, _zone is null ? default : new Vector(-118, -72));
+        Scale(_face!, _zone is null ? 1 : 0.5, default);
         Say();
     }
 
@@ -271,13 +280,13 @@ public sealed class CarryLayer : Canvas
     private async Task Flow(FlowRequest request)
     {
         if (_dropping || !Motion.Enabled || !_window!.IsVisible
-            || _wires!.Anchored("Card") is not { } card || _wires.Anchored("Preview") is not { } preview)
+            || _wires!.Anchored("Preview") is not { } preview)
         {
             return;
         }
 
         var middle = Centre(preview);
-        var edge = card.TransformToVisual(this).Transform(new Point(card.ActualWidth, 0)).X;
+        var edge = preview.TransformToVisual(this).Transform(new Point(preview.ActualWidth, 0)).X;
         var nodes = request.CollectionIds.Select(id => _wires.Anchored("Node", id)).OfType<FrameworkElement>().ToList();
         List<PathGeometry> routes = nodes.Count > 0
             ? nodes.Select(node => WireLayer.Curve(new Point(edge, middle.Y), Centre(node))).ToList()

@@ -26,7 +26,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = _viewModel = viewModel;
         _theme = theme;
-        TitleBar.Attach(this, theme);
+        TitleBar.Attach(this);
         viewModel.BrowseFolder = BrowseFolder;
         AddHandler(MouseMoveEvent, new MouseEventHandler((_, e) => PointAt(e.OriginalSource)), true);
         AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) =>
@@ -65,8 +65,8 @@ public partial class MainWindow : Window
     {
         _keyRepeats = e.IsRepeat;
 
-        // An open list or menu handles its own keys.
-        if (_viewModel.IsPickerOpen || TitleBar.IsMenuOpen)
+        // An open list handles its own keys.
+        if (_viewModel.IsPickerOpen)
         {
             base.OnPreviewKeyDown(e);
             return;
@@ -81,6 +81,26 @@ public partial class MainWindow : Window
             }
 
             e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.OemComma && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            _viewModel.OpenSettingsCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        // The settings page keeps the arrows and letters to itself; Esc leaves it.
+        if (_viewModel.IsSettingsOpen)
+        {
+            if (e.Key == Key.Escape)
+            {
+                _viewModel.CloseSettingsCommand.Execute(null);
+                e.Handled = true;
+            }
+
+            base.OnPreviewKeyDown(e);
             return;
         }
 
@@ -124,7 +144,7 @@ public partial class MainWindow : Window
     // Letters come as text, so they work on any keyboard layout.
     protected override void OnPreviewTextInput(TextCompositionEventArgs e)
     {
-        if (!_viewModel.IsConfirmOpen && !_viewModel.IsPickerOpen && !TitleBar.IsMenuOpen && !Carry.IsCarrying
+        if (!_viewModel.IsConfirmOpen && !_viewModel.IsPickerOpen && !Carry.IsCarrying
             && e.Text.Length == 1)
         {
             var queueHadFocus = QueuePane.List.IsKeyboardFocusWithin;
@@ -157,7 +177,20 @@ public partial class MainWindow : Window
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.IsPickerOpen))
+        if (e.PropertyName == nameof(MainViewModel.IsSettingsOpen))
+        {
+            if (_viewModel.IsSettingsOpen)
+            {
+                RememberFocus();
+                PointAt(null);
+                SettingsPane.Enter();
+            }
+            else
+            {
+                RestoreFocus();
+            }
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsPickerOpen))
         {
             if (_viewModel.IsPickerOpen)
             {
@@ -211,7 +244,7 @@ public partial class MainWindow : Window
     // Deferred: choosing a folder closes the list and opens the question in one go.
     private void RestoreFocus() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
     {
-        if (_viewModel.IsConfirmOpen || _viewModel.IsPickerOpen)
+        if (_viewModel.IsConfirmOpen || _viewModel.IsPickerOpen || _viewModel.IsSettingsOpen)
         {
             return;
         }
@@ -348,9 +381,10 @@ public partial class MainWindow : Window
     {
         var narrow = ActualWidth < 1340;
         RailColumn.Width = new GridLength(narrow ? 68 : 76);
-        QueueColumn.Width = new GridLength(narrow ? 262 : 316);
-        StationColumn.Width = new GridLength(narrow ? 248 : 304);
-        GapLeft.Width = GapRight.Width = new GridLength(narrow ? 40 : 56);
+        QueueColumn.Width = new GridLength(narrow ? 240 : 288);
+        StationColumn.Width = new GridLength(narrow ? 290 : 320);
+        SettingsPane.Narrow(narrow);
+        GapLeft.Width = GapRight.Width = new GridLength(narrow ? 34 : 48);
         Ui.SetIsOn(this, narrow || ActualHeight < 780);
     }
 }

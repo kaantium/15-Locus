@@ -30,3 +30,6 @@ Bitti ölçütü:
 - Gerçek taşıma hâlâ yok.
 - Kararları (bağla/beklet/yok say) geri alma da Dilim 1'e alındı (kullanıcı onayı).
 - H seçimleri: karar alanı 2 (hedefte karar; alt çubuk kalkar), dil/tema C (başlık çubuğunda iki açılır liste; Windows'u izle dahil), ana ekranda yollar kısaltılır ve 'Tam yol' ile açılır, onay ekranında her zaman tam. Kaynak: `design/directions/h-duzeltmeler.html`.
+- `design/directions/i-ayarlar.html` onaylandı ("beğendim"). Tema varsayılanı açık (kullanıcı kararı).
+- Ana oturum önerileri uygulanıyor (kullanıcı ayrıca yanıtlamadı): "Projeye ekle" ifadesi; ekleme kısayolu `E` (EN `A`); henüz çalışmayan ayarlar gizlenir; "Windows açılışında başlat" yok; dil/tema/hareket seçimi saklanır.
+- Uygulamanın kendi ayar dosyasını (`%APPDATA%\FileBench`) güncellemesi "üzerine yazma yok" kuralının kapsamında değil; kural kullanıcı dosyaları içindir.
