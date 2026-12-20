@@ -380,6 +380,9 @@ public sealed class MainViewModel : ObservableObject
             Outdate(decision.FileId);
         }
 
+        // The view has just jumped to another file: a key already on its way must not decide it.
+        MarkDecision();
+
         Refresh();
         RaiseHistory();
     }
@@ -453,6 +456,12 @@ public sealed class MainViewModel : ObservableObject
 
         if (kind == DropKind.Move)
         {
+            // The name may have changed while the file was held: ask only if this collection still offers the move.
+            if (item.Suggestion.TargetFolder is null || target.Role != StationRole.Move)
+            {
+                return;
+            }
+
             OpenConfirm();
         }
         else
