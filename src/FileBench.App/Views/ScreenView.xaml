@@ -17,7 +17,7 @@
     <UserControl.Resources>
         <Style x:Key="Count" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource Brush.Sunken}" />
-            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="20,14" />
             <Setter Property="Margin" Value="0,0,12,12" />
             <Setter Property="MinWidth" Value="140" />
@@ -33,7 +33,7 @@
         <Border Style="{StaticResource Card.Face}" Padding="56,36">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <StackPanel VerticalAlignment="Center" MaxWidth="720" HorizontalAlignment="Left">
-                    <Border Width="64" Height="64" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,24">
+                    <Border Width="64" Height="64" CornerRadius="6" HorizontalAlignment="Left" Margin="0,0,0,24">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="Background" Value="{DynamicResource Brush.Sun}" />
@@ -134,7 +134,7 @@
                         </ItemsControl>
                         <Button Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="5,0,0,0"
                                 Content="{l:T ZShow}" Command="{Binding ShowDecidedCommand}" />
-                        <Button Style="{StaticResource Button.Pill}" HorizontalAlignment="Left" Margin="5,12,0,0" Content="{l:T Undo}"
+                        <Button Style="{StaticResource Button.Action}" HorizontalAlignment="Left" Margin="5,12,0,0" Content="{l:T Undo}"
                                 Command="{Binding UndoCommand}" Visibility="{Binding CanUndo, Converter={StaticResource Visible}}" />
                     </StackPanel>
                 </StackPanel>

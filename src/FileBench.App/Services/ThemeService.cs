@@ -22,9 +22,12 @@ public sealed class ThemeService : ObservableObject, IDisposable
 
     public event EventHandler? Changed;
 
-    public void Toggle()
+    /// <summary>Null follows Windows.</summary>
+    public bool? Choice => _chosenDark;
+
+    public void Choose(bool? dark)
     {
-        _chosenDark = !IsDark;
+        _chosenDark = dark;
         Apply();
     }
 
@@ -45,7 +48,7 @@ public sealed class ThemeService : ObservableObject, IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private static bool SystemUsesDark() => Registry.GetValue(
+    public static bool SystemUsesDark() => Registry.GetValue(
         @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
         "AppsUseLightTheme", 1) is 0;
 }

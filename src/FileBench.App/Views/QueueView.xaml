@@ -4,18 +4,18 @@
              xmlns:c="clr-namespace:FileBench.App.Controls"
              xmlns:l="clr-namespace:FileBench.App.Localization"
              Focusable="False">
-    <Border Style="{StaticResource Card.Inset}" CornerRadius="20" Margin="8,0,0,0">
+    <Border Style="{StaticResource Card.Inset}" Margin="8,0,0,0">
         <DockPanel>
             <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="16,9">
                 <StackPanel Orientation="Horizontal">
-                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="5" Padding="5,0" Margin="0,0,4,0">
+                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,4,0">
                         <TextBlock Text="↑" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
                     </Border>
-                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="5" Padding="5,0" Margin="0,0,6,0">
+                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0">
                         <TextBlock Text="↓" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
                     </Border>
                     <TextBlock Text="{l:T KeysHelp}" Style="{StaticResource Text.Small}" FontSize="11" />
-                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="5" Padding="5,0" Margin="14,0,6,0">
+                    <Border BorderBrush="{DynamicResource Brush.Control}" BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="14,0,6,0">
                         <TextBlock Text="Z" FontSize="11" Foreground="{DynamicResource Brush.Mute}" />
                     </Border>
                     <TextBlock Text="{l:T KeysUndo}" Style="{StaticResource Text.Small}" FontSize="11" />
@@ -63,11 +63,11 @@
                                          Stroke="{DynamicResource Brush.Ink}" Fill="{DynamicResource Brush.Surface}" />
                             </Grid>
 
-                            <Grid Grid.Column="2" Width="56" Height="40" Margin="0,12,12,12">
-                                <Border CornerRadius="9" Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1">
+                            <Grid x:Name="Thumb" Grid.Column="2" Width="56" Height="40" Margin="0,12,12,12">
+                                <Border CornerRadius="8" Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1">
                                     <Grid>
                                         <c:Icon Data="{StaticResource Icon.File}" Size="18" Foreground="{DynamicResource Brush.Mute}" />
-                                        <Border x:Name="Picture" CornerRadius="8">
+                                        <Border x:Name="Picture" CornerRadius="7">
                                             <Border.Background>
                                                 <ImageBrush ImageSource="{Binding Preview.Image}" Stretch="UniformToFill" />
                                             </Border.Background>
@@ -75,13 +75,29 @@
                                     </Grid>
                                 </Border>
                                 <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-5"
-                                        Background="{DynamicResource Brush.Ink}" CornerRadius="5" Padding="4,0">
+                                        Background="{DynamicResource Brush.Ink}" CornerRadius="6" Padding="4,0">
                                     <TextBlock Text="{Binding Extension}" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource Brush.Bg}" />
                                 </Border>
                             </Grid>
 
                             <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,8">
-                                <TextBlock x:Name="Name" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="Name" FontWeight="SemiBold" FontSize="13" ToolTip="{Binding Name}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding ShortName}" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                    <Setter Property="Text" Value="{Binding ShorterName}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                    <Setter Property="Text" Value="{Binding SoftName}" />
+                                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                 <WrapPanel Margin="0,2,0,0">
                                     <Rectangle x:Name="Bar" Width="3" Height="11" RadiusX="1.5" RadiusY="1.5" Margin="0,0,6,0" Fill="{DynamicResource Brush.Control}" />
                                     <TextBlock x:Name="Status" Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Mute}" />
@@ -100,6 +116,10 @@
                                 <Setter TargetName="Bar" Property="Fill" Value="{DynamicResource Brush.Link}" />
                                 <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Brush.Link}" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding Path=(c:Ui.IsOn), RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                <Setter TargetName="Thumb" Property="Width" Value="42" />
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,12,9,12" />
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding IsDone}" Value="True">
                                 <Setter TargetName="Name" Property="TextDecorations" Value="Strikethrough" />
                             </DataTrigger>
@@ -115,7 +135,6 @@
                                 <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                <Setter TargetName="Name" Property="TextWrapping" Value="Wrap" />
                                 <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Brush.Sun}" />
                             </DataTrigger>
                         </DataTemplate.Triggers>

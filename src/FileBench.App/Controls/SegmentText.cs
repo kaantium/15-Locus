@@ -18,6 +18,14 @@ public static class SegmentText
     public static readonly DependencyProperty LitMarkProperty = DependencyProperty.RegisterAttached(
         "LitMark", typeof(int), typeof(SegmentText), new PropertyMetadata(0, OnChanged));
 
+    /// <summary>Puts the file name of a path on its own line.</summary>
+    public static readonly DependencyProperty BreakLeafProperty = DependencyProperty.RegisterAttached(
+        "BreakLeaf", typeof(bool), typeof(SegmentText), new PropertyMetadata(false, OnChanged));
+
+    public static void SetBreakLeaf(TextBlock element, bool value) => element.SetValue(BreakLeafProperty, value);
+
+    public static bool GetBreakLeaf(TextBlock element) => (bool)element.GetValue(BreakLeafProperty);
+
     public static void SetSegments(TextBlock element, IReadOnlyList<Segment>? value) => element.SetValue(SegmentsProperty, value);
 
     public static IReadOnlyList<Segment>? GetSegments(TextBlock element) => (IReadOnlyList<Segment>?)element.GetValue(SegmentsProperty);
@@ -40,7 +48,12 @@ public static class SegmentText
         block.Inlines.Clear();
         foreach (var segment in GetSegments(block) ?? [])
         {
-            var run = new Run(segment.Text);
+            if (segment.Kind == SegmentKind.Leaf && GetBreakLeaf(block) && block.Inlines.Count > 0)
+            {
+                block.Inlines.Add(new LineBreak());
+            }
+
+            var run = new Run(segment.Kind is SegmentKind.Plain or SegmentKind.Leaf ? ShortText.Soft(segment.Text) : segment.Text);
             switch (segment.Kind)
             {
                 case SegmentKind.Emphasis:
@@ -82,7 +95,7 @@ public static class SegmentText
         var chip = new Border
         {
             Child = row,
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Padding = new Thickness(3, 0, 3, 0),
             BorderThickness = new Thickness(2),
         };

@@ -45,6 +45,9 @@ public sealed class StageViewModel : ObservableObject
 
     public required string CurrentPath { get; init; }
 
+    /// <summary>The current folder, shortened.</summary>
+    public required IReadOnlyList<Segment> Crumbs { get; init; }
+
     public required bool ShowPicture { get; init; }
 
     public required bool ShowText { get; init; }

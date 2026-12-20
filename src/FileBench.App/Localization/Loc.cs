@@ -10,9 +10,14 @@ public sealed class Loc : ObservableObject
     private static readonly ResourceManager Resources = new("FileBench.App.Localization.Strings", typeof(Loc).Assembly);
     private CultureInfo _culture;
 
+    // Declared before Instance, which reads it while being built.
+    /// <summary>The language of Windows, as it was when the application started.</summary>
+    public static string SystemLanguage { get; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
     public Loc(string? language = null)
     {
-        _culture = CultureFor(language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        FollowsSystem = language is null;
+        _culture = CultureFor(language ?? SystemLanguage);
         Upper = new UpperTexts(this);
     }
 
@@ -27,8 +32,17 @@ public sealed class Loc : ObservableObject
 
     public string this[string key] => Resources.GetString(key, _culture) ?? "!" + key;
 
+    public bool FollowsSystem { get; private set; }
+
+    public void UseSystemLanguage()
+    {
+        SetLanguage(SystemLanguage);
+        FollowsSystem = true;
+    }
+
     public void SetLanguage(string language)
     {
+        FollowsSystem = false;
         _culture = CultureFor(language);
         Raise(nameof(Culture));
         Raise(nameof(IsTurkish));

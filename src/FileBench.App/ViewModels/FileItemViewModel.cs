@@ -1,4 +1,5 @@
 using FileBench.App.Mvvm;
+using FileBench.App.Presentation;
 using FileBench.App.Services;
 using FileBench.Core.Files;
 using FileBench.Core.Suggestions;
@@ -34,6 +35,13 @@ public sealed class FileItemViewModel(FileRecord record, Suggestion suggestion) 
 
     public string Name => Record.Name;
 
+    /// <summary>For the list: cut in the middle so the end of the name stays visible.</summary>
+    public string ShortName => ShortText.Middle(Name, 23);
+
+    public string ShorterName => ShortText.Middle(Name, 15);
+
+    public string SoftName => ShortText.Soft(Name);
+
     public string Extension => System.IO.Path.GetExtension(Record.Path).TrimStart('.').ToUpperInvariant();
 
     public string Status { get => _status; internal set { if (Set(ref _status, value)) { Raise(nameof(AutomationName)); } } }
@@ -61,6 +69,9 @@ public sealed class FileItemViewModel(FileRecord record, Suggestion suggestion) 
         Record = record;
         Suggestion = suggestion;
         Raise(nameof(Name));
+        Raise(nameof(ShortName));
+        Raise(nameof(ShorterName));
+        Raise(nameof(SoftName));
         Raise(nameof(Extension));
         Raise(nameof(AutomationName));
     }

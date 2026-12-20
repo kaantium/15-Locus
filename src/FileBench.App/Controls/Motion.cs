@@ -9,6 +9,60 @@ public static class Motion
 {
     public static bool Enabled => SystemParameters.ClientAreaAnimation;
 
+    /// <summary>What pointing at a decision button previews: move, link, hold or ignore.</summary>
+    public static readonly DependencyProperty PeekProperty = DependencyProperty.RegisterAttached(
+        "Peek", typeof(string), typeof(Motion), new PropertyMetadata(""));
+
+    /// <summary>The button gives way a little while it is held down.</summary>
+    public static readonly DependencyProperty PressProperty = DependencyProperty.RegisterAttached(
+        "Press", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPress));
+
+    public static void SetPeek(DependencyObject element, string value) => element.SetValue(PeekProperty, value);
+
+    public static string GetPeek(DependencyObject element) => (string)element.GetValue(PeekProperty);
+
+    public static void SetPress(DependencyObject element, bool value) => element.SetValue(PressProperty, value);
+
+    public static bool GetPress(DependencyObject element) => (bool)element.GetValue(PressProperty);
+
+    private static void OnPress(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element || e.NewValue is not true)
+        {
+            return;
+        }
+
+        element.PreviewMouseLeftButtonDown += (_, _) => Squeeze(element, 0.95);
+        element.PreviewMouseLeftButtonUp += (_, _) => Squeeze(element, 1);
+        element.MouseLeave += (_, _) => Squeeze(element, 1);
+        element.PreviewKeyDown += (_, k) =>
+        {
+            if (k.Key is System.Windows.Input.Key.Space or System.Windows.Input.Key.Enter)
+            {
+                Squeeze(element, 0.95);
+            }
+        };
+        element.PreviewKeyUp += (_, _) => Squeeze(element, 1);
+        element.LostKeyboardFocus += (_, _) => Squeeze(element, 1);
+    }
+
+    private static void Squeeze(FrameworkElement element, double to)
+    {
+        if (element.RenderTransform is not ScaleTransform { IsFrozen: false } scale)
+        {
+            if (to == 1 || !Enabled)
+            {
+                return;
+            }
+
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+            element.RenderTransform = scale = new ScaleTransform();
+        }
+
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, To(scale.ScaleX, to, 120));
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, To(scale.ScaleY, to, 120));
+    }
+
     public static DoubleAnimation To(double from, double to, int milliseconds, IEasingFunction? easing = null) =>
         new(from, to, TimeSpan.FromMilliseconds(milliseconds))
         {

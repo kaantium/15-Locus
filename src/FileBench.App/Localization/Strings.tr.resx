@@ -146,4 +146,34 @@
   <data name="NothingYet" xml:space="preserve"><value>Kararınız burada görünür; Z ile geri alınır.</value></data>
   <data name="KeysUndo" xml:space="preserve"><value>geri al</value></data>
   <data name="DragHint" xml:space="preserve"><value>Koleksiyona sürükleyip bırakın</value></data>
+  <data name="KeyPick" xml:space="preserve"><value>S</value></data>
+  <data name="PickOther" xml:space="preserve"><value>Başka hedef…</value></data>
+  <data name="MoveHere" xml:space="preserve"><value>Buraya taşı</value></data>
+  <data name="PickTitle" xml:space="preserve"><value>Hedefi siz seçin</value></data>
+  <data name="PickSearch" xml:space="preserve"><value>Koleksiyon veya klasör ara</value></data>
+  <data name="PickLink" xml:space="preserve"><value>Koleksiyona bağla · dosya yerinde kalır</value></data>
+  <data name="PickMove" xml:space="preserve"><value>Klasöre taşı · önce onay ekranı açılır</value></data>
+  <data name="PickBrowse" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="PickBrowseSub" xml:space="preserve"><value>Windows klasör penceresi açılır</value></data>
+  <data name="PickApply" xml:space="preserve"><value>Bağla ({0})</value></data>
+  <data name="PickKeys" xml:space="preserve"><value>↑↓ gez · Boşluk işaretle · Enter seç · Esc kapat</value></data>
+  <data name="PickNone" xml:space="preserve"><value>Eşleşen hedef yok.</value></data>
+  <data name="Already" xml:space="preserve"><value>zaten bağlı</value></data>
+  <data name="ProjectFolder" xml:space="preserve"><value>proje klasörü</value></data>
+  <data name="FullPath" xml:space="preserve"><value>Tam yol</value></data>
+  <data name="HidePath" xml:space="preserve"><value>Tam yolu gizle</value></data>
+  <data name="LanguageHeader" xml:space="preserve"><value>Dil</value></data>
+  <data name="ThemeHeader" xml:space="preserve"><value>Tema</value></data>
+  <data name="FollowWindows" xml:space="preserve"><value>Windows’u izle</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Açık</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Simge durumuna küçült</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Ekranı kapla</value></data>
+  <data name="Restore" xml:space="preserve"><value>Önceki boyut</value></data>
+  <data name="CloseWindow" xml:space="preserve"><value>Kapat</value></data>
+  <data name="PickWill" xml:space="preserve"><value>Bağlanacak: {0}</value></data>
+  <data name="Issue_TargetProtected_Title" xml:space="preserve"><value>Bu klasör korumalı</value></data>
+  <data name="Issue_TargetProtected_Note" xml:space="preserve"><value>Git iç klasörlerine, Windows ve program klasörlerine dosya taşınmaz: {0}</value></data>
+  <data name="Issue_TargetNotWritable_Title" xml:space="preserve"><value>Bu klasöre dosya ekleme izniniz yok</value></data>
+  <data name="Issue_TargetNotWritable_Note" xml:space="preserve"><value>Yazma izniniz olan bir klasör seçin: {0}</value></data>
 </root>

@@ -34,6 +34,7 @@ public sealed class WireLayer : FrameworkElement
     private Line[] _lines = [];
     private Carried? _carried;
     private bool _alive = true;
+    private string _peek = "";
     private object? _shownFor;
 
     public WireLayer()
@@ -70,6 +71,17 @@ public sealed class WireLayer : FrameworkElement
         set
         {
             _alive = value;
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>Which decision is being pointed at: its line thickens, or all of them fade.</summary>
+    public string Peek
+    {
+        set
+        {
+            _peek = value;
+            Opacity = value is "hold" or "ignore" ? 0.15 : 1;
             InvalidateVisual();
         }
     }
@@ -257,6 +269,11 @@ public sealed class WireLayer : FrameworkElement
                 dc.DrawGeometry(null, new Pen(halo, 11) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, path);
             }
 
+            if ((_peek == "move" && line.Style == Stroke.Move) || (_peek == "link" && line.Style == Stroke.Link))
+            {
+                width = 5;
+            }
+
             var pen = new Pen(brush, width) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
             if (line.Style == Stroke.Link)
             {
@@ -311,7 +328,7 @@ public sealed class WireLayer : FrameworkElement
         if (Anchored("Preview") is { } preview)
         {
             var dashed = new Pen(Muted, 1.5) { DashStyle = new DashStyle([4, 3], 0) };
-            dc.DrawRoundedRectangle(null, dashed, Bounds(preview), 16, 16);
+            dc.DrawRoundedRectangle(null, dashed, Bounds(preview), 8, 8);
         }
 
         if (Queue?.ItemContainerGenerator.ContainerFromItem(Queue.SelectedItem) is FrameworkElement { IsVisible: true } row)
@@ -347,7 +364,7 @@ public sealed class WireLayer : FrameworkElement
         var centre = new Point((line.From.X + line.To.X) / 2, (line.From.Y + line.To.Y) / 2);
         var width = Math.Min(Math.Max(label.Width + 16, 22), Math.Max(line.To.X - line.From.X - 4, 22));
         var pill = new Rect(centre.X - width / 2, centre.Y - 11, width, 22);
-        dc.DrawRoundedRectangle(fill, line.Style == Stroke.Maybe ? new Pen(Muted, 1) : null, pill, 11, 11);
+        dc.DrawRoundedRectangle(fill, line.Style == Stroke.Maybe ? new Pen(Muted, 1) : null, pill, 6, 6);
         dc.DrawText(label, new Point(centre.X - label.Width / 2, centre.Y - label.Height / 2));
     }
 }

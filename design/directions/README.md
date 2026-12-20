@@ -56,7 +56,7 @@ Aynı A+C kimliği. Tek kalın hat: kutudaki satır → dosya → istasyon. Dosy
 
 **WPF riskleri:** hat konumlarının yerleşimden ölçülmesi; akış animasyonu; gerçek dosya önizlemesi ve gerekçe metninin konumu (OCR/PDF koordinatı gerekir); Mica; cümle içinde `Inline` vurgu; `text-wrap: balance` karşılığı yok.
 
-## H · Düzeltmeler (`h-duzeltmeler.html`): seçim bekliyor
+## H · Düzeltmeler (`h-duzeltmeler.html`): seçildi (2 · C · kısa yol)
 G seçildikten sonraki kullanıcı geri bildirimi için. Üstteki taralı şerit taslak aracıdır, uygulamaya girmez.
 
 - **Şekil:** hap ve daire düğme yok. Denetim 6, etiket ve tuş 4, kart 12, pencere 14. Yalnız rayın düğüm noktaları yuvarlaktır.

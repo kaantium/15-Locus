@@ -315,7 +315,7 @@ public sealed class CarryLayer : Canvas
 
     private FrameworkElement Card(FileItemViewModel item)
     {
-        var frame = new Border { Height = 136, CornerRadius = new CornerRadius(13) };
+        var frame = new Border { Height = 136, CornerRadius = new CornerRadius(6) };
         if (item.Preview is { HasPicture: true, Image: { } image })
         {
             frame.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
@@ -339,7 +339,7 @@ public sealed class CarryLayer : Canvas
         };
         _face = new Border
         {
-            Width = 220, Padding = new Thickness(6), CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1),
+            Width = 220, Padding = new Thickness(6), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
             Child = new StackPanel { Children = { frame, name } },
             RenderTransform = new TransformGroup { Children = { new ScaleTransform(1, 1, 44, 30), new TranslateTransform() } },
         };
@@ -356,7 +356,7 @@ public sealed class CarryLayer : Canvas
     {
         var face = new Border
         {
-            Width = 52, Height = 52, CornerRadius = new CornerRadius(16),
+            Width = 52, Height = 52, CornerRadius = new CornerRadius(6),
             RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = size,
             Child = new TextBlock
             {
@@ -377,7 +377,7 @@ public sealed class CarryLayer : Canvas
         hint.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Mute");
         var box = new Border
         {
-            MaxWidth = 560, Padding = new Thickness(20, 10, 20, 10), CornerRadius = new CornerRadius(14),
+            MaxWidth = 560, Padding = new Thickness(20, 10, 20, 10), CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(2), Child = new StackPanel { Children = { _sentence, hint } },
         };
         box.SetResourceReference(Border.BackgroundProperty, "Brush.Surface");

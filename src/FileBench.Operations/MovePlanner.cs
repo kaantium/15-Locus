@@ -68,6 +68,12 @@ public sealed class MovePlanner(IFileProbe probe) : IMovePlanner
             issues.Add(Issue(PlanIssueCode.SameLocation));
         }
 
+        // Both the path as chosen and where it really leads.
+        if (IsProtected(targetDirectory) || (to.FinalPath is not null && IsProtected(to.FinalPath)))
+        {
+            issues.Add(Issue(PlanIssueCode.TargetProtected, targetDirectory));
+        }
+
         switch (to.State)
         {
             case PathState.Directory:
@@ -84,6 +90,11 @@ public sealed class MovePlanner(IFileProbe probe) : IMovePlanner
                 else if (to.Identity.Value.VolumeSerial != from.Identity.Value.VolumeSerial)
                 {
                     issues.Add(Issue(PlanIssueCode.DifferentVolume));
+                }
+
+                if (!to.CanCreateFiles)
+                {
+                    issues.Add(Issue(PlanIssueCode.TargetNotWritable, targetDirectory));
                 }
 
                 if (!sameFolder)
@@ -119,6 +130,25 @@ public sealed class MovePlanner(IFileProbe probe) : IMovePlanner
         }
 
         return (snapshot, to.Identity, issues);
+    }
+
+    private static readonly string[] ProtectedRoots = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            Environment.GetEnvironmentVariable("ProgramW6432") ?? "",
+        }
+        .Where(root => root.Length > 0)
+        .ToArray();
+
+    private static bool IsProtected(string folder)
+    {
+        var path = folder.StartsWith(@"\\?\", StringComparison.Ordinal) ? folder[4..] : folder;
+        return path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                .Contains(".git", StringComparer.OrdinalIgnoreCase)
+            || ProtectedRoots.Any(root => PathRules.IsSameOrInside(path, root));
     }
 
     private static bool Differs(FileSnapshot expected, FileSnapshot actual) =>

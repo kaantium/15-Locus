@@ -1,0 +1,158 @@
+<UserControl x:Class="FileBench.App.Views.PickerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:FileBench.App.Controls"
+             xmlns:l="clr-namespace:FileBench.App.Localization"
+             xmlns:vm="clr-namespace:FileBench.App.ViewModels"
+             Focusable="False"
+             Visibility="{Binding IsPickerOpen, Converter={StaticResource Visible}}">
+    <!-- "Other target…": Tab stays inside, the arrows move the highlight while typing goes to the search box. -->
+    <Grid x:Name="Scrim" Background="{DynamicResource Brush.Scrim}"
+          KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
+        <Grid MaxWidth="640" MaxHeight="640" Margin="32,24" VerticalAlignment="Center">
+            <Border Style="{StaticResource Card.Shadow}" Effect="{DynamicResource Shadow.Float}" />
+            <Border x:Name="Panel" Style="{StaticResource Card.Face}">
+                <DockPanel DataContext="{Binding Picker}">
+                    <StackPanel DockPanel.Dock="Top" Margin="18,16,18,8">
+                        <TextBlock Text="{l:T PickTitle}" FontFamily="{StaticResource Font.Display}" FontSize="20" FontWeight="SemiBold"
+                                   AutomationProperties.HeadingLevel="Level1" />
+                        <TextBlock Text="{Binding FileName}" Style="{StaticResource Text.Small}" />
+                        <Grid Margin="0,10,0,0">
+                            <TextBox x:Name="Search" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" FontSize="14" Padding="10,7"
+                                     Background="{DynamicResource Brush.Sunken}" Foreground="{DynamicResource Brush.Ink}"
+                                     CaretBrush="{DynamicResource Brush.Ink}" BorderBrush="{DynamicResource Brush.Control}"
+                                     AutomationProperties.Name="{l:T PickSearch}">
+                                <TextBox.Template>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <Border x:Name="Box" CornerRadius="6" Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                                            <ScrollViewer x:Name="PART_ContentHost" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+                                                <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </TextBox.Template>
+                            </TextBox>
+                            <TextBlock Text="{l:T PickSearch}" Foreground="{DynamicResource Brush.Mute}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text.Length, ElementName=Search}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <TextBlock Text="{l:T PickNone}" Style="{StaticResource Text.Small}" Margin="0,8,0,0"
+                                   Visibility="{Binding HasNoMatch, Converter={StaticResource Visible}}" />
+                    </StackPanel>
+
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="18,10">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"
+                                       Visibility="{Binding CanApply, Converter={StaticResource Visible}}" />
+                            <Button x:Name="LinkButton" DockPanel.Dock="Right" Style="{StaticResource Button.Action}" Content="{Binding ApplyText}"
+                                    c:Ui.IsOn="True" IsEnabled="{Binding CanApply}" Click="OnLink" Margin="8,0,0,0" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Action}" Content="{l:T Cancel}"
+                                    Command="{Binding DataContext.ClosePickerCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            <TextBlock Text="{l:T PickKeys}" Style="{StaticResource Text.Small}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        </DockPanel>
+                    </Border>
+
+                    <ListBox x:Name="Rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding Current, Mode=TwoWay}" Margin="8,0,8,8"
+                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.Ink}" IsTextSearchEnabled="False"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.Template>
+                            <ControlTemplate TargetType="ListBox">
+                                <ScrollViewer Focusable="False" Padding="0">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ListBox.Template>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:PickRow}">
+                                <StackPanel>
+                                    <TextBlock x:Name="Group" Text="{Binding Group}" Style="{StaticResource Text.Small}" FontWeight="SemiBold"
+                                               Margin="10,8,10,4" />
+                                    <Border x:Name="Row" CornerRadius="6" Padding="8,6" Background="Transparent" BorderThickness="2"
+                                            BorderBrush="Transparent" Cursor="Hand" MouseLeftButtonUp="OnRow">
+                                        <DockPanel>
+                                            <Grid DockPanel.Dock="Left" Width="28">
+                                                <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5" HorizontalAlignment="Left"
+                                                        Background="Transparent" BorderBrush="{DynamicResource Brush.Control}" Tag="Box">
+                                                    <c:Icon x:Name="Tick" Data="{StaticResource Icon.Check}" Size="12" Visibility="Hidden"
+                                                            Foreground="{DynamicResource Brush.OnLink}" />
+                                                </Border>
+                                                <c:Icon x:Name="Folder" Data="{StaticResource Icon.Folder}" Size="18" HorizontalAlignment="Left" Visibility="Collapsed" />
+                                            </Grid>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" FontSize="11" VerticalAlignment="Center"
+                                                       Margin="10,0,0,0" Foreground="{DynamicResource Brush.Mute}" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+                                                <TextBlock x:Name="Sub" Text="{Binding Sub}" FontFamily="{StaticResource Font.Path}" FontSize="11"
+                                                           TextWrapping="Wrap" Foreground="{DynamicResource Brush.Mute}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Group}" Value="">
+                                        <Setter TargetName="Group" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Sub}" Value="">
+                                        <Setter TargetName="Sub" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:PickKind.Move}">
+                                        <Setter TargetName="Box" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="Folder" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:PickKind.Browse}">
+                                        <Setter TargetName="Box" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="Folder" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                                        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Link}" />
+                                        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Link}" />
+                                        <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.Sunken}" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                        <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                        <Setter TargetName="Row" Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

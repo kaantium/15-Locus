@@ -26,6 +26,12 @@ public enum PlanIssueCode
 
     /// <summary>The target path now leads to another folder than the one that was shown.</summary>
     TargetFolderChanged,
+
+    /// <summary>Arguments: target folder. Git internals, Windows, Program Files or ProgramData.</summary>
+    TargetProtected,
+
+    /// <summary>Arguments: target folder. The user may not add files there.</summary>
+    TargetNotWritable,
 }
 
 public sealed record PlanIssue(PlanIssueCode Code, IReadOnlyList<string> Arguments)

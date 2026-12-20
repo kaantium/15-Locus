@@ -10,12 +10,12 @@
           KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
           KeyboardNavigation.DirectionalNavigation="Contained">
         <Grid MaxWidth="1040" Margin="48,28" VerticalAlignment="Center">
-            <Border Style="{StaticResource Card.Shadow}" CornerRadius="28" Effect="{DynamicResource Shadow.Float}" />
-            <Border Style="{StaticResource Card.Face}" CornerRadius="28" Padding="34,24,34,22">
+            <Border Style="{StaticResource Card.Shadow}" CornerRadius="12" Effect="{DynamicResource Shadow.Float}" />
+            <Border Style="{StaticResource Card.Face}" CornerRadius="12" Padding="34,24,34,22">
                 <DockPanel DataContext="{Binding Confirm}">
                     <!-- Footer stays put; the plan scrolls if the window is short. -->
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" MinHeight="58" LastChildFill="True">
-                        <Button x:Name="MoveButton" DockPanel.Dock="Right" Style="{StaticResource Button.Pill}" FontSize="14"
+                        <Button x:Name="MoveButton" DockPanel.Dock="Right" Style="{StaticResource Button.Action}" FontSize="14"
                                 Padding="26,0" Height="46" VerticalAlignment="Center" MinWidth="150" Margin="14,0,0,0" IsEnabled="False"
                                 Content="{l:T ConfirmMove}" AutomationProperties.HelpText="{l:T NextVersion}" />
                         <Button x:Name="CancelButton" DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Margin="12,0,5,0" Padding="26,0" Height="46" VerticalAlignment="Center"
@@ -36,10 +36,10 @@
 
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,16,0,0">
                         <StackPanel>
-                            <Border Background="{DynamicResource Brush.Sunken}" CornerRadius="16" Padding="18,12">
+                            <Border Background="{DynamicResource Brush.Sunken}" CornerRadius="6" Padding="18,12">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Text.Label}" Text="{l:T OldPath, Upper=True}" />
-                                    <TextBlock c:SegmentText.Segments="{Binding OldSegments}" FontFamily="{StaticResource Font.Path}"
+                                    <TextBlock c:SegmentText.Segments="{Binding OldSegments}" c:SegmentText.BreakLeaf="True" FontFamily="{StaticResource Font.Path}"
                                                FontSize="14" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 </StackPanel>
                             </Border>
@@ -47,18 +47,18 @@
                             <Grid Height="62">
                                 <Rectangle Width="2" Height="11" VerticalAlignment="Top" Fill="{DynamicResource Brush.Accent}" />
                                 <Rectangle Width="2" Height="11" VerticalAlignment="Bottom"><Rectangle.Style><Style TargetType="Rectangle"><Setter Property="Fill" Value="{DynamicResource Brush.Accent}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Fill" Value="{DynamicResource Brush.Line}" /></DataTrigger></Style.Triggers></Style></Rectangle.Style></Rectangle>
-                                <Border Width="40" Height="40" BorderThickness="2"><Border.Style><Style TargetType="Border"><Setter Property="CornerRadius" Value="20" /><Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" /><Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Accent}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="CornerRadius" Value="10" /><Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" /><Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Danger}" /></DataTrigger></Style.Triggers></Style></Border.Style><c:Icon Size="22"><c:Icon.Style><Style TargetType="c:Icon"><Setter Property="Data" Value="{StaticResource Icon.Down}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Data" Value="{StaticResource Icon.Warn}" /></DataTrigger></Style.Triggers></Style></c:Icon.Style></c:Icon></Border>
+                                <Border Width="40" Height="40" BorderThickness="2"><Border.Style><Style TargetType="Border"><Setter Property="CornerRadius" Value="6" /><Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" /><Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Accent}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="CornerRadius" Value="6" /><Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" /><Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Danger}" /></DataTrigger></Style.Triggers></Style></Border.Style><c:Icon Size="22"><c:Icon.Style><Style TargetType="c:Icon"><Setter Property="Data" Value="{StaticResource Icon.Down}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Data" Value="{StaticResource Icon.Warn}" /></DataTrigger></Style.Triggers></Style></c:Icon.Style></c:Icon></Border>
                             </Grid>
 
-                            <Border CornerRadius="16" Padding="18,12" BorderThickness="2"><Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="Transparent" /><Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" /><Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" /></DataTrigger></Style.Triggers></Style></Border.Style>
+                            <Border CornerRadius="6" Padding="18,12" BorderThickness="2"><Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="Transparent" /><Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" /><Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" /></DataTrigger></Style.Triggers></Style></Border.Style>
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Text.Label}" Text="{Binding NewPathLabel}" />
-                                    <TextBlock c:SegmentText.Segments="{Binding NewSegments}" FontFamily="{StaticResource Font.Path}"
+                                    <TextBlock c:SegmentText.Segments="{Binding NewSegments}" c:SegmentText.BreakLeaf="True" FontFamily="{StaticResource Font.Path}"
                                                FontSize="14" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 </StackPanel>
                             </Border>
 
-                            <Border CornerRadius="16" Padding="18,14" Margin="0,14,0,0"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource Brush.Sunken}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Ink}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Danger}" /></DataTrigger><DataTrigger Binding="{Binding IsClear}" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.LinkSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Link}" /></DataTrigger></Style.Triggers></Style></Border.Style>
+                            <Border CornerRadius="6" Padding="18,14" Margin="0,14,0,0"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource Brush.Sunken}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Ink}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Danger}" /></DataTrigger><DataTrigger Binding="{Binding IsClear}" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.LinkSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Link}" /></DataTrigger></Style.Triggers></Style></Border.Style>
                                 <DockPanel>
                                     <c:Icon DockPanel.Dock="Left" Size="22" Margin="0,0,14,0" VerticalAlignment="Top"><c:Icon.Style><Style TargetType="c:Icon"><Setter Property="Data" Value="{StaticResource Icon.Hold}" /><Style.Triggers><DataTrigger Binding="{Binding IsBlocked}" Value="True"><Setter Property="Data" Value="{StaticResource Icon.Warn}" /></DataTrigger><DataTrigger Binding="{Binding IsClear}" Value="True"><Setter Property="Data" Value="{StaticResource Icon.Check}" /></DataTrigger></Style.Triggers></Style></c:Icon.Style></c:Icon>
                                     <StackPanel>
@@ -72,7 +72,7 @@
                             <ItemsControl ItemsSource="{Binding OtherIssues}" Focusable="False">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border x:Name="Issue" CornerRadius="14" Padding="18,10" Margin="0,8,0,0"
+                                        <Border x:Name="Issue" CornerRadius="6" Padding="18,10" Margin="0,8,0,0"
                                                 Background="{DynamicResource Brush.Sunken}">
                                             <DockPanel>
                                                 <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Warn}" Size="18" Margin="0,0,14,0" VerticalAlignment="Top" />

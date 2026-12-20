@@ -18,12 +18,23 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel;
     private readonly ThemeService _theme;
     private bool _keyRepeats;
+    private FrameworkElement? _invoker;
+    private string _peek = "";
 
     public MainWindow(MainViewModel viewModel, ThemeService theme)
     {
         InitializeComponent();
         DataContext = _viewModel = viewModel;
         _theme = theme;
+        TitleBar.Attach(this, theme);
+        viewModel.BrowseFolder = BrowseFolder;
+        AddHandler(MouseMoveEvent, new MouseEventHandler((_, e) => PointAt(e.OriginalSource)), true);
+        AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) =>
+        {
+            // Only keyboard focus previews; focus left behind by a click does not.
+            PointAt(InputManager.Current.MostRecentInputDevice is KeyboardDevice ? e.NewFocus : null);
+        }), true);
+        MouseLeave += (_, _) => PointAt(null);
         Wires.Root = Work;
         Wires.Queue = QueuePane.List;
         Carry.Attach(this, viewModel, Wires, StagePane);
@@ -47,13 +58,20 @@ public partial class MainWindow : Window
             theme.Changed -= OnThemeChanged;
             Loc.Instance.PropertyChanged -= OnLanguageChanged;
         };
-        ShowTheme();
         ShowLanguage();
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         _keyRepeats = e.IsRepeat;
+
+        // An open list or menu handles its own keys.
+        if (_viewModel.IsPickerOpen || TitleBar.IsMenuOpen)
+        {
+            base.OnPreviewKeyDown(e);
+            return;
+        }
+
         if (Carry.IsCarrying)
         {
             // While a file is held, only Esc does anything.
@@ -106,7 +124,8 @@ public partial class MainWindow : Window
     // Letters come as text, so they work on any keyboard layout.
     protected override void OnPreviewTextInput(TextCompositionEventArgs e)
     {
-        if (!_viewModel.IsConfirmOpen && !Carry.IsCarrying && e.Text.Length == 1)
+        if (!_viewModel.IsConfirmOpen && !_viewModel.IsPickerOpen && !TitleBar.IsMenuOpen && !Carry.IsCarrying
+            && e.Text.Length == 1)
         {
             var queueHadFocus = QueuePane.List.IsKeyboardFocusWithin;
 
@@ -114,7 +133,7 @@ public partial class MainWindow : Window
             e.Handled = _keyRepeats
                 ? e.Text.Length == 1 && char.IsLetter(e.Text[0])
                 : _viewModel.HandleLetter(e.Text[0]);
-            if (e.Handled && queueHadFocus && !_viewModel.IsConfirmOpen)
+            if (e.Handled && queueHadFocus)
             {
                 FocusQueue();
             }
@@ -126,7 +145,7 @@ public partial class MainWindow : Window
     private void FocusQueue() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
     {
         var list = QueuePane.List;
-        if (list.SelectedItem is not { } selected || _viewModel.IsConfirmOpen)
+        if (list.SelectedItem is not { } selected || _viewModel.IsConfirmOpen || _viewModel.IsPickerOpen)
         {
             return;
         }
@@ -138,15 +157,30 @@ public partial class MainWindow : Window
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.IsConfirmOpen))
+        if (e.PropertyName == nameof(MainViewModel.IsPickerOpen))
+        {
+            if (_viewModel.IsPickerOpen)
+            {
+                RememberFocus();
+                PointAt(null);
+                Picker.FocusSearch();
+            }
+            else
+            {
+                RestoreFocus();
+            }
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsConfirmOpen))
         {
             if (_viewModel.IsConfirmOpen)
             {
+                RememberFocus();
+                PointAt(null);
                 Confirm.FocusCancel();
             }
             else
             {
-                StagePane.FocusMove();
+                RestoreFocus();
             }
         }
         else if (e.PropertyName == nameof(MainViewModel.Selected))
@@ -156,11 +190,88 @@ public partial class MainWindow : Window
             // or removed, which would leave the keyboard nowhere.
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, () =>
             {
-                if (!_viewModel.IsConfirmOpen && Keyboard.FocusedElement is null or Window or ListBox)
+                if (Keyboard.FocusedElement is null or Window or ListBox)
                 {
                     FocusQueue();
                 }
             });
+        }
+    }
+
+    // Where the keyboard goes back to when a dialog closes: the control that opened it.
+    private void RememberFocus()
+    {
+        if (_invoker is null && Keyboard.FocusedElement is FrameworkElement element
+            && !Picker.IsKeyboardFocusWithin && !Confirm.IsKeyboardFocusWithin)
+        {
+            _invoker = element;
+        }
+    }
+
+    // Deferred: choosing a folder closes the list and opens the question in one go.
+    private void RestoreFocus() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+    {
+        if (_viewModel.IsConfirmOpen || _viewModel.IsPickerOpen)
+        {
+            return;
+        }
+
+        var invoker = _invoker;
+        _invoker = null;
+        if (invoker is not (null or ListBoxItem) && invoker.IsVisible && invoker.IsEnabled && invoker.Focus())
+        {
+            return;
+        }
+
+        FocusQueue();
+    });
+
+    private string? BrowseFolder()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = Loc.Instance["PickBrowse"],
+            InitialDirectory = System.IO.Path.GetDirectoryName(_viewModel.WatchedPath) ?? "",
+        };
+        return dialog.ShowDialog(this) == true ? dialog.FolderName : null;
+    }
+
+    // Pointing at a decision shows what it would do to the preview and the ray.
+    private void PointAt(object? source)
+    {
+        var peek = "";
+        for (var at = source as DependencyObject; at is not null && peek.Length == 0 && !Carry.IsCarrying;
+             at = at is Visual ? VisualTreeHelper.GetParent(at) : LogicalTreeHelper.GetParent(at))
+        {
+            if (at is Button { IsEnabled: true })
+            {
+                peek = Motion.GetPeek(at);
+            }
+        }
+
+        if (peek == _peek)
+        {
+            return;
+        }
+
+        _peek = peek;
+        Wires.Peek = peek;
+        if (Wires.Anchored("Preview") is not { } preview)
+        {
+            return;
+        }
+
+        var scale = new ScaleTransform();
+        var shift = new TranslateTransform();
+        preview.RenderTransformOrigin = new Point(0.5, 0.5);
+        preview.RenderTransform = new TransformGroup { Children = { scale, shift } };
+        preview.Opacity = peek == "ignore" ? 0.4 : 1;
+        if (peek == "move")
+        {
+            (scale.ScaleX, scale.ScaleY, shift.X) = (0.975, 0.975, 18);
+            Motion.Play(scale, ScaleTransform.ScaleXProperty, 1, 0.975, 300);
+            Motion.Play(scale, ScaleTransform.ScaleYProperty, 1, 0.975, 300);
+            Motion.Play(shift, TranslateTransform.XProperty, 0, 18, 300);
         }
     }
 
@@ -219,18 +330,7 @@ public partial class MainWindow : Window
     private ListBoxItem? Row(object? item) =>
         item is null ? null : QueuePane.List.ItemContainerGenerator.ContainerFromItem(item) as ListBoxItem;
 
-    private void OnToggleTheme(object sender, RoutedEventArgs e) => _theme.Toggle();
-
-    private void OnThemeChanged(object? sender, EventArgs e)
-    {
-        ShowTheme();
-        WindowBackdrop.Apply(this, _theme.IsDark);
-    }
-
-    private void ShowTheme()
-    {
-        ThemeButton.Tag = FindResource(_theme.IsDark ? "Icon.Sun" : "Icon.Moon");
-    }
+    private void OnThemeChanged(object? sender, EventArgs e) => WindowBackdrop.Apply(this, _theme.IsDark);
 
     private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -240,15 +340,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowLanguage()
-    {
+    private void ShowLanguage() =>
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(Loc.Instance.Culture.IetfLanguageTag);
-        foreach (var (chip, on) in new[] { (TrChip, Loc.Instance.IsTurkish), (EnChip, !Loc.Instance.IsTurkish) })
-        {
-            chip.SetResourceReference(Border.BackgroundProperty, on ? "Brush.Ink" : "Brush.Glass");
-            ((TextBlock)chip.Child).SetResourceReference(TextBlock.ForegroundProperty, on ? "Brush.Bg" : "Brush.Mute");
-        }
-    }
 
     // Below 1340 x 780 the side columns and headings shrink; the gap for the ray stays wide enough.
     private void Fit()

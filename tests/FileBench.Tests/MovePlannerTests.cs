@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using FileBench.Core.Files;
 using FileBench.Core.Planning;
 using FileBench.Operations;
@@ -201,6 +204,100 @@ public sealed class MovePlannerTests : IDisposable
 
         Assert.True(plan.IsBlocked);
         Assert.Contains(PlanIssueCode.TargetUnverifiable, Codes(plan.Issues));
+    }
+
+    [Theory]
+    [InlineData(@"repo\.git")]
+    [InlineData(@"repo\.GIT\hooks")]
+    public void A_folder_inside_a_git_directory_blocks(string folder)
+    {
+        var plan = Planner.CreatePlan(_record, _temp.Folder(folder));
+
+        Assert.True(plan.IsBlocked);
+        Assert.Contains(PlanIssueCode.TargetProtected, Codes(plan.Issues));
+        Assert.False(Planner.Revalidate(plan).CanProceed);
+    }
+
+    [Theory]
+    [InlineData(Environment.SpecialFolder.Windows, "")]
+    [InlineData(Environment.SpecialFolder.Windows, "System32")]
+    [InlineData(Environment.SpecialFolder.ProgramFiles, "")]
+    [InlineData(Environment.SpecialFolder.ProgramFilesX86, "")]
+    [InlineData(Environment.SpecialFolder.CommonApplicationData, "")]
+    public void A_system_folder_blocks(Environment.SpecialFolder root, string child)
+    {
+        var plan = Planner.CreatePlan(_record, Path.Combine(Environment.GetFolderPath(root), child));
+
+        Assert.True(plan.IsBlocked);
+        Assert.Contains(PlanIssueCode.TargetProtected, Codes(plan.Issues));
+    }
+
+    [Fact]
+    public void A_junction_or_short_name_does_not_hide_a_protected_folder()
+    {
+        var hooks = _temp.Folder(@"repo\.git\hooks");
+        var targets = new List<string> { _temp.At("to-git"), _temp.At("to-windows") };
+        Junction(targets[0], hooks);
+        Junction(targets[1], Environment.GetFolderPath(Environment.SpecialFolder.Windows));
+        var shortGit = _temp.At("repo", "GIT~1");
+        if (Directory.Exists(shortGit))
+        {
+            targets.Add(shortGit);
+        }
+
+        try
+        {
+            Assert.All(targets, target => Assert.Contains(
+                PlanIssueCode.TargetProtected, Codes(Planner.CreatePlan(_record, target).Issues)));
+        }
+        finally
+        {
+            Directory.Delete(targets[0]);
+            Directory.Delete(targets[1]);
+        }
+    }
+
+    [Fact]
+    public void A_folder_that_only_resembles_a_protected_one_is_allowed()
+    {
+        Assert.False(Planner.CreatePlan(_record, _temp.Folder(@"Windows\.github")).IsBlocked);
+    }
+
+    [Fact]
+    public void Denied_permission_to_add_files_blocks_at_preview_and_later_without_writing()
+    {
+        var folder = new DirectoryInfo(_target);
+        var earlier = Planner.CreatePlan(_record, _target);
+        var rule = new FileSystemAccessRule(
+            WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles, AccessControlType.Deny);
+        var security = folder.GetAccessControl();
+        security.AddAccessRule(rule);
+        folder.SetAccessControl(security);
+        try
+        {
+            var plan = Planner.CreatePlan(_record, _target);
+
+            Assert.True(plan.IsBlocked);
+            Assert.Contains(PlanIssueCode.TargetNotWritable, Codes(plan.Issues));
+            Assert.Contains(PlanIssueCode.TargetNotWritable, Codes(Planner.Revalidate(earlier).Issues));
+            Assert.Empty(folder.EnumerateFileSystemInfos());
+        }
+        finally
+        {
+            security.RemoveAccessRule(rule);
+            folder.SetAccessControl(security);
+        }
+    }
+
+    private static void Junction(string link, string target)
+    {
+        var info = new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+        {
+            CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        };
+        using var process = Process.Start(info)!;
+        process.WaitForExit();
+        Assert.Equal(0, process.ExitCode);
     }
 
     [Theory]

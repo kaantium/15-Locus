@@ -146,4 +146,34 @@
   <data name="NothingYet" xml:space="preserve"><value>Your decision shows here; press Z to undo.</value></data>
   <data name="KeysUndo" xml:space="preserve"><value>undo</value></data>
   <data name="DragHint" xml:space="preserve"><value>Drag onto a collection</value></data>
+  <data name="KeyPick" xml:space="preserve"><value>C</value></data>
+  <data name="PickOther" xml:space="preserve"><value>Other target…</value></data>
+  <data name="MoveHere" xml:space="preserve"><value>Move here</value></data>
+  <data name="PickTitle" xml:space="preserve"><value>Choose the target yourself</value></data>
+  <data name="PickSearch" xml:space="preserve"><value>Search collections or folders</value></data>
+  <data name="PickLink" xml:space="preserve"><value>Link to a collection · the file stays put</value></data>
+  <data name="PickMove" xml:space="preserve"><value>Move to a folder · a confirmation opens first</value></data>
+  <data name="PickBrowse" xml:space="preserve"><value>Choose a folder…</value></data>
+  <data name="PickBrowseSub" xml:space="preserve"><value>Opens the Windows folder dialog</value></data>
+  <data name="PickApply" xml:space="preserve"><value>Link ({0})</value></data>
+  <data name="PickKeys" xml:space="preserve"><value>↑↓ move · Space tick · Enter choose · Esc close</value></data>
+  <data name="PickNone" xml:space="preserve"><value>No matching target.</value></data>
+  <data name="Already" xml:space="preserve"><value>already linked</value></data>
+  <data name="ProjectFolder" xml:space="preserve"><value>project folder</value></data>
+  <data name="FullPath" xml:space="preserve"><value>Full path</value></data>
+  <data name="HidePath" xml:space="preserve"><value>Hide full path</value></data>
+  <data name="LanguageHeader" xml:space="preserve"><value>Language</value></data>
+  <data name="ThemeHeader" xml:space="preserve"><value>Theme</value></data>
+  <data name="FollowWindows" xml:space="preserve"><value>Follow Windows</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="CloseWindow" xml:space="preserve"><value>Close</value></data>
+  <data name="PickWill" xml:space="preserve"><value>Will link: {0}</value></data>
+  <data name="Issue_TargetProtected_Title" xml:space="preserve"><value>This folder is protected</value></data>
+  <data name="Issue_TargetProtected_Note" xml:space="preserve"><value>Files are not moved into Git internals or Windows and program folders: {0}</value></data>
+  <data name="Issue_TargetNotWritable_Title" xml:space="preserve"><value>You cannot add files to this folder</value></data>
+  <data name="Issue_TargetNotWritable_Note" xml:space="preserve"><value>Choose a folder you may write to: {0}</value></data>
 </root>

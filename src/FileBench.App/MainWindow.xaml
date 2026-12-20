@@ -5,14 +5,24 @@
         xmlns:l="clr-namespace:FileBench.App.Localization"
         xmlns:v="clr-namespace:FileBench.App.Views"
         Title="{l:T AppTitle}"
-        Width="1456" Height="939" MinWidth="1100" MinHeight="720"
+        Width="1456" Height="939" MinWidth="1100" MinHeight="720" ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Bg}"
         Foreground="{DynamicResource Brush.Ink}"
         FontFamily="{StaticResource Font.Ui}" FontSize="14"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
-    <Grid>
-        <Grid x:Name="Root" Margin="0,4,14,14">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="-1" CornerRadius="0"
+                      UseAeroCaptionButtons="False" NonClientFrameEdges="None" />
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="Frame">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <v:TitleBar x:Name="TitleBar" />
+
+        <Grid x:Name="Root" Grid.Row="1" Margin="0,0,14,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="RailColumn" Width="76" />
                 <ColumnDefinition />
@@ -20,7 +30,7 @@
 
             <!-- Rail -->
             <DockPanel LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
-                <Border DockPanel.Dock="Top" Width="52" Height="52" CornerRadius="17" Margin="0,2,0,18"
+                <Border DockPanel.Dock="Top" Width="52" Height="52" CornerRadius="6" Margin="0,2,0,18"
                         Background="{DynamicResource Brush.Sun}">
                     <c:Icon Data="{StaticResource Icon.Inbox}" Size="24" Foreground="{DynamicResource Brush.OnSun}" />
                 </Border>
@@ -28,25 +38,10 @@
                         KeyboardNavigation.TabIndex="1" Content="{l:T RailPending}" c:Ui.IsOn="{Binding ShowingPending}" Command="{Binding ShowPendingCommand}" />
                 <Button DockPanel.Dock="Top" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Check}"
                         KeyboardNavigation.TabIndex="2" Content="{l:T RailDone}" c:Ui.IsOn="{Binding ShowingDecided}" Command="{Binding ShowDecidedCommand}" />
-
-                <Button x:Name="ThemeButton" DockPanel.Dock="Bottom" KeyboardNavigation.TabIndex="4" Style="{StaticResource Button.Rail}" Margin="0"
-                        AutomationProperties.Name="{l:T Theme}" ToolTip="{l:T Theme}" Click="OnToggleTheme" />
-                <Button DockPanel.Dock="Bottom" Style="{StaticResource Button.Pill}" Padding="4" Margin="0,0,0,6" HorizontalAlignment="Center"
-                        Background="{DynamicResource Brush.Glass}" BorderBrush="{DynamicResource Brush.Edge}"
-                        KeyboardNavigation.TabIndex="3" Command="{Binding ToggleLanguageCommand}" AutomationProperties.Name="{l:T Lang}" ToolTip="{l:T Lang}">
-                    <StackPanel>
-                        <Border x:Name="TrChip" CornerRadius="10" Padding="8,2">
-                            <TextBlock Text="TR" FontSize="10" FontWeight="Bold" />
-                        </Border>
-                        <Border x:Name="EnChip" CornerRadius="10" Padding="8,2">
-                            <TextBlock Text="EN" FontSize="10" FontWeight="Bold" />
-                        </Border>
-                    </StackPanel>
-                </Button>
             </DockPanel>
 
             <!-- Shell -->
-            <Border Grid.Column="1" Style="{StaticResource Card.Inset}" Background="{DynamicResource Brush.Glass}" CornerRadius="28" Padding="16,0,16,16">
+            <Border Grid.Column="1" Style="{StaticResource Card.Inset}" Background="{DynamicResource Brush.Glass}" CornerRadius="14" Padding="16,0,16,16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -86,8 +81,9 @@
         </Grid>
 
         <!-- What is carried or flowing; never takes the pointer. -->
-        <c:CarryLayer x:Name="Carry" IsHitTestVisible="False" />
+        <c:CarryLayer x:Name="Carry" Grid.RowSpan="2" IsHitTestVisible="False" />
 
-        <v:ConfirmView x:Name="Confirm" />
+        <v:PickerView x:Name="Picker" Grid.Row="1" />
+        <v:ConfirmView x:Name="Confirm" Grid.Row="1" />
     </Grid>
 </Window>

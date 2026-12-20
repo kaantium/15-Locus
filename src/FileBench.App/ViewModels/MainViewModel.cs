@@ -72,6 +72,8 @@ public sealed class MainViewModel : ObservableObject
     private string _dragSentence = "";
     private DropKind _dragKind;
     private readonly Stack<Decision> _decisions = new();
+    private PickerViewModel? _picker;
+    private bool _showFullPath;
 
     public MainViewModel(
         Loc loc, IFileCatalog catalog, ISuggestionEngine engine, IMovePlanner planner,
@@ -101,6 +103,10 @@ public sealed class MainViewModel : ObservableObject
         ShowDecidedCommand = new RelayCommand(() => ShowingDecided = true);
         CancelConfirmCommand = new RelayCommand(CloseConfirm);
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
+        MoveHereCommand = new RelayCommand(p => MoveTo((StationViewModel)p!), p => p is StationViewModel { CanMoveHere: true });
+        PickCommand = new RelayCommand(OpenPicker, () => CanPick);
+        ClosePickerCommand = new RelayCommand(ClosePicker);
+        ToggleFullPathCommand = new RelayCommand(() => ShowFullPath = !ShowFullPath);
         ToggleLanguageCommand = new RelayCommand(() => _loc.Toggle());
 
         catalog.Changed += (_, _) => _post(() =>
@@ -117,6 +123,8 @@ public sealed class MainViewModel : ObservableObject
                 _confirm?.Refresh();
                 HoverDrop(null, DropKind.None);
                 RaiseHistory();
+                ClosePicker();
+                Raise(nameof(WatchedCrumbs));
             }
         };
         Refresh();
@@ -145,6 +153,42 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ToggleLanguageCommand { get; }
 
     public RelayCommand UndoCommand { get; }
+
+    public RelayCommand MoveHereCommand { get; }
+
+    public RelayCommand PickCommand { get; }
+
+    public RelayCommand ClosePickerCommand { get; }
+
+    public RelayCommand ToggleFullPathCommand { get; }
+
+    /// <summary>"Other target…", while it is open.</summary>
+    public PickerViewModel? Picker
+    {
+        get => _picker;
+        private set
+        {
+            if (Set(ref _picker, value))
+            {
+                Raise(nameof(IsPickerOpen));
+            }
+        }
+    }
+
+    public bool IsPickerOpen => _picker is not null;
+
+    public bool CanPick => Actionable is not null;
+
+    /// <summary>Set by the view: the Windows folder dialog. Null when the user cancels.</summary>
+    public Func<string?>? BrowseFolder { get; set; }
+
+    public bool ShowFullPath { get => _showFullPath; private set => Set(ref _showFullPath, value); }
+
+    /// <summary>The watched folder, shortened; the full path is in <see cref="WatchedPath"/>.</summary>
+    public IReadOnlyList<Segment> WatchedCrumbs => ShortText.CrumbSegments(WatchedPath, Root);
+
+    // Folders are told apart from here down: the parent of the watched folder.
+    private string? Root => WatchedPath.Length == 0 ? null : Path.GetDirectoryName(WatchedPath);
 
     public bool CanUndo => _decisions.Count > 0;
 
@@ -283,6 +327,7 @@ public sealed class MainViewModel : ObservableObject
         });
         _monitorStatus = monitor.Status;
         Raise(nameof(WatchedPath));
+        Raise(nameof(WatchedCrumbs));
         Refresh();
     }
 
@@ -312,7 +357,7 @@ public sealed class MainViewModel : ObservableObject
 
     public void MoveSelection(int delta)
     {
-        if (Queue.Count == 0 || IsConfirmOpen || IsDragging)
+        if (Queue.Count == 0 || IsConfirmOpen || IsPickerOpen || IsDragging)
         {
             return;
         }
@@ -331,7 +376,8 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var key = letter is 'ı' or 'İ' ? "I" : char.ToUpperInvariant(letter).ToString();
-        var command = key == _loc["KeyMove"] ? MoveCommand
+        var command = key == _loc["KeyPick"] ? PickCommand
+            : key == _loc["KeyMove"] ? MoveCommand
             : key == _loc["KeyLink"] ? LinkCommand
             : key == _loc["KeyHold"] ? HoldCommand
             : key == _loc["KeyIgnore"] ? IgnoreCommand
@@ -341,7 +387,7 @@ public sealed class MainViewModel : ObservableObject
             return false;
         }
 
-        if (!IsConfirmOpen && !IsDragging && (_decidedAt is not { } at || _time.GetElapsedTime(at) >= KeyGuard))
+        if (!IsConfirmOpen && !IsPickerOpen && !IsDragging && (_decidedAt is not { } at || _time.GetElapsedTime(at) >= KeyGuard))
         {
             command.Execute(null);
         }
@@ -355,7 +401,7 @@ public sealed class MainViewModel : ObservableObject
     /// </summary>
     public void Undo()
     {
-        if (IsConfirmOpen || IsDragging || _flowing || !_decisions.TryPop(out var decision))
+        if (IsConfirmOpen || IsPickerOpen || IsDragging || _flowing || !_decisions.TryPop(out var decision))
         {
             return;
         }
@@ -398,7 +444,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Picks a file up. False when it cannot go anywhere.</summary>
     public bool BeginDrag(FileItemViewModel item)
     {
-        if (IsConfirmOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing)
+        if (IsConfirmOpen || IsPickerOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing)
         {
             return false;
         }
@@ -560,7 +606,106 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenConfirm()
     {
-        if (Actionable is not { Suggestion.TargetFolder: { } folder } item || IsConfirmOpen || _flowing)
+        if (Actionable?.Suggestion.TargetFolder is { } folder)
+        {
+            OpenConfirm(folder);
+        }
+    }
+
+    private void MoveTo(StationViewModel station)
+    {
+        if (Actionable is { } item && station.CanMoveHere && FolderOf(item, station.Id) is { } folder)
+        {
+            OpenConfirm(folder);
+        }
+    }
+
+    // The suggested folder when this is the suggested collection, otherwise the collection's own.
+    private string? FolderOf(FileItemViewModel item, Guid collection) =>
+        item.Suggestion is { TargetFolder: { } suggested } && item.Suggestion.CollectionIds.Contains(collection)
+            ? suggested
+            : _projects.FirstOrDefault(p => p.Collection.Id == collection)?.TargetFolder;
+
+    private void OpenPicker()
+    {
+        if (Actionable is not { } item || IsConfirmOpen || IsPickerOpen || IsDragging || _flowing)
+        {
+            return;
+        }
+
+        var linked = _catalog.CollectionsOf(item.Id).Select(c => c.Id).ToHashSet();
+        var rows = Stations.Select(s => new PickRow
+        {
+            Kind = PickKind.Link,
+            Title = s.Name,
+            CollectionId = s.Id,
+            IsEnabled = !linked.Contains(s.Id),
+            Note = linked.Contains(s.Id) ? _loc["Already"] : $"{s.Count} {s.CountLabel}",
+        }).ToList();
+        rows.AddRange(_projects.Select(p => new PickRow
+        {
+            Kind = PickKind.Move,
+            Title = string.Join(" › ", ShortText.Crumbs(p.TargetFolder, Root)),
+            Sub = p.TargetFolder,
+            Note = _loc["ProjectFolder"],
+            Folder = p.TargetFolder,
+        }));
+        rows.Add(new PickRow { Kind = PickKind.Browse, Title = _loc["PickBrowse"], Sub = _loc["PickBrowseSub"], Note = "Ctrl+O" });
+        Picker = new PickerViewModel(_loc, item.Id, item.Name, rows);
+    }
+
+    public void ClosePicker() => Picker = null;
+
+    /// <summary>
+    /// Takes a row: a collection is linked together with the ticked ones, a folder only opens the question.
+    /// </summary>
+    public void Choose(PickRow row)
+    {
+        if (_picker is not { } picker || !row.IsEnabled)
+        {
+            return;
+        }
+
+        if (row.Kind == PickKind.Link)
+        {
+            // The chosen collection is always among those linked, whatever else was ticked.
+            row.IsChecked = true;
+            LinkPicked();
+            return;
+        }
+
+        var folder = row.Kind == PickKind.Browse ? BrowseFolder?.Invoke() : row.Folder;
+
+        // Cancelling the folder dialog goes back to the list. The disk may have changed while it was open.
+        if (string.IsNullOrEmpty(folder) || _picker != picker)
+        {
+            return;
+        }
+
+        Picker = null;
+        if (Actionable?.Id == picker.FileId)
+        {
+            OpenConfirm(folder);
+        }
+    }
+
+    public void LinkPicked()
+    {
+        if (_picker is not { CanApply: true } picker)
+        {
+            return;
+        }
+
+        Picker = null;
+        if (Actionable is { } item && item.Id == picker.FileId)
+        {
+            Link(item, picker.Ticked);
+        }
+    }
+
+    private void OpenConfirm(string folder)
+    {
+        if (Actionable is not { } item || IsConfirmOpen || IsPickerOpen || _flowing)
         {
             return;
         }
@@ -753,6 +898,11 @@ public sealed class MainViewModel : ObservableObject
         var visible = items.Where(i => i.IsDone == _showingDecided).ToList();
 
         Sync(visible);
+        if (_picker is { } picker && Actionable?.Id != picker.FileId)
+        {
+            Picker = null;
+        }
+
         UpdateHeader(items);
         UpdateState(files.Count, visible.Count);
         UpdateStage();
@@ -1004,6 +1154,7 @@ public sealed class MainViewModel : ObservableObject
             Name = NameHighlighter.Mark(record.Name, terms.Select((term, i) => (term, i + 1)).ToList()),
             Reasons = Reasons(item, terms),
             CurrentPath = record.Path,
+            Crumbs = ShortText.CrumbSegments(Path.GetDirectoryName(record.Path) ?? record.Path, Root),
             LitMark = _stage?.File == item ? _stage.LitMark : 0,
         };
     }
@@ -1126,13 +1277,22 @@ public sealed class MainViewModel : ObservableObject
                 ? PathDiff.Split(Path.Combine(folder, item.Name), item.Record.Path)
                 : [];
             station.Clash = station.Role == StationRole.Move && item!.HasClash ? _loc["Issue_TargetExists_Title"] : "";
+            station.NewCrumbs = station.Role == StationRole.Move && item!.Suggestion.TargetFolder is { } target
+                ? ShortText.CrumbSegments(target, Root, mark: true)
+                : [];
             station.CanLink = Actionable is not null && !linkedToSelected.Contains(station.Id);
+            station.CanMoveHere = Actionable is { } actionable && FolderOf(actionable, station.Id) is { } to
+                && !string.Equals(to, Path.GetDirectoryName(actionable.Record.Path), StringComparison.OrdinalIgnoreCase);
+            station.RecommendMove = station.Role == StationRole.Move && station.CanMoveHere;
+            station.RecommendLink = station.Role == StationRole.Link && station.CanLink;
+            station.MoveName = $"{_loc["MoveHere"]}: {station.Name}";
             station.LinkName = $"{_loc["LinkHere"]}: {station.Name}";
         }
 
         HasNoTarget = item is not null && Stations.All(s => s.Role == StationRole.Idle);
         Raise(nameof(HasNoTarget));
         LinkHereCommand.RaiseCanExecuteChanged();
+        MoveHereCommand.RaiseCanExecuteChanged();
     }
 
     private void RaiseActions()
@@ -1150,6 +1310,8 @@ public sealed class MainViewModel : ObservableObject
         LinkCommand.RaiseCanExecuteChanged();
         HoldCommand.RaiseCanExecuteChanged();
         IgnoreCommand.RaiseCanExecuteChanged();
+        Raise(nameof(CanPick));
+        PickCommand.RaiseCanExecuteChanged();
     }
 
     private string StateText(FileRecord record) => record.Disposition switch

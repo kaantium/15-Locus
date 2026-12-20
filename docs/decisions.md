@@ -29,3 +29,4 @@ Bitti ölçütü:
 - Sürükle-bırak ve animasyonlar Dilim 2'den Dilim 1'e alındı; onlarsız akış anlaşılmıyor.
 - Gerçek taşıma hâlâ yok.
 - Kararları (bağla/beklet/yok say) geri alma da Dilim 1'e alındı (kullanıcı onayı).
+- H seçimleri: karar alanı 2 (hedefte karar; alt çubuk kalkar), dil/tema C (başlık çubuğunda iki açılır liste; Windows'u izle dahil), ana ekranda yollar kısaltılır ve 'Tam yol' ile açılır, onay ekranında her zaman tam. Kaynak: `design/directions/h-duzeltmeler.html`.

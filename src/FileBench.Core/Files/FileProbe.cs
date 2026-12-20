@@ -25,7 +25,17 @@ public enum PathState
     Unknown,
 }
 
-public sealed record DirectoryProbeResult(PathState State, FileIdentity? Identity = null, bool IsLocal = false);
+/// <param name="State">What the path leads to.</param>
+/// <param name="Identity">Identity of the folder, links resolved.</param>
+/// <param name="IsLocal">On a disk of this computer.</param>
+/// <param name="CanCreateFiles">The user's permissions allow adding a file. Checked without writing.</param>
+/// <param name="FinalPath">Where the path really leads: links and short names resolved.</param>
+public sealed record DirectoryProbeResult(
+    PathState State,
+    FileIdentity? Identity = null,
+    bool IsLocal = false,
+    bool CanCreateFiles = true,
+    string? FinalPath = null);
 
 /// <summary>Read-only access to the file system. Implemented in the Windows project.</summary>
 public interface IFileProbe

@@ -5,39 +5,6 @@
              xmlns:l="clr-namespace:FileBench.App.Localization"
              Focusable="False">
     <DockPanel>
-        <!-- Decision bar -->
-        <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0" HorizontalAlignment="Center">
-            <Border CornerRadius="30" Background="{DynamicResource Brush.Dock}" Effect="{DynamicResource Shadow.Float}" />
-            <Border CornerRadius="30" Background="{DynamicResource Brush.Dock}" BorderBrush="{DynamicResource Brush.DockEdge}"
-                    BorderThickness="1" Padding="4,5">
-                <Viewbox StretchDirection="DownOnly" Stretch="Uniform">
-                    <StackPanel x:Name="Actions" Orientation="Horizontal">
-                        <Button x:Name="MoveButton" Tag="{StaticResource Icon.Move}"
-                                Content="{l:T Move}" c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyMove]}"
-                                c:Ui.IsOn="{Binding RecommendMove}" Command="{Binding MoveCommand}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource Button.Decision}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CanMove}" Value="False">
-                                            <Setter Property="ToolTip" Value="{l:T MoveOff}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button Style="{StaticResource Button.Decision}" Tag="{StaticResource Icon.Link}" Content="{l:T Link}"
-                                c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyLink]}"
-                                c:Ui.IsOn="{Binding RecommendLink}" Command="{Binding LinkCommand}" />
-                        <Button Style="{StaticResource Button.Decision}" Tag="{StaticResource Icon.Hold}" Content="{l:T Hold}"
-                                c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyHold]}"
-                                c:Ui.IsOn="{Binding RecommendHold}" Command="{Binding HoldCommand}" />
-                        <Button Style="{StaticResource Button.Decision}" Tag="{StaticResource Icon.Ignore}" Content="{l:T Ignore}"
-                                c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyIgnore]}" Command="{Binding IgnoreCommand}" />
-                    </StackPanel>
-                </Viewbox>
-            </Border>
-        </Grid>
-
         <!-- File card -->
         <Grid c:WireLayer.Anchor="Card">
             <Border Style="{StaticResource Card.Shadow}" />
@@ -145,13 +112,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Note" Focusable="True" CornerRadius="12" Padding="8,6" Background="Transparent"
+                                <Border x:Name="Note" Focusable="True" CornerRadius="8" Padding="8,6" Background="Transparent"
                                         FocusVisualStyle="{StaticResource Focus.Row}" KeyboardNavigation.IsTabStop="True"
                                         AutomationProperties.Name="{Binding Text}"
                                         MouseEnter="OnReasonEnter" MouseLeave="OnReasonLeave"
                                         GotKeyboardFocus="OnReasonEnter" LostKeyboardFocus="OnReasonLeave">
                                     <DockPanel>
-                                        <Border DockPanel.Dock="Left" Width="19" Height="19" CornerRadius="7" Margin="0,0,8,0" VerticalAlignment="Top"
+                                        <Border DockPanel.Dock="Left" Width="19" Height="19" CornerRadius="4" Margin="0,0,8,0" VerticalAlignment="Top"
                                                 Background="{DynamicResource Brush.Sun}">
                                             <TextBlock Text="{Binding Number}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.OnSun}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -171,25 +138,42 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Brush.Sunken}" CornerRadius="10" Padding="12,7">
-                        <DockPanel>
-                            <TextBlock Style="{StaticResource Text.Label}" Text="{l:T Current, Upper=True}" Margin="0,2,10,0" VerticalAlignment="Top" />
-                            <TextBox Text="{Binding CurrentPath, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
-                                     Background="Transparent" Foreground="{DynamicResource Brush.Ink}" Padding="0"
-                                     FontFamily="{StaticResource Font.Path}" FontSize="12" AutomationProperties.Name="{l:T Current}"
-                                     FocusVisualStyle="{x:Null}" IsTabStop="False" />
-                        </DockPanel>
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Brush.Sunken}" CornerRadius="6" Padding="12,7">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Label}" Text="{l:T Current, Upper=True}"
+                                           VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <Button DockPanel.Dock="Right" Margin="10,0,0,0"
+                                        Command="{Binding DataContext.ToggleFullPathCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Link}">
+                                            <Setter Property="Content" Value="{l:T FullPath}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding DataContext.ShowFullPath, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                    <Setter Property="Content" Value="{l:T HidePath}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <TextBlock c:SegmentText.Segments="{Binding Crumbs}" ToolTip="{Binding CurrentPath}" FontSize="13" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" />
+                            </DockPanel>
+                            <TextBlock x:Name="FullPath" Text="{Binding CurrentPath}" FontFamily="{StaticResource Font.Path}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding DataContext.ShowFullPath, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}}" />
+                        </StackPanel>
                     </Border>
 
                     <!-- Preview -->
                     <c:AspectBox Margin="0,10,0,18">
                         <Grid c:WireLayer.Anchor="Preview" x:Name="PreviewDeck" Cursor="Hand">
-                            <Border CornerRadius="16" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
+                            <Border CornerRadius="8" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
                                     BorderThickness="1" Margin="24,14,24,-14" Opacity="0.65" />
-                            <Border CornerRadius="16" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
+                            <Border CornerRadius="8" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
                                     BorderThickness="1" Margin="12,7,12,-7" />
-                            <Border CornerRadius="16" Background="{DynamicResource Brush.Sunken}" Effect="{DynamicResource Shadow.Card}" />
-                            <Border CornerRadius="16" Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}"
+                            <Border CornerRadius="8" Background="{DynamicResource Brush.Sunken}" Effect="{DynamicResource Shadow.Card}" />
+                            <Border CornerRadius="8" Background="{DynamicResource Brush.Sunken}" BorderBrush="{DynamicResource Brush.Line}"
                                     BorderThickness="1">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1" Padding="16,9">
@@ -216,7 +200,7 @@
                                     </Grid>
                                 </DockPanel>
                             </Border>
-                            <Border Background="{DynamicResource Brush.Dock}" CornerRadius="12" Padding="12,4" Margin="0,0,0,10"
+                            <Border Background="{DynamicResource Brush.Dock}" CornerRadius="6" Padding="12,4" Margin="0,0,0,10"
                                     HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False">
                                 <Border.Style>
                                     <Style TargetType="Border">

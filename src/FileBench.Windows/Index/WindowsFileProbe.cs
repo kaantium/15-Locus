@@ -94,12 +94,34 @@ public sealed class WindowsFileProbe : IFileProbe
 
         try
         {
-            return new DirectoryProbeResult(PathState.Directory, ReadIdentity(handle), IsLocal(path));
+            // Without the final path a protected folder could hide behind a link, so it stays unknown.
+            return ReadFinalPath(handle) is { } finalPath
+                ? new DirectoryProbeResult(
+                    PathState.Directory, ReadIdentity(handle), IsLocal(path), CanCreateFiles(path), finalPath)
+                : new DirectoryProbeResult(PathState.Unknown);
         }
         catch (Exception e) when (IsAccessError(e))
         {
             return new DirectoryProbeResult(PathState.Unknown);
         }
+    }
+
+    /// <summary>
+    /// Asks for the right to add a file and closes the handle: Windows checks the permissions,
+    /// nothing is written.
+    /// </summary>
+    private static bool CanCreateFiles(string path)
+    {
+        const uint fileAddFile = 0x2;
+        using var handle = CreateFileW(Extended(path), fileAddFile, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
+        return !handle.IsInvalid;
+    }
+
+    private static string? ReadFinalPath(SafeFileHandle handle)
+    {
+        var buffer = new char[32768];
+        var length = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Length, 0);
+        return length > 0 && length < buffer.Length ? new string(buffer, 0, (int)length) : null;
     }
 
     private static FileSnapshot ReadWhileNoWriter(string path)
@@ -194,6 +216,10 @@ public sealed class WindowsFileProbe : IFileProbe
         public ulong Low;
         public ulong High;
     }
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern uint GetFinalPathNameByHandleW(
+        SafeFileHandle file, [Out] char[] path, uint length, uint flags);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetFileInformationByHandleEx(

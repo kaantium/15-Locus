@@ -34,6 +34,11 @@ public sealed class StationViewModel(Guid id, string name) : ObservableObject
     private string _clash = "";
     private bool _canLink;
     private bool _offersMove;
+    private bool _canMoveHere;
+    private bool _recommendMove;
+    private bool _recommendLink;
+    private string _moveName = "";
+    private IReadOnlyList<Segment> _newCrumbs = [];
     private DropKind _hover;
     private string _linkName = "";
     private IReadOnlyList<RecentFile> _recent = [];
@@ -52,12 +57,36 @@ public sealed class StationViewModel(Guid id, string name) : ObservableObject
 
     public IReadOnlyList<Segment> NewPath { get => _newPath; internal set => Set(ref _newPath, value); }
 
-    public string Clash { get => _clash; internal set => Set(ref _clash, value); }
+    public string Clash
+    {
+        get => _clash;
+        internal set
+        {
+            if (Set(ref _clash, value))
+            {
+                Raise(nameof(HasClash));
+            }
+        }
+    }
+
+    public bool HasClash => _clash.Length > 0;
 
     /// <summary>Spoken name of the link button.</summary>
     public string LinkName { get => _linkName; internal set => Set(ref _linkName, value); }
 
     public bool CanLink { get => _canLink; internal set => Set(ref _canLink, value); }
+
+    public bool CanMoveHere { get => _canMoveHere; internal set => Set(ref _canMoveHere, value); }
+
+    public bool RecommendMove { get => _recommendMove; internal set => Set(ref _recommendMove, value); }
+
+    public bool RecommendLink { get => _recommendLink; internal set => Set(ref _recommendLink, value); }
+
+    /// <summary>Spoken name of the move button.</summary>
+    public string MoveName { get => _moveName; internal set => Set(ref _moveName, value); }
+
+    /// <summary>The destination folder, shortened.</summary>
+    public IReadOnlyList<Segment> NewCrumbs { get => _newCrumbs; internal set => Set(ref _newCrumbs, value); }
 
     /// <summary>While dragging: dropping here can also ask to move.</summary>
     public bool OffersMove { get => _offersMove; internal set => Set(ref _offersMove, value); }
@@ -75,11 +104,15 @@ public sealed class StationViewModel(Guid id, string name) : ObservableObject
                 _recent = value;
                 Raise();
                 Raise(nameof(HasNoFiles));
+                Raise(nameof(Newest));
             }
         }
     }
 
     public bool HasNoFiles => _recent.Count == 0;
+
+    /// <summary>Only the newest one is drawn on the card.</summary>
+    public IReadOnlyList<RecentFile> Newest => _recent.Count == 0 ? [] : [_recent[^1]];
 
     public override string ToString() => Name;
 }

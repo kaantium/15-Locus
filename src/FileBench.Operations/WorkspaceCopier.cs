@@ -27,7 +27,7 @@ public static class WorkspaceCopier
         }
 
         // Compare where the paths really lead, so a junction cannot hide that the target is inside.
-        if (IsSameOrInside(Resolve(target), Resolve(source.FullName)))
+        if (PathRules.IsSameOrInside(Resolve(target), Resolve(source.FullName)))
         {
             throw new IOException("The target is inside the source: " + target);
         }
@@ -73,12 +73,4 @@ public static class WorkspaceCopier
                 : current.FullName;
     }
 
-    private static bool IsSameOrInside(string path, string folder)
-    {
-        var prefix = Path.TrimEndingDirectorySeparator(folder);
-        return path.Equals(prefix, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(
-                Path.EndsInDirectorySeparator(prefix) ? prefix : prefix + Path.DirectorySeparatorChar,
-                StringComparison.OrdinalIgnoreCase);
-    }
 }
