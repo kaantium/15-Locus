@@ -16,16 +16,18 @@
                     <!-- Footer stays put; the plan scrolls if the window is short. -->
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" MinHeight="58" LastChildFill="True">
                         <Button x:Name="MoveButton" DockPanel.Dock="Right" Style="{StaticResource Button.Action}" FontSize="14"
-                                Padding="26,0" Height="46" VerticalAlignment="Center" MinWidth="150" Margin="14,0,0,0" IsEnabled="False"
-                                Content="{l:T ConfirmMove}" AutomationProperties.HelpText="{l:T NextVersion}" />
+                                Padding="26,0" Height="46" VerticalAlignment="Center" MinWidth="150" Margin="14,0,0,0"
+                                Content="{Binding MoveLabel}" AutomationProperties.HelpText="{Binding OffNote}"
+                                Command="{Binding DataContext.ConfirmMoveCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                         <Button x:Name="CancelButton" DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Margin="12,0,5,0" Padding="26,0" Height="46" VerticalAlignment="Center"
-                                Content="{l:T Cancel}" IsDefault="True" IsCancel="True"
+                                Content="{Binding CancelLabel}" IsDefault="True" IsCancel="True"
                                 Command="{Binding DataContext.CancelConfirmCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                        <TextBlock Text="{l:T NextVersion}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding OffNote}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
                     </DockPanel>
 
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Text="{l:T ConfirmTitle}" FontFamily="{StaticResource Font.Display}" FontSize="30" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Font.Display}" FontSize="30" FontWeight="SemiBold"
                                    AutomationProperties.HeadingLevel="Level1" />
                         <TextBlock Style="{StaticResource Text.Small}" FontSize="14">
                             <Run Text="{Binding FileName, Mode=OneWay}" />

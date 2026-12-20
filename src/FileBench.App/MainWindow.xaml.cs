@@ -65,6 +65,13 @@ public partial class MainWindow : Window
     {
         _keyRepeats = e.IsRepeat;
 
+        // A held Enter or Space never presses twice; nothing is pressed behind a running move.
+        if (_viewModel.IsMoving || (e.IsRepeat && e.Key is Key.Enter or Key.Space))
+        {
+            e.Handled = true;
+            return;
+        }
+
         // An open list handles its own keys.
         if (_viewModel.IsPickerOpen)
         {
@@ -165,8 +172,15 @@ public partial class MainWindow : Window
     private void FocusQueue() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
     {
         var list = QueuePane.List;
-        if (list.SelectedItem is not { } selected || _viewModel.IsConfirmOpen || _viewModel.IsPickerOpen)
+        if (_viewModel.IsConfirmOpen || _viewModel.IsPickerOpen)
         {
+            return;
+        }
+
+        if (list.SelectedItem is not { } selected)
+        {
+            // Nothing left in the list: the letters, Z among them, still have to reach the window.
+            Keyboard.Focus(this);
             return;
         }
 
@@ -174,6 +188,13 @@ public partial class MainWindow : Window
         list.UpdateLayout();
         (list.ItemContainerGenerator.ContainerFromItem(selected) as ListBoxItem)?.Focus();
     });
+
+    // A move in progress is finished before the window goes.
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        e.Cancel = _viewModel.IsMoving;
+        base.OnClosing(e);
+    }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {

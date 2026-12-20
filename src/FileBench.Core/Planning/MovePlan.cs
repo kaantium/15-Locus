@@ -36,10 +36,13 @@ public enum PlanIssueCode
 
 public sealed record PlanIssue(PlanIssueCode Code, IReadOnlyList<string> Arguments)
 {
-    public bool IsBlocking => Code != PlanIssueCode.SourceInGitRepository;
+    public bool IsBlocking => Code != PlanIssueCode.SourceInGitRepository || Unseen;
+
+    /// <summary>A warning that appeared after the preview: the user has to see it first.</summary>
+    internal bool Unseen { get; init; }
 }
 
-/// <summary>Preview of moving one file. Immutable; only Operations creates it. Nothing is moved.</summary>
+/// <summary>Preview of moving one file. Immutable; only Operations creates it. Nothing is moved until approved.</summary>
 public sealed class MovePlan
 {
     internal MovePlan(
@@ -68,9 +71,32 @@ public sealed class MovePlan
     /// <summary>Identity of the folder behind the target path, junctions resolved.</summary>
     public FileIdentity? TargetFolderIdentity { get; }
 
-    public IReadOnlyList<PlanIssue> Issues { get; }
+    public IReadOnlyList<PlanIssue> Issues { get; internal set; }
 
     public bool IsBlocked => Source is null || Issues.Any(i => i.IsBlocking);
+
+    /// <summary>Set for a plan that moves an earlier operation back.</summary>
+    public Guid? UndoesOperationId { get; internal set; }
+
+    private int _used;
+
+    /// <summary>
+    /// The user's confirmation. Call only from the confirm action, on the plan instance that is on
+    /// screen. Throws for a blocked plan. One plan is executed at most once.
+    /// </summary>
+    public MoveApproval Approve() => IsBlocked
+        ? throw new InvalidOperationException("A blocked plan cannot be approved.")
+        : new MoveApproval(this);
+
+    internal bool TryUse() => Interlocked.Exchange(ref _used, 1) == 0;
+}
+
+/// <summary>Proof that a plan was confirmed. Only <see cref="MovePlan.Approve"/> creates it.</summary>
+public sealed class MoveApproval
+{
+    internal MoveApproval(MovePlan plan) => Plan = plan;
+
+    public MovePlan Plan { get; }
 }
 
 public sealed class PlanValidation

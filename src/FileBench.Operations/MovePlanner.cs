@@ -32,6 +32,13 @@ public sealed class MovePlanner(IFileProbe probe) : IMovePlanner
             issues.Add(Issue(PlanIssueCode.TargetFolderChanged));
         }
 
+        if (!plan.Issues.Any(i => i.Code == PlanIssueCode.SourceInGitRepository))
+        {
+            issues = issues
+                .Select(i => i.Code == PlanIssueCode.SourceInGitRepository ? i with { Unseen = true } : i)
+                .ToList();
+        }
+
         return new PlanValidation(plan, issues);
     }
 

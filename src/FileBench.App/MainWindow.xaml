@@ -38,7 +38,9 @@
                         KeyboardNavigation.TabIndex="3" Content="{l:T Settings}" c:Ui.IsOn="{Binding IsSettingsOpen}" Command="{Binding OpenSettingsCommand}" />
             </DockPanel>
 
-            <Grid x:Name="Body" Grid.Column="1" KeyboardNavigation.TabIndex="4" KeyboardNavigation.TabNavigation="Local">
+            <DockPanel Grid.Column="1" KeyboardNavigation.TabIndex="4" KeyboardNavigation.TabNavigation="Local">
+            <v:NoticesView DockPanel.Dock="Top" />
+            <Grid x:Name="Body" KeyboardNavigation.TabNavigation="Local">
                 <Grid x:Name="Work" Margin="8,4,20,16">
                     <Grid.Style>
                         <Style TargetType="Grid">
@@ -80,6 +82,7 @@
                 </Grid>
                 <v:SettingsView x:Name="SettingsPane" />
             </Grid>
+            </DockPanel>
         </Grid>
 
         <!-- What is carried or flowing; never takes the pointer. -->

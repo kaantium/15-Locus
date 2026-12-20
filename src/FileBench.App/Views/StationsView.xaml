@@ -44,10 +44,10 @@
                         <DataTemplate>
                             <Grid x:Name="Line" Margin="0,3,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="48" />
+                                    <ColumnDefinition Width="Auto" MinWidth="48" />
                                     <ColumnDefinition />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Time}" FontSize="11.5" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Time}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <TextBlock Grid.Column="1" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding Name}">
                                     <Run Text="{Binding Verb, Mode=OneWay}" FontWeight="SemiBold" />
@@ -308,11 +308,29 @@
                         </Grid>
                     </Border>
 
+                    <!-- A moved file has no more decisions, only the way back. -->
+                    <Border CornerRadius="10" Padding="14,12" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1"
+                            Visibility="{Binding IsSelectedFiled, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" TextElement.Foreground="{DynamicResource Brush.Accent}">
+                                <c:Icon Data="{StaticResource Icon.Move}" Size="18" Margin="0,0,9,0" />
+                                <TextBlock Text="{l:T Moved}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding MovedTo}" FontFamily="{StaticResource Font.Path}" FontSize="11" TextWrapping="Wrap"
+                                       Margin="0,6,0,0" ToolTip="{Binding MovedTo}" />
+                            <Button Style="{StaticResource Button.Action}" Margin="0,10,0,0" Content="{l:T UndoMoveAsk}"
+                                    Command="{Binding UndoSelectedCommand}"
+                                    Visibility="{Binding CanUndoSelected, Converter={StaticResource Visible}}" />
+                        </StackPanel>
+                    </Border>
+
                     <Button x:Name="OtherButton" Style="{StaticResource Button.Other}" Content="{l:T PickOther}"
-                            c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyPick]}" Command="{Binding PickCommand}" />
+                            c:Ui.Key="{Binding Source={x:Static l:Loc.Instance}, Path=[KeyPick]}" Command="{Binding PickCommand}"
+                            Visibility="{Binding CanPick, Converter={StaticResource Visible}}" />
 
                     <!-- Decisions that need no target -->
-                    <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                    <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0"
+                            Visibility="{Binding CanPick, Converter={StaticResource Visible}}">
                         <StackPanel>
                             <TextBlock Text="{l:T ForNow}" Style="{StaticResource Text.Small}" FontSize="11" Margin="4,0,4,6" />
                             <Grid>

@@ -25,6 +25,9 @@ public sealed record FileRecord(
     bool IsMissing,
     DateTime FirstSeenUtc)
 {
+    /// <summary>The application moved the file to its place; it is no longer waiting in the inbox.</summary>
+    public bool IsFiled { get; init; }
+
     public string Path => Snapshot.Path;
 
     public string Name => System.IO.Path.GetFileName(Snapshot.Path);

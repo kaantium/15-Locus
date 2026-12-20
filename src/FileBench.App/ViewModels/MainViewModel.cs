@@ -33,7 +33,7 @@ public enum StartupError
 /// The inbox. Rules live in Core and Operations; this only turns their answers into screen state.
 /// Every member is used on the UI thread; background results come back through <c>post</c>.
 /// </summary>
-public sealed class MainViewModel : ObservableObject
+public sealed partial class MainViewModel : ObservableObject
 {
     /// <summary>Right after a decision, keys are ignored, and so are buttons on any other file: no unseen file is decided.</summary>
     public static readonly TimeSpan KeyGuard = TimeSpan.FromMilliseconds(350);
@@ -72,7 +72,7 @@ public sealed class MainViewModel : ObservableObject
     private FileItemViewModel? _dragged;
     private string _dragSentence = "";
     private DropKind _dragKind;
-    private readonly Stack<Decision> _decisions = new();
+    private readonly List<Decision> _decisions = [];
     private PickerViewModel? _picker;
     private bool _showFullPath;
     private bool _settingsOpen;
@@ -105,9 +105,11 @@ public sealed class MainViewModel : ObservableObject
             p => WhenSettled(() => LinkTo((StationViewModel)p!)), p => p is StationViewModel { CanLink: true });
         ShowPendingCommand = new RelayCommand(() => (IsSettingsOpen, ShowingDecided) = (false, false));
         ShowDecidedCommand = new RelayCommand(() => (IsSettingsOpen, ShowingDecided) = (false, true));
-        CancelConfirmCommand = new RelayCommand(CloseConfirm);
+        CancelConfirmCommand = new RelayCommand(CloseConfirm, () => !IsMoving);
+        CreateMoveCommands();
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
-        MoveHereCommand = new RelayCommand(p => MoveTo((StationViewModel)p!), p => p is StationViewModel { CanMoveHere: true });
+        MoveHereCommand = new RelayCommand(
+            p => MoveTo((StationViewModel)p!), p => p is StationViewModel { CanMoveHere: true });
         PickCommand = new RelayCommand(OpenPicker, () => CanPick);
         ClosePickerCommand = new RelayCommand(ClosePicker);
         ToggleFullPathCommand = new RelayCommand(() => ShowFullPath = !ShowFullPath);
@@ -127,6 +129,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 Refresh();
                 _confirm?.Refresh();
+                RaiseNotices();
                 HoverDrop(null, DropKind.None);
                 RaiseHistory();
                 ClosePicker();
@@ -243,12 +246,13 @@ public sealed class MainViewModel : ObservableObject
     public bool HasNoHistory => !CanUndo;
 
     /// <summary>The last three decisions, newest last.</summary>
-    public IReadOnlyList<HistoryLine> History => _decisions.Take(3).Reverse()
+    public IReadOnlyList<HistoryLine> History => _decisions.TakeLast(3)
         .Select(d => new HistoryLine(
-            Formats.Time(d.Utc, _loc.Culture),
-            _loc[d.After switch { FileDisposition.Held => "Held", FileDisposition.Ignored => "Ignored", _ => "Linked" }],
+            d.Utc.ToLocalTime().Date == _time.GetLocalNow().Date ? Formats.Time(d.Utc, _loc.Culture) : DayText(d.Utc),
+            _loc[d.OperationId is not null ? "Moved"
+                : d.After switch { FileDisposition.Held => "Held", FileDisposition.Ignored => "Ignored", _ => "Linked" }],
             d.Name,
-            d == _decisions.Peek()))
+            d == _decisions[^1]))
         .ToList();
 
     /// <summary>Set by the view: completes when the file has visibly arrived. Without it a decision is immediate.</summary>
@@ -287,14 +291,29 @@ public sealed class MainViewModel : ObservableObject
         get => _confirm;
         private set
         {
+            var old = _confirm;
             if (Set(ref _confirm, value))
             {
+                if (old is not null)
+                {
+                    old.PropertyChanged -= OnConfirmChanged;
+                }
+
+                if (value is not null)
+                {
+                    value.PropertyChanged += OnConfirmChanged;
+                }
+
+                ConfirmMoveCommand.RaiseCanExecuteChanged();
                 Raise(nameof(IsConfirmOpen));
             }
         }
     }
 
     public bool IsConfirmOpen => _confirm is not null;
+
+    private void OnConfirmChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
+        ConfirmMoveCommand.RaiseCanExecuteChanged();
 
     public bool ShowingDecided
     {
@@ -336,8 +355,7 @@ public sealed class MainViewModel : ObservableObject
 
     public string ScreenDetail { get; private set; } = "";
 
-    /// <summary>Slice 1 cannot move anything, so this stays zero.</summary>
-    public int MovedCount => 0;
+    public int MovedCount { get; private set; }
 
     public int LinkedCount { get; private set; }
 
@@ -361,7 +379,8 @@ public sealed class MainViewModel : ObservableObject
 
     public bool RecommendHold => CanHold && Actionable!.Suggestion.Action == SuggestedAction.Hold;
 
-    private FileItemViewModel? Actionable => _selected is { Record.IsMissing: false } item ? item : null;
+    private FileItemViewModel? Actionable =>
+        _selected is { Record: { IsMissing: false, IsFiled: false } } item ? item : null;
 
     public void Watch(IFolderMonitor monitor)
     {
@@ -450,15 +469,24 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>
     /// Takes back the latest link, hold or ignore. Records are found by id, so the decision can only come
-    /// back to the file it was made for, also when that file has since changed or gone missing.
+    /// back to the file it was made for, also when that file has since changed or gone missing. A move is
+    /// not taken back here: that is a move itself and is asked first.
     /// </summary>
     public void Undo()
     {
-        if (IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing || !_decisions.TryPop(out var decision))
+        if (IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing || _decisions.Count == 0)
         {
             return;
         }
 
+        var decision = _decisions[^1];
+        if (decision.OperationId is not null)
+        {
+            OpenUndo(decision);
+            return;
+        }
+
+        _decisions.RemoveAt(_decisions.Count - 1);
         if (_catalog.Find(decision.FileId) is { } record)
         {
             foreach (var id in decision.Links)
@@ -497,7 +525,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Picks a file up. False when it cannot go anywhere.</summary>
     public bool BeginDrag(FileItemViewModel item)
     {
-        if (IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing)
+        if (IsConfirmOpen || IsPickerOpen || IsSettingsOpen || IsDragging || _flowing || !Queue.Contains(item) || item.Record.IsMissing || item.Record.IsFiled)
         {
             return false;
         }
@@ -596,6 +624,17 @@ public sealed class MainViewModel : ObservableObject
 
     public void CloseConfirm()
     {
+        // A running move cannot be called off.
+        if (IsMoving)
+        {
+            return;
+        }
+
+        if (_confirm is { } closing)
+        {
+            ForgetIfHopeless(closing);
+        }
+
         _confirmCancel?.Cancel();
         _confirmCancel = null;
         var fileId = _confirm?.FileId;
@@ -610,6 +649,12 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>The window came back: the disk may have changed behind our back.</summary>
     public void Recheck()
     {
+        // Reading a file while it is being moved could make the move fail.
+        if (IsMoving)
+        {
+            return;
+        }
+
         foreach (var id in _plans.Keys.ToList())
         {
             Outdate(id);
@@ -764,35 +809,43 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var record = _catalog.Find(item.Id) ?? item.Record;
-        var confirm = new ConfirmViewModel(_loc, record, folder);
+        var (confirm, token) = NewConfirm(record, folder, isUndo: false);
+        CheckInBackground(confirm, token, () => Planned(confirm, _planner.CreatePlan(record, folder, token)));
+    }
+
+    private (ConfirmViewModel, CancellationToken) NewConfirm(FileRecord record, string folder, bool isUndo)
+    {
+        var confirm = new ConfirmViewModel(_loc, record, folder, isUndo);
         var cancel = _confirmCancel = new CancellationTokenSource();
-        var token = cancel.Token;
         _confirmPlan = null;
         _changedWhilePlanning = false;
         Confirm = confirm;
-        CheckInBackground(confirm, token, () =>
+        return (confirm, cancel.Token);
+    }
+
+    // Runs on the background thread; what it returns runs on the UI thread.
+    private Action Planned(ConfirmViewModel confirm, MovePlan plan)
+    {
+        var existing = Existing(plan.Issues, plan.TargetPath);
+        var off = OffFor(plan);
+        return () =>
         {
-            var plan = _planner.CreatePlan(record, folder, token);
-            var existing = Existing(plan.Issues, plan.TargetPath);
-            return () =>
+            _confirmPlan = plan;
+            if (_changedWhilePlanning)
             {
-                _confirmPlan = plan;
-                if (_changedWhilePlanning)
-                {
-                    // The answer may describe what is no longer there: check again before showing anything.
-                    RevalidateConfirm();
-                }
-                else
-                {
-                    confirm.Show(plan, existing);
-                }
-            };
-        });
+                // The answer may describe what is no longer there: check again before showing anything.
+                RevalidateConfirm();
+            }
+            else
+            {
+                confirm.Show(plan, existing, WithJournal(off), _scope?.Root ?? "", _time.GetTimestamp());
+            }
+        };
     }
 
     private void RevalidateConfirm()
     {
-        if (_confirm is not { } confirm || _confirmCancel is not { } cancel)
+        if (_confirm is not { } confirm || _confirmCancel is not { } cancel || IsMoving || confirm.IsOver)
         {
             return;
         }
@@ -804,11 +857,13 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var token = cancel.Token;
+        confirm.Recheck();
         CheckInBackground(confirm, token, () =>
         {
             var validation = _planner.Revalidate(plan, token);
             var existing = Existing(validation.Issues, plan.TargetPath);
-            return () => confirm.Show(validation, existing);
+            var off = OffFor(plan);
+            return () => confirm.Show(validation, existing, WithJournal(off), _scope?.Root ?? "", _time.GetTimestamp());
         });
     }
 
@@ -926,7 +981,7 @@ public sealed class MainViewModel : ObservableObject
             MarkDecision(item.Id);
             if (apply() is { } decision)
             {
-                _decisions.Push(decision);
+                _decisions.Add(decision);
                 RaiseHistory();
             }
         }
@@ -949,7 +1004,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     private bool IsDecided(FileRecord file) =>
-        file.Disposition != FileDisposition.Inbox || _catalog.CollectionsOf(file.Id).Count > 0;
+        file.IsFiled || file.Disposition != FileDisposition.Inbox || _catalog.CollectionsOf(file.Id).Count > 0;
 
     private void Refresh()
     {
@@ -971,6 +1026,13 @@ public sealed class MainViewModel : ObservableObject
         UpdateStage();
         UpdateStations(files);
         RaiseActions();
+
+        // A save may have failed, or worked again, with the change that led here.
+        if (_shownStoreError != StoreProblem)
+        {
+            _shownStoreError = StoreProblem;
+            RaiseNotices();
+        }
     }
 
     private FileItemViewModel Item(FileRecord record)
@@ -1008,7 +1070,7 @@ public sealed class MainViewModel : ObservableObject
         item.ClashText = _loc["SameName"];
         EnsurePreview(record);
         EnsurePlan(record, suggestion);
-        item.HasClash = !record.IsMissing
+        item.HasClash = !record.IsMissing && !record.IsFiled
             && _plans.TryGetValue(record.Id, out var cached)
             && cached.Plan?.Issues.Any(i => i.Code == PlanIssueCode.TargetExists) == true;
         return item;
@@ -1057,7 +1119,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>A conflict has to show before the confirmation, so strong suggestions are planned ahead.</summary>
     private void EnsurePlan(FileRecord record, Suggestion suggestion)
     {
-        if (record.IsMissing || suggestion.TargetFolder is not { } folder)
+        if (record.IsMissing || record.IsFiled || suggestion.TargetFolder is not { } folder)
         {
             return;
         }
@@ -1142,6 +1204,8 @@ public sealed class MainViewModel : ObservableObject
         Raise(nameof(Progress));
         Raise(nameof(PendingOn));
         Raise(nameof(DecidedOn));
+        MovedCount = items.Count(i => i.Record.IsFiled);
+        Raise(nameof(MovedCount));
         LinkedCount = items.Count(i => _catalog.CollectionsOf(i.Id).Count > 0);
         HeldCount = items.Count(i => i.Record.Disposition == FileDisposition.Held);
         IgnoredCount = items.Count(i => i.Record.Disposition == FileDisposition.Ignored);
@@ -1215,18 +1279,18 @@ public sealed class MainViewModel : ObservableObject
                 : _loc["NoPreview"],
             File = item,
             Tone = item.Tone,
-            Level = LevelText(item.Tone),
-            Bars = item.Suggestion.Level switch
+            Level = record.IsFiled ? _loc["Moved"] : LevelText(item.Tone),
+            Bars = record.IsFiled ? 0 : item.Suggestion.Level switch
             {
                 SuggestionLevel.Strong => 3,
                 SuggestionLevel.Uncertain => 2,
                 _ => 0,
             },
             Meta = $"{item.Extension} · {Formats.Size(record.Snapshot.Size, _loc.Culture)} · {DayText(record.FirstSeenUtc)} {item.Time}",
-            State = record.IsMissing ? _loc["NotFound"] : StateText(record),
+            State = record.IsMissing ? _loc["NotFound"] : record.IsFiled ? "" : StateText(record),
             Headline = Headline(item),
             Name = NameHighlighter.Mark(record.Name, terms.Select((term, i) => (term, i + 1)).ToList()),
-            Reasons = Reasons(item, terms),
+            Reasons = record.IsFiled ? [] : Reasons(item, terms),
             CurrentPath = record.Path,
             Crumbs = ShortText.CrumbSegments(Path.GetDirectoryName(record.Path) ?? record.Path, Root),
             LitMark = _stage?.File == item ? _stage.LitMark : 0,
@@ -1277,6 +1341,12 @@ public sealed class MainViewModel : ObservableObject
         if (item.IsMissing)
         {
             return [new Segment(_loc["HeadMissing"])];
+        }
+
+        if (item.Record.IsFiled)
+        {
+            var home = Path.GetDirectoryName(item.Record.Path) ?? item.Record.Path;
+            return Sentences.Fill(_loc["HeadMoved"], new Segment(Path.GetFileName(home), SegmentKind.Emphasis));
         }
 
         var suggestion = item.Suggestion;
@@ -1332,7 +1402,8 @@ public sealed class MainViewModel : ObservableObject
                 .Reverse()
                 .ToList();
 
-            var suggested = item is { IsMissing: false } && item.Suggestion.CollectionIds.Contains(station.Id);
+            var suggested = item is { IsMissing: false, Record.IsFiled: false }
+                && item.Suggestion.CollectionIds.Contains(station.Id);
             station.Role = linkedToSelected.Contains(station.Id) ? StationRole.Linked
                 : !suggested ? StationRole.Idle
                 : item!.Suggestion.Action switch
@@ -1373,7 +1444,7 @@ public sealed class MainViewModel : ObservableObject
         ManyHint = Actionable is not null && Stations.Count(s => s.Role == StationRole.Link && s.CanLink) > 1
             ? _loc.Format("ManyKey", _loc["KeyLink"]) : "";
         Raise(nameof(ManyHint));
-        HasNoTarget = item is not null && Stations.All(s => s.Role == StationRole.Idle);
+        HasNoTarget = item is { Record.IsFiled: false } && Stations.All(s => s.Role == StationRole.Idle);
         Raise(nameof(HasNoTarget));
         LinkHereCommand.RaiseCanExecuteChanged();
         MoveHereCommand.RaiseCanExecuteChanged();
@@ -1396,9 +1467,13 @@ public sealed class MainViewModel : ObservableObject
         IgnoreCommand.RaiseCanExecuteChanged();
         Raise(nameof(CanPick));
         PickCommand.RaiseCanExecuteChanged();
+        Raise(nameof(IsSelectedFiled));
+        Raise(nameof(CanUndoSelected));
+        Raise(nameof(MovedTo));
+        UndoSelectedCommand.RaiseCanExecuteChanged();
     }
 
-    private string StateText(FileRecord record) => record.Disposition switch
+    private string StateText(FileRecord record) => record.IsFiled ? _loc["Moved"] : record.Disposition switch
     {
         FileDisposition.Held => _loc["Held"],
         FileDisposition.Ignored => _loc["Ignored"],

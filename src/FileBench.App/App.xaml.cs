@@ -10,17 +10,22 @@ using FileBench.Core.Files;
 using FileBench.Core.Projects;
 using FileBench.Core.Suggestions;
 using FileBench.Operations;
+using FileBench.Windows.Files;
 using FileBench.Windows.Index;
+using FileBench.Windows.Storage;
 
 namespace FileBench.App;
 
-/// <summary>Wires the services together. Slice 1 only ever watches a fresh copy of the fictional fixtures.</summary>
+/// <summary>Wires the services together. Only a copy of the fictional fixtures is watched and moved in.</summary>
 public partial class App : Application
 {
     private FolderMonitor? _monitor;
+    private SqliteStore? _database;
+    private Task _recovery = Task.CompletedTask;
+    private bool _exiting;
     private ThemeService? _theme;
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
@@ -29,6 +34,10 @@ public partial class App : Application
         // For checking screens without touching the real settings. Not in a release build.
         path = Option(e.Args, "--settings") ?? path;
 #endif
+        // The database lives beside the settings. A run with its own settings has its own sample folder
+        // too, so the records and the files they are about never come from different runs.
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var demoParent = path == SettingsStore.DefaultPath ? DemoWorkspace.DefaultParent : folder;
         var store = new SettingsStore(path);
         var stored = store.Load();
 
@@ -46,9 +55,15 @@ public partial class App : Application
         Motion.Reduced = settings.ReduceMotion;
         _theme = new ThemeService(this, settings.DarkChoice);
 
-        var (projects, workspace, error, detail) = Prepare();
+        var (projects, workspace, error, detail) = Prepare(demoParent);
         var probe = new WindowsFileProbe();
-        var catalog = new InMemoryFileCatalog();
+        if (error == StartupError.None)
+        {
+            _database = new SqliteStore(Path.Combine(folder, "filebench.db"));
+        }
+
+        var catalog = _database is null ? new InMemoryFileCatalog() : new InMemoryFileCatalog(_database);
+        var recovery = Task.CompletedTask;
         var viewModel = new MainViewModel(
             Loc.Instance, catalog, new NameRuleSuggestionEngine(), new MovePlanner(probe), projects, probe,
             new PreviewService(probe), action => Dispatcher.BeginInvoke(action));
@@ -79,25 +94,50 @@ public partial class App : Application
                 recovered.Start();
             });
             viewModel.Watch(_monitor);
+
+            var database = _database!;
+            var executor = new MoveExecutor(new MovePlanner(probe), new WindowsFileMover(), probe, database, catalog);
+            var earlier = Path.Combine(folder, "journal.jsonl");
+            recovery = viewModel.AttachMoves(executor, new MoveScope(workspace.Root, probe), () =>
+            {
+                // The journal of the previous version, taken over once; the file itself stays.
+                if (File.Exists(earlier))
+                {
+                    using var journal = new FileOperationJournal(earlier);
+                    database.Import(journal);
+                }
+            });
         }
 
         new MainWindow(viewModel, _theme).Show();
-        _monitor?.Start();
+
+        // The folder is not watched until what an earlier run left open is settled.
+        _recovery = recovery;
+        await recovery;
+        if (!_exiting)
+        {
+            _monitor?.Start();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _exiting = true;
         _theme?.Dispose();
-        _monitor?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
+
+        // The database is closed only after everything that writes to it has stopped.
+        _recovery.Wait(TimeSpan.FromSeconds(10));
+        _monitor?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(10));
+        _database?.Dispose();
         base.OnExit(e);
     }
 
-    private static (IReadOnlyList<ProjectProfile> Projects, DemoWorkspace? Workspace, StartupError Error, string Detail) Prepare()
+    private static (IReadOnlyList<ProjectProfile> Projects, DemoWorkspace? Workspace, StartupError Error, string Detail) Prepare(string demoParent)
     {
         DemoWorkspace workspace;
         try
         {
-            workspace = DemoWorkspace.Create(Path.Combine(AppContext.BaseDirectory, "fixtures"), DemoWorkspace.DefaultParent);
+            workspace = DemoWorkspace.OpenSession(Path.Combine(AppContext.BaseDirectory, "fixtures"), demoParent);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

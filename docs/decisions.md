@@ -33,3 +33,9 @@ Bitti ölçütü:
 - `design/directions/i-ayarlar.html` onaylandı ("beğendim"). Tema varsayılanı açık (kullanıcı kararı).
 - Ana oturum önerileri uygulanıyor (kullanıcı ayrıca yanıtlamadı): "Projeye ekle" ifadesi; ekleme kısayolu `E` (EN `A`); henüz çalışmayan ayarlar gizlenir; "Windows açılışında başlat" yok; dil/tema/hareket seçimi saklanır.
 - Uygulamanın kendi ayar dosyasını (`%APPDATA%\FileBench`) güncellemesi "üzerine yazma yok" kuralının kapsamında değil; kural kullanıcı dosyaları içindir.
+
+## Dilim 2 (2026-12-20, kullanıcı: "güzel devam edelim")
+Dilim 1 ekranı onaylandı ve kapandı.
+Sıra: (1) onaylı gerçek taşıma, (2) işlem günlüğü ve geri alma, (3) SQLite kalıcılık, (4) "eski dosyanın yeni hali mi?" ve otomatik aktarım, (5) ad/not araması.
+Bitti: aynı isimli hedef ezilmiyor; taşınan dosya yeniden kutuya gelmiyor; yarıda kapanma sonrası sonuçlar doğru; denetçinin açık Kritik/Orta bulgusu yok. Taşımalar geliştirme boyunca yalnız geçici örnek klasörde.
+- Microsoft.Data.Sqlite 10.0.16 onaylandı ve `FileBench.Windows`'a eklendi (MIT; SQLitePCLRaw Apache-2.0; SQLite kamu malı).

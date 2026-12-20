@@ -2,8 +2,10 @@ using FileBench.Core.Collections;
 
 namespace FileBench.Core.Files;
 
-/// <summary>Slice 1 storage; SQLite replaces it in the next slice. Thread safe.</summary>
-public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFileCatalog
+/// <summary>
+/// The catalog rules, kept in memory and, when a store is given, saved after every change. Thread safe.
+/// </summary>
+public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFileCatalog, IMoveRecorder
 {
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
     private readonly Lock _gate = new();
@@ -13,6 +15,40 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
 
     // Which record held an identity last. A backup save leaves two records with one identity.
     private readonly Dictionary<FileIdentity, Guid> _lastHolder = [];
+
+    // Paths we moved a file away from: a scan taken before the move must not put the record back.
+    private readonly HashSet<(FileIdentity?, string)> _vacated = [];
+
+    private readonly ICatalogStore? _store;
+
+    /// <summary>
+    /// Restores what the store holds. A store that cannot be read is never written to; the catalog then
+    /// works for this run only and <see cref="StoreError"/> says why.
+    /// </summary>
+    public InMemoryFileCatalog(ICatalogStore store, TimeProvider? timeProvider = null)
+        : this(timeProvider)
+    {
+        try
+        {
+            var state = store.Load();
+            _files.AddRange(state.Files);
+            _collections.AddRange(state.Collections);
+            _links.UnionWith(state.Links);
+            foreach (var holder in state.Holders)
+            {
+                _lastHolder[holder.Identity] = holder.FileId;
+            }
+
+            _store = store;
+        }
+        catch (StoreException e)
+        {
+            StoreError = e.Error;
+        }
+    }
+
+    /// <summary>Set while changes are not being saved; null otherwise.</summary>
+    public StoreError? StoreError { get; private set; }
 
     public event EventHandler<CatalogChanges>? Changed;
 
@@ -50,9 +86,15 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
             // Several paths with one identity are hard links of one file: list it once,
             // preferring the path that is already known.
             var ready = scan.Ready
+                .Where(s => !_vacated.Remove(Vacated(s.Identity, s.Path)))
                 .GroupBy(s => s.Identity is { } id ? (object)id : s.Path.ToUpperInvariant())
                 .Select(g => g.FirstOrDefault(s => FindByIdentityAt(s) is not null) ?? g.First())
                 .ToList();
+
+            // Once a scan no longer lists a vacated path, a file appearing there again is real.
+            var listed = scan.PresentPaths.Select(p => p.ToUpperInvariant()).ToHashSet();
+            _vacated.RemoveWhere(v => SamePath(Path.GetDirectoryName(v.Item2) ?? "", scan.Folder)
+                && !listed.Contains(v.Item2));
 
             // 1. Identity match: the record follows its file, even if a new file now has the old name.
             // Exact identity and path first, so it cannot be taken by another record.
@@ -132,6 +174,11 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
                 Replace(gone);
                 missing.Add(gone);
             }
+
+            if (added.Count + updated.Count + missing.Count > 0)
+            {
+                Save();
+            }
         }
 
         var changes = new CatalogChanges(added, updated, missing);
@@ -143,14 +190,46 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
         return changes;
     }
 
+    public void RecordMove(Guid fileId, string fromPath, FileSnapshot at, bool filed)
+    {
+        FileRecord record;
+        lock (_gate)
+        {
+            _vacated.Remove(Vacated(at.Identity, at.Path));
+            _vacated.Add(Vacated(at.Identity, fromPath));
+            if (_files.Find(f => f.Id == fileId) is not { } known)
+            {
+                return;
+            }
+
+            record = known with { Snapshot = at, IsMissing = false, IsFiled = filed };
+            Replace(record);
+            Remember(record);
+            Save();
+        }
+
+        Changed?.Invoke(this, new CatalogChanges([], [record], []));
+    }
+
+    private static (FileIdentity?, string) Vacated(FileIdentity? identity, string path) =>
+        (identity, path.ToUpperInvariant());
+
     public void AddCollection(Collection collection)
     {
         lock (_gate)
         {
-            if (_collections.All(c => c.Id != collection.Id))
+            // The same id again is the same collection, possibly renamed.
+            var index = _collections.FindIndex(c => c.Id == collection.Id);
+            if (index < 0)
             {
                 _collections.Add(collection);
             }
+            else
+            {
+                _collections[index] = collection;
+            }
+
+            Save();
         }
     }
 
@@ -169,6 +248,8 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
             {
                 return false;
             }
+
+            Save();
         }
 
         Changed?.Invoke(this, new CatalogChanges([], [record], []));
@@ -186,6 +267,7 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
             }
 
             record = Require(fileId);
+            Save();
         }
 
         Changed?.Invoke(this, new CatalogChanges([], [record], []));
@@ -207,6 +289,7 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
         {
             record = Require(fileId) with { Disposition = disposition };
             Replace(record);
+            Save();
         }
 
         Changed?.Invoke(this, new CatalogChanges([], [record], []));
@@ -218,7 +301,7 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
     /// </summary>
     private bool CanContinueAtSamePath(FileRecord record, FileSnapshot snapshot) =>
         (snapshot.Sha256 is not null && record.Snapshot.Sha256 == snapshot.Sha256)
-        || (record.Disposition == FileDisposition.Inbox && !_links.Any(l => l.FileId == record.Id));
+        || (record.Disposition == FileDisposition.Inbox && !record.IsFiled && !_links.Any(l => l.FileId == record.Id));
 
     private FileRecord? FindByIdentityAt(FileSnapshot snapshot) => snapshot.Identity is null
         ? null
@@ -227,16 +310,28 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
             .OrderBy(f => f.IsMissing)
             .FirstOrDefault();
 
-    private static readonly string[] BackupSuffixes = [".bak", ".old", ".orig", "~"];
+    private static readonly string[] BackupEndings = [".bak", ".old", ".orig", ".backup", ".bkp", ".wbk", ".sav", "~"];
+
+    private static bool LooksLikeBackup(string name) =>
+        BackupEndings.Any(ending => name.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+        || name.StartsWith("Backup of ", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// "Save and keep a backup": the old file got a backup name and another file took its name.
-    /// The record must not follow the backup.
+    /// "Save and keep a backup": the old file got a backup name and another file takes its name, at once
+    /// or a moment later. The record must not follow the backup. While the old name is still free that
+    /// matters only if the user chose something for the record; then it stays and is shown as missing.
     /// </summary>
-    private static bool IsSaveBackup(FileRecord record, FileSnapshot snapshot, ScanResult scan) =>
-        scan.PresentPaths.Contains(record.Path)
-        && BackupSuffixes.Any(suffix => SamePath(snapshot.Path, record.Path + suffix)
-            || (suffix != "~" && SamePath(snapshot.Path, Path.ChangeExtension(record.Path, suffix))));
+    private bool IsSaveBackup(FileRecord record, FileSnapshot snapshot, ScanResult scan)
+    {
+        var name = Path.GetFileName(snapshot.Path);
+        return LooksLikeBackup(name)
+            && !LooksLikeBackup(record.Name)
+            && name.Contains(Path.GetFileNameWithoutExtension(record.Name), StringComparison.OrdinalIgnoreCase)
+            && SamePath(Path.GetDirectoryName(snapshot.Path) ?? "", Path.GetDirectoryName(record.Path) ?? "")
+            && (scan.PresentPaths.Contains(record.Path)
+                || record.Disposition != FileDisposition.Inbox
+                || _links.Any(l => l.FileId == record.Id));
+    }
 
     private void Apply(FileRecord record, FileSnapshot snapshot, List<FileRecord> updated)
     {
@@ -245,10 +340,39 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
             return;
         }
 
-        var next = record with { Snapshot = snapshot, IsMissing = false };
+        // Renamed where it was filed: still filed. Found in another folder: waiting again.
+        var next = record with
+        {
+            Snapshot = snapshot,
+            IsMissing = false,
+            IsFiled = record.IsFiled
+                && SamePath(Path.GetDirectoryName(record.Path) ?? "", Path.GetDirectoryName(snapshot.Path) ?? ""),
+        };
         Replace(next);
         Remember(next);
         updated.Add(next);
+    }
+
+    // Called under the lock, so saves happen in the order of the changes.
+    private void Save()
+    {
+        if (_store is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _store.Save(new CatalogState(
+                _files.ToArray(), _collections.ToArray(), _links.ToArray(),
+                _lastHolder.Select(h => new IdentityHolder(h.Key, h.Value)).ToArray()));
+            StoreError = null;
+        }
+        catch (StoreException e)
+        {
+            // The next save writes everything that differs, so nothing is lost by going on.
+            StoreError = e.Error;
+        }
     }
 
     private void Remember(FileRecord record)

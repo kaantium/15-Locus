@@ -34,7 +34,6 @@
   <data name="Existing" xml:space="preserve"><value>File at target</value></data>
   <data name="Incoming" xml:space="preserve"><value>File being moved</value></data>
   <data name="Recheck" xml:space="preserve"><value>Checked again right before moving.</value></data>
-  <data name="NextVersion" xml:space="preserve"><value>Moving arrives in the next version. This screen only shows the plan.</value></data>
   <data name="Checking" xml:space="preserve"><value>Preparing the plan, reading the file…</value></data>
   <data name="PlanFailed" xml:space="preserve"><value>The plan could not be prepared.</value></data>
   <data name="MoveOff" xml:space="preserve"><value>Cannot move without a target.</value></data>
@@ -217,8 +216,70 @@
   <data name="KeyWalk" xml:space="preserve"><value>Move between files</value></data>
   <data name="KeyBack" xml:space="preserve"><value>Cancel / back</value></data>
   <data name="SecAbout" xml:space="preserve"><value>About</value></data>
-  <data name="AboutNote" xml:space="preserve"><value>Preview build · moves no real files</value></data>
+  <data name="AboutNote" xml:space="preserve"><value>Preview build · moves files only inside the sample folder</value></data>
   <data name="VersionIs" xml:space="preserve"><value>Version {0}</value></data>
   <data name="SaveFailed" xml:space="preserve"><value>The choice could not be saved; it applies until you close the application.</value></data>
   <data name="LevelAdd" xml:space="preserve"><value>Add to project</value></data>
+  <data name="Moved" xml:space="preserve"><value>Moved</value></data>
+  <data name="HeadMoved" xml:space="preserve"><value>This file was moved to {0}.</value></data>
+  <data name="UndoMoveTitle" xml:space="preserve"><value>Confirm moving back</value></data>
+  <data name="UndoMoveBtn" xml:space="preserve"><value>Move back</value></data>
+  <data name="UndoMoveAsk" xml:space="preserve"><value>Move back…</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Moving" xml:space="preserve"><value>Moving…</value></data>
+  <data name="Seen" xml:space="preserve"><value>Seen</value></data>
+  <data name="RowSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="RowFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="UndoRefused" xml:space="preserve"><value>Cannot be taken back</value></data>
+  <data name="Off_Starting" xml:space="preserve"><value>The operation journal is being read; moving opens shortly.</value></data>
+  <data name="Off_Journal" xml:space="preserve"><value>Moving is off because the operation journal cannot be used.</value></data>
+  <data name="Off_OutsideScope" xml:space="preserve"><value>This preview build moves only inside the sample folder. The source or target is outside it. Sample folder: {0}</value></data>
+  <data name="Off_Unavailable" xml:space="preserve"><value>Moving is off in this session.</value></data>
+  <data name="JournalProblem" xml:space="preserve"><value>Moving is off: the operation journal could not be opened or written. If the app is open in another window, close both and reopen.</value></data>
+  <data name="JournalIncomplete" xml:space="preserve"><value>The file was moved, but the result could not be written to the journal. The entry is settled from the disk at the next start.</value></data>
+  <data name="ReviewOne" xml:space="preserve"><value>The outcome of 1 move is unknown</value></data>
+  <data name="ReviewMany" xml:space="preserve"><value>The outcome of {0} moves is unknown</value></data>
+  <data name="ReviewNote" xml:space="preserve"><value>The app repairs nothing by itself. Check at which of the two paths the file is.</value></data>
+  <data name="Op_Done_Title" xml:space="preserve"><value>Moved</value></data>
+  <data name="Op_Done_Note" xml:space="preserve"><value>The file is at its new place.</value></data>
+  <data name="Op_AlreadyExecuted_Title" xml:space="preserve"><value>This plan was already used</value></data>
+  <data name="Op_AlreadyExecuted_Note" xml:space="preserve"><value>Close and open the plan again.</value></data>
+  <data name="Op_PlanChanged_Title" xml:space="preserve"><value>The plan no longer holds</value></data>
+  <data name="Op_PlanChanged_Note" xml:space="preserve"><value>The check right before moving failed. Nothing was moved.</value></data>
+  <data name="Op_JournalUnavailable_Title" xml:space="preserve"><value>The operation journal could not be written</value></data>
+  <data name="Op_JournalUnavailable_Note" xml:space="preserve"><value>A move that cannot be recorded is not made. The file was not moved.</value></data>
+  <data name="Op_UndoNotAvailable_Title" xml:space="preserve"><value>This operation cannot be taken back</value></data>
+  <data name="Op_UndoNotAvailable_Note" xml:space="preserve"><value>It may already be taken back or be waiting for review. Nothing was moved.</value></data>
+  <data name="Op_SourceMissing_Title" xml:space="preserve"><value>The file was not found</value></data>
+  <data name="Op_SourceMissing_Note" xml:space="preserve"><value>It may have been deleted or renamed. Nothing was moved.</value></data>
+  <data name="Op_SourceInUse_Title" xml:space="preserve"><value>The file is in use</value></data>
+  <data name="Op_SourceInUse_Note" xml:space="preserve"><value>Another program holds the file. Close it and try again.</value></data>
+  <data name="Op_SourceChanged_Title" xml:space="preserve"><value>The file changed</value></data>
+  <data name="Op_SourceChanged_Note" xml:space="preserve"><value>Another file or content is now at the old path. Nothing was moved.</value></data>
+  <data name="Op_NotAllowed_Title" xml:space="preserve"><value>Not allowed</value></data>
+  <data name="Op_NotAllowed_Note" xml:space="preserve"><value>You may not read, move or add this file. It stayed where it was.</value></data>
+  <data name="Op_TargetExists_Title" xml:space="preserve"><value>A file with this name already exists</value></data>
+  <data name="Op_TargetExists_Note" xml:space="preserve"><value>No file is ever overwritten. The file stayed where it was.</value></data>
+  <data name="Op_TargetFolderMissing_Title" xml:space="preserve"><value>The target folder does not exist</value></data>
+  <data name="Op_TargetFolderMissing_Note" xml:space="preserve"><value>No folder was created and the file was not moved.</value></data>
+  <data name="Op_TargetFolderChanged_Title" xml:space="preserve"><value>The target folder changed</value></data>
+  <data name="Op_TargetFolderChanged_Note" xml:space="preserve"><value>The folder or a folder link (junction) changed. Nothing was moved.</value></data>
+  <data name="Op_DifferentVolume_Title" xml:space="preserve"><value>The target is on another drive</value></data>
+  <data name="Op_DifferentVolume_Note" xml:space="preserve"><value>This version does not move across drives.</value></data>
+  <data name="Op_MoveFailed_Title" xml:space="preserve"><value>Windows could not move the file</value></data>
+  <data name="Op_MoveFailed_Note" xml:space="preserve"><value>The file stayed where it was. You can close and try again.</value></data>
+  <data name="Op_OutcomeUnknown_Title" xml:space="preserve"><value>The outcome is unknown</value></data>
+  <data name="Op_OutcomeUnknown_Note" xml:space="preserve"><value>It is not known whether the file moved. Check both paths.</value></data>
+  <data name="Op_Interrupted_Title" xml:space="preserve"><value>Interrupted</value></data>
+  <data name="Op_Interrupted_Note" xml:space="preserve"><value>The app closed before the move. The file is where it was.</value></data>
+  <data name="Refusal_UnknownOperation" xml:space="preserve"><value>The journal holds no such move.</value></data>
+  <data name="Refusal_NotUndoable" xml:space="preserve"><value>There is no move to take back in this entry.</value></data>
+  <data name="Refusal_AlreadyUndone" xml:space="preserve"><value>This move was already taken back.</value></data>
+  <data name="Refusal_NeedsReview" xml:space="preserve"><value>The outcome of this move is unclear; it has to be checked first.</value></data>
+  <data name="Refusal_JournalUnavailable" xml:space="preserve"><value>The operation journal cannot be read.</value></data>
+  <data name="Off_Store" xml:space="preserve"><value>Moving is off because the database cannot be used.</value></data>
+  <data name="Store_InUse" xml:space="preserve"><value>The database is open in another window of the app. Decisions made here are not saved and moving is off; close both and reopen.</value></data>
+  <data name="Store_Corrupt" xml:space="preserve"><value>The database cannot be read: it is damaged or not from this app. It was left as it is. Decisions are not saved and moving is off.</value></data>
+  <data name="Store_NewerVersion" xml:space="preserve"><value>A newer version of the app wrote the database. It was left as it is. Decisions are not saved and moving is off.</value></data>
+  <data name="Store_Unavailable" xml:space="preserve"><value>The database cannot be opened or written (permissions or disk space). Decisions are not saved and moving is off.</value></data>
 </root>

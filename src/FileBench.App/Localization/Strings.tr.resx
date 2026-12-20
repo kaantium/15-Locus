@@ -34,7 +34,6 @@
   <data name="Existing" xml:space="preserve"><value>Hedefteki dosya</value></data>
   <data name="Incoming" xml:space="preserve"><value>Taşınacak dosya</value></data>
   <data name="Recheck" xml:space="preserve"><value>Taşımadan hemen önce yeniden kontrol edilir.</value></data>
-  <data name="NextVersion" xml:space="preserve"><value>Gerçek taşıma sonraki sürümde. Bu ekran yalnız planı gösterir.</value></data>
   <data name="Checking" xml:space="preserve"><value>Plan hazırlanıyor, dosya okunuyor…</value></data>
   <data name="PlanFailed" xml:space="preserve"><value>Plan hazırlanamadı.</value></data>
   <data name="MoveOff" xml:space="preserve"><value>Hedef olmadığı için taşınamaz.</value></data>
@@ -217,8 +216,70 @@
   <data name="KeyWalk" xml:space="preserve"><value>Dosyalar arasında gez</value></data>
   <data name="KeyBack" xml:space="preserve"><value>Vazgeç / geri</value></data>
   <data name="SecAbout" xml:space="preserve"><value>Hakkında</value></data>
-  <data name="AboutNote" xml:space="preserve"><value>Deneme sürümü · gerçek dosya taşımaz</value></data>
+  <data name="AboutNote" xml:space="preserve"><value>Deneme sürümü · yalnız örnek klasörün içinde dosya taşır</value></data>
   <data name="VersionIs" xml:space="preserve"><value>Sürüm {0}</value></data>
   <data name="SaveFailed" xml:space="preserve"><value>Seçim kaydedilemedi; uygulama kapanana kadar geçerli.</value></data>
   <data name="LevelAdd" xml:space="preserve"><value>Projeye ekleme</value></data>
+  <data name="Moved" xml:space="preserve"><value>Taşındı</value></data>
+  <data name="HeadMoved" xml:space="preserve"><value>Bu dosya {0} klasörüne taşındı.</value></data>
+  <data name="UndoMoveTitle" xml:space="preserve"><value>Geri taşımayı onayla</value></data>
+  <data name="UndoMoveBtn" xml:space="preserve"><value>Geri taşı</value></data>
+  <data name="UndoMoveAsk" xml:space="preserve"><value>Geri taşı…</value></data>
+  <data name="Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Moving" xml:space="preserve"><value>Taşınıyor…</value></data>
+  <data name="Seen" xml:space="preserve"><value>Gördüm</value></data>
+  <data name="RowSkipped" xml:space="preserve"><value>Atlandı</value></data>
+  <data name="RowFailed" xml:space="preserve"><value>Taşınamadı</value></data>
+  <data name="UndoRefused" xml:space="preserve"><value>Geri alınamıyor</value></data>
+  <data name="Off_Starting" xml:space="preserve"><value>İşlem günlüğü okunuyor; taşıma birazdan açılır.</value></data>
+  <data name="Off_Journal" xml:space="preserve"><value>İşlem günlüğü kullanılamadığı için taşıma kapalı.</value></data>
+  <data name="Off_OutsideScope" xml:space="preserve"><value>Bu deneme sürümü yalnız örnek klasörün içinde taşır. Kaynak veya hedef dışarıda. Örnek klasör: {0}</value></data>
+  <data name="Off_Unavailable" xml:space="preserve"><value>Bu oturumda taşıma kapalı.</value></data>
+  <data name="JournalProblem" xml:space="preserve"><value>Taşıma kapalı: işlem günlüğü açılamadı veya yazılamadı. Uygulama başka bir pencerede açıksa ikisini de kapatıp yeniden açın.</value></data>
+  <data name="JournalIncomplete" xml:space="preserve"><value>Dosya taşındı ancak sonuç günlüğe yazılamadı. Kayıt bir sonraki açılışta diske bakılarak tamamlanır.</value></data>
+  <data name="ReviewOne" xml:space="preserve"><value>1 taşımanın sonucu bilinmiyor</value></data>
+  <data name="ReviewMany" xml:space="preserve"><value>{0} taşımanın sonucu bilinmiyor</value></data>
+  <data name="ReviewNote" xml:space="preserve"><value>Uygulama hiçbir şeyi kendiliğinden düzeltmez. Dosyanın iki yoldan hangisinde olduğuna bakın.</value></data>
+  <data name="Op_Done_Title" xml:space="preserve"><value>Taşındı</value></data>
+  <data name="Op_Done_Note" xml:space="preserve"><value>Dosya yeni yerinde.</value></data>
+  <data name="Op_AlreadyExecuted_Title" xml:space="preserve"><value>Bu plan zaten kullanıldı</value></data>
+  <data name="Op_AlreadyExecuted_Note" xml:space="preserve"><value>Kapatıp planı yeniden açın.</value></data>
+  <data name="Op_PlanChanged_Title" xml:space="preserve"><value>Plan artık geçerli değil</value></data>
+  <data name="Op_PlanChanged_Note" xml:space="preserve"><value>Taşımadan hemen önceki kontrol geçmedi. Hiçbir dosya taşınmadı.</value></data>
+  <data name="Op_JournalUnavailable_Title" xml:space="preserve"><value>İşlem günlüğü yazılamadı</value></data>
+  <data name="Op_JournalUnavailable_Note" xml:space="preserve"><value>Kaydı tutulamayan taşıma yapılmaz. Dosya taşınmadı.</value></data>
+  <data name="Op_UndoNotAvailable_Title" xml:space="preserve"><value>Bu işlem geri alınamıyor</value></data>
+  <data name="Op_UndoNotAvailable_Note" xml:space="preserve"><value>Daha önce geri alınmış veya incelenmeyi bekliyor olabilir. Hiçbir dosya taşınmadı.</value></data>
+  <data name="Op_SourceMissing_Title" xml:space="preserve"><value>Dosya bulunamadı</value></data>
+  <data name="Op_SourceMissing_Note" xml:space="preserve"><value>Silinmiş veya adı değişmiş olabilir. Hiçbir dosya taşınmadı.</value></data>
+  <data name="Op_SourceInUse_Title" xml:space="preserve"><value>Dosya kullanımda</value></data>
+  <data name="Op_SourceInUse_Note" xml:space="preserve"><value>Başka bir program dosyayı tutuyor. Kapatıp yeniden deneyin.</value></data>
+  <data name="Op_SourceChanged_Title" xml:space="preserve"><value>Dosya değişti</value></data>
+  <data name="Op_SourceChanged_Note" xml:space="preserve"><value>Eski yolda artık başka bir dosya veya içerik var. Hiçbir dosya taşınmadı.</value></data>
+  <data name="Op_NotAllowed_Title" xml:space="preserve"><value>İzin yok</value></data>
+  <data name="Op_NotAllowed_Note" xml:space="preserve"><value>Bu dosyayı okuma, taşıma veya hedefe ekleme izniniz yok. Dosya yerinde kaldı.</value></data>
+  <data name="Op_TargetExists_Title" xml:space="preserve"><value>Aynı adlı dosya zaten var</value></data>
+  <data name="Op_TargetExists_Note" xml:space="preserve"><value>Hiçbir dosyanın üzerine yazılmaz. Dosya yerinde kaldı.</value></data>
+  <data name="Op_TargetFolderMissing_Title" xml:space="preserve"><value>Hedef klasör yok</value></data>
+  <data name="Op_TargetFolderMissing_Note" xml:space="preserve"><value>Klasör oluşturulmadı ve dosya taşınmadı.</value></data>
+  <data name="Op_TargetFolderChanged_Title" xml:space="preserve"><value>Hedef klasör değişti</value></data>
+  <data name="Op_TargetFolderChanged_Note" xml:space="preserve"><value>Klasör veya klasör bağlantısı (junction) değişmiş. Hiçbir dosya taşınmadı.</value></data>
+  <data name="Op_DifferentVolume_Title" xml:space="preserve"><value>Hedef başka bir sürücüde</value></data>
+  <data name="Op_DifferentVolume_Note" xml:space="preserve"><value>Bu sürüm sürücüler arasında taşımaz.</value></data>
+  <data name="Op_MoveFailed_Title" xml:space="preserve"><value>Windows taşımayı yapamadı</value></data>
+  <data name="Op_MoveFailed_Note" xml:space="preserve"><value>Dosya yerinde kaldı. Kapatıp yeniden deneyebilirsiniz.</value></data>
+  <data name="Op_OutcomeUnknown_Title" xml:space="preserve"><value>Sonuç bilinmiyor</value></data>
+  <data name="Op_OutcomeUnknown_Note" xml:space="preserve"><value>Dosyanın taşınıp taşınmadığı bilinmiyor. İki yola da bakın.</value></data>
+  <data name="Op_Interrupted_Title" xml:space="preserve"><value>Yarıda kaldı</value></data>
+  <data name="Op_Interrupted_Note" xml:space="preserve"><value>Uygulama taşımadan önce kapandı. Dosya yerinde.</value></data>
+  <data name="Refusal_UnknownOperation" xml:space="preserve"><value>Günlükte böyle bir taşıma yok.</value></data>
+  <data name="Refusal_NotUndoable" xml:space="preserve"><value>Bu kayıtta geri alınacak bir taşıma yok.</value></data>
+  <data name="Refusal_AlreadyUndone" xml:space="preserve"><value>Bu taşıma zaten geri alındı.</value></data>
+  <data name="Refusal_NeedsReview" xml:space="preserve"><value>Bu taşımanın sonucu belirsiz; önce incelenmesi gerekiyor.</value></data>
+  <data name="Refusal_JournalUnavailable" xml:space="preserve"><value>İşlem günlüğü okunamıyor.</value></data>
+  <data name="Off_Store" xml:space="preserve"><value>Veritabanı kullanılamadığı için taşıma kapalı.</value></data>
+  <data name="Store_InUse" xml:space="preserve"><value>Veritabanı uygulamanın başka bir penceresinde açık. Bu pencerede kararlar kaydedilmez ve taşıma kapalı; ikisini de kapatıp yeniden açın.</value></data>
+  <data name="Store_Corrupt" xml:space="preserve"><value>Veritabanı okunamıyor: bozuk veya bu uygulamaya ait değil. Dosyaya dokunulmadı. Kararlar kaydedilmiyor ve taşıma kapalı.</value></data>
+  <data name="Store_NewerVersion" xml:space="preserve"><value>Veritabanını uygulamanın daha yeni bir sürümü yazmış. Dosyaya dokunulmadı. Kararlar kaydedilmiyor ve taşıma kapalı.</value></data>
+  <data name="Store_Unavailable" xml:space="preserve"><value>Veritabanı açılamıyor veya yazılamıyor (izin ya da disk alanı). Kararlar kaydedilmiyor ve taşıma kapalı.</value></data>
 </root>
