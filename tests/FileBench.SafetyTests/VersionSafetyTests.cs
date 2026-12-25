@@ -76,6 +76,9 @@ public sealed class VersionSafetyTests
     [InlineData("plan.txt", "\uD800 nota", "nota")]
     [InlineData("plan.txt", "", "\uFFFF")]
     [InlineData("x\uD800.txt", "", "x")]
+    [InlineData("a\uFFFEb.txt", "", "a")]
+    [InlineData("plan.txt", "a\uFFFE", "a")]
+    [InlineData("plan.txt", "", "\uFFFE")]
     public void Search_does_not_throw_on_unusual_characters(string name, string note, string query)
     {
         var catalog = new InMemoryFileCatalog(new Clock());

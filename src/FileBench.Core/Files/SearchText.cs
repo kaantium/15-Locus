@@ -74,7 +74,8 @@ internal sealed class SearchText
     private static IEnumerable<char> Fold(string text)
     {
         // NTFS allows unpaired surrogates, which Normalize rejects; runes replace them with U+FFFD.
-        var valid = string.Concat(text.EnumerateRunes());
+        // U+FFFE is a noncharacter that Normalize also rejects on this runtime (verified by test), so it is replaced too.
+        var valid = string.Concat(text.EnumerateRunes().Select(r => r.Value == 0xFFFE ? Rune.ReplacementChar : r));
         return valid.Normalize(NormalizationForm.FormC)
             .Select(c => c is 'İ' or 'I' or 'ı' ? 'i' : char.ToLowerInvariant(c));
     }

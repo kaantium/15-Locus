@@ -45,4 +45,30 @@ public sealed class SameSaveTransferTests
         Assert.Empty(catalog.CollectionsOf(old.Id));
         Assert.Single(catalog.CollectionsOf(candidate.New.Id));
     }
+
+    /// <summary>
+    /// Same setup as above, but the old record carries a hold ("Beklet"). A held record must always ask:
+    /// no automatic transfer, the links stay on the old record and the newcomer gets no hold.
+    /// </summary>
+    [Fact]
+    public void Held_record_with_links_is_not_transferred_automatically()
+    {
+        var catalog = new InMemoryFileCatalog(new Clock());
+        var north = new Collection(Guid.NewGuid(), "North");
+        catalog.AddCollection(north);
+        catalog.SetFolderAutoTransfer(Folder, true);
+
+        var old = catalog.Reconcile(Scan(Snap("plan.txt", IdA, "aaa"))).Added.Single();
+        catalog.Link(old.Id, north.Id);
+        catalog.SetDisposition(old.Id, FileDisposition.Held);
+
+        var changes = catalog.Reconcile(Scan(Snap("plan.txt", IdB, "bbb")));
+
+        var candidate = Assert.Single(changes.Modified);
+        Assert.NotEqual(CandidateState.Transferred, candidate.State);
+        Assert.False(candidate.Automatic);
+        Assert.Single(catalog.CollectionsOf(old.Id));
+        Assert.Empty(catalog.CollectionsOf(candidate.New.Id));
+        Assert.Equal(FileDisposition.Held, catalog.Find(old.Id)!.Disposition);
+    }
 }

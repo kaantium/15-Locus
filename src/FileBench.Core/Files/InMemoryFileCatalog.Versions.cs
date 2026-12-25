@@ -263,9 +263,10 @@ public sealed partial class InMemoryFileCatalog
                 // and the newcomer are in the same folder and name, and the old one vanished in this very scan.
                 // An earlier vanish means the old file may have moved to an unwatched place meanwhile, so it asks.
                 // Any other doubt also asks: two possible predecessors, a file still being written, or choices
-                // already made on the newcomer.
+                // already made on the newcomer, or a hold on the old record (a held record always asks).
                 if (olds.Count == 1
                     && added.Contains(arrival)
+                    && old.Disposition != FileDisposition.Held
                     && old.IsMissing
                     && missing.Any(m => m.Id == old.Id)
                     && _seen.Contains(old.Id)
