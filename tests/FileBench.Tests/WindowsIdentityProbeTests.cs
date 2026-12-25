@@ -28,7 +28,24 @@ public sealed class WindowsIdentityProbeTests : IDisposable
 
         File.Delete(Path.Combine(second, "note.txt"));
 
-        Assert.False(_probe.IsPresent(identity));
+        // NTFS keeps a deleted file's record until the last other handle closes (indexer or antivirus scans
+        // hold it for up to a few seconds). Until then the probe answers true, which is the safe answer, so
+        // poll in a bounded loop until it reports gone. A probe that never reports gone still fails here.
+        Assert.False(WaitUntilGone(identity, TimeSpan.FromSeconds(20)));
+    }
+
+    /// <summary>Polls the probe until it answers false or the limit passes; returns the last answer.</summary>
+    private bool? WaitUntilGone(FileIdentity identity, TimeSpan limit)
+    {
+        var deadline = DateTime.UtcNow + limit;
+        bool? answer = _probe.IsPresent(identity);
+        while (answer != false && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(50);
+            answer = _probe.IsPresent(identity);
+        }
+
+        return answer;
     }
 
     [Fact]
