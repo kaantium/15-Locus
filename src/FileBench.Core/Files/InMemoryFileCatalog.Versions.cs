@@ -324,8 +324,11 @@ public sealed partial class InMemoryFileCatalog
         return !next.IsMissing && HasChoices(old) && (old.IsMissing || !SamePath(old.Path, next.Path));
     }
 
+    // A note counts as a choice: a record holding one is offered as a question, never silently continued.
     private bool HasChoices(FileRecord record) =>
-        record.Disposition == FileDisposition.Held || _links.Any(l => l.FileId == record.Id);
+        record.Disposition == FileDisposition.Held
+        || record.Note.Length > 0
+        || _links.Any(l => l.FileId == record.Id);
 
     private ModifiedCandidate Describe(VersionRecord version) => new(
         version.Id, Require(version.OldFileId), Require(version.NewFileId), version.State, version.Automatic)

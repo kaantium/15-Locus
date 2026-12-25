@@ -312,7 +312,8 @@ public sealed partial class InMemoryFileCatalog(TimeProvider? timeProvider = nul
     /// </summary>
     private bool CanContinueAtSamePath(FileRecord record, FileSnapshot snapshot) =>
         (snapshot.Sha256 is not null && record.Snapshot.Sha256 == snapshot.Sha256)
-        || (record.Disposition == FileDisposition.Inbox && !record.IsFiled && !_links.Any(l => l.FileId == record.Id));
+        || (record.Disposition == FileDisposition.Inbox && !record.IsFiled && record.Note.Length == 0
+            && !_links.Any(l => l.FileId == record.Id));
 
     private FileRecord? FindByIdentityAt(FileSnapshot snapshot) => snapshot.Identity is null
         ? null
