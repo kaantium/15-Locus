@@ -28,6 +28,9 @@ public sealed record FileRecord(
     /// <summary>The application moved the file to its place; it is no longer waiting in the inbox.</summary>
     public bool IsFiled { get; init; }
 
+    /// <summary>The user's own note; never taken from the file.</summary>
+    public string Note { get; init; } = "";
+
     public string Path => Snapshot.Path;
 
     public string Name => System.IO.Path.GetFileName(Snapshot.Path);

@@ -75,7 +75,7 @@ internal sealed class Bench : IDisposable
 
     public async Task Start(params string[] names)
     {
-        Model.AttachMoves(Executor, new MoveScope(Root, Probe));
+        _ = Model.AttachMoves(Executor, new MoveScope(Root, Probe));
         foreach (var name in names.Length == 0 ? [Name] : names)
         {
             File.WriteAllText(Path.Combine(Inbox, name), "sample " + name);

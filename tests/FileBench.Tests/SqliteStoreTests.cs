@@ -166,7 +166,7 @@ public sealed class SqliteStoreTests : IDisposable
 
     [Theory]
     [InlineData("not a database, but long enough to be read as a header. 0123456789012345678901234567890123456789", null, StoreError.Corrupt)]
-    [InlineData(null, "PRAGMA user_version = 2", StoreError.NewerVersion)]
+    [InlineData(null, "PRAGMA user_version = 3", StoreError.NewerVersion)]
     [InlineData(null, "PRAGMA application_id = 7", StoreError.Corrupt)]
     [InlineData(null, "UPDATE files SET disposition = 'Nonsense'", StoreError.Corrupt)]
     public void A_database_that_cannot_be_used_is_left_as_it_is(string? text, string? damage, StoreError expected)

@@ -31,7 +31,14 @@ public sealed record CatalogState(
     IReadOnlyList<FileRecord> Files,
     IReadOnlyList<Collection> Collections,
     IReadOnlyList<CollectionLink> Links,
-    IReadOnlyList<IdentityHolder> Holders);
+    IReadOnlyList<IdentityHolder> Holders)
+{
+    public IReadOnlyList<VersionRecord> Versions { get; init; } = [];
+
+    public IReadOnlyList<string> AutoFolders { get; init; } = [];
+
+    public IReadOnlyList<Guid> AutoCollections { get; init; } = [];
+}
 
 public interface ICatalogStore
 {

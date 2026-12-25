@@ -5,7 +5,7 @@ namespace FileBench.Core.Files;
 /// <summary>
 /// The catalog rules, kept in memory and, when a store is given, saved after every change. Thread safe.
 /// </summary>
-public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFileCatalog, IMoveRecorder
+public sealed partial class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFileCatalog, IMoveRecorder
 {
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
     private readonly Lock _gate = new();
@@ -39,6 +39,9 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
                 _lastHolder[holder.Identity] = holder.FileId;
             }
 
+            _versions.AddRange(state.Versions);
+            _autoFolders.UnionWith(state.AutoFolders);
+            _autoCollections.UnionWith(state.AutoCollections);
             _store = store;
         }
         catch (StoreException e)
@@ -78,8 +81,10 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
             return new CatalogChanges(added, updated, missing);
         }
 
+        var modified = new List<ModifiedCandidate>();
         lock (_gate)
         {
+            var before = _files.ToDictionary(f => f.Id);
             var claimed = new HashSet<Guid>();
             var unmatched = new List<FileSnapshot>();
 
@@ -175,13 +180,19 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
                 missing.Add(gone);
             }
 
-            if (added.Count + updated.Count + missing.Count > 0)
+            foreach (var id in claimed)
+            {
+                _seen.Add(id);
+            }
+
+            modified = FindVersions(scan, before, added, updated, missing);
+            if (added.Count + updated.Count + missing.Count + modified.Count > 0)
             {
                 Save();
             }
         }
 
-        var changes = new CatalogChanges(added, updated, missing);
+        var changes = new CatalogChanges(added, updated, missing) { Modified = modified };
         if (!changes.IsEmpty)
         {
             Changed?.Invoke(this, changes);
@@ -365,7 +376,12 @@ public sealed class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFi
         {
             _store.Save(new CatalogState(
                 _files.ToArray(), _collections.ToArray(), _links.ToArray(),
-                _lastHolder.Select(h => new IdentityHolder(h.Key, h.Value)).ToArray()));
+                _lastHolder.Select(h => new IdentityHolder(h.Key, h.Value)).ToArray())
+            {
+                Versions = _versions.ToArray(),
+                AutoFolders = _autoFolders.ToArray(),
+                AutoCollections = _autoCollections.ToArray(),
+            });
             StoreError = null;
         }
         catch (StoreException e)

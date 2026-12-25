@@ -14,7 +14,7 @@ namespace FileBench.Windows.Storage;
 public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore, IDisposable
 {
     private const int ApplicationId = 0x46424E43;
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
 
     private const string Schema = """
         CREATE TABLE files (
@@ -33,20 +33,37 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
             finished INTEGER, source_folder BLOB);
         """;
 
+    // Applied in order to a new database too, so there is one path to the current schema.
+    private static readonly string[] Upgrades =
+    [
+        """
+        ALTER TABLE files ADD COLUMN note BLOB;
+        CREATE TABLE versions (
+            id TEXT PRIMARY KEY, old_id TEXT NOT NULL, new_id TEXT NOT NULL, state TEXT NOT NULL,
+            automatic INTEGER NOT NULL, found INTEGER NOT NULL, removed TEXT NOT NULL, added TEXT NOT NULL,
+            held INTEGER NOT NULL, scope BLOB);
+        CREATE TABLE auto_folders (path BLOB PRIMARY KEY);
+        CREATE TABLE auto_collections (id TEXT PRIMARY KEY);
+        """,
+    ];
+
     private readonly Lock _gate = new();
+
+    // Set when the catalog could not be read: then nothing else may write either.
+    private StoreError? _unusable;
     private SqliteConnection? _connection;
 
     // What the database holds, so a save writes only what differs.
     private Saved? _saved;
 
-    /// <summary>Opens the database if needed. Null when it can be used.</summary>
+    /// <summary>Opens and reads the database. Null when it can be used.</summary>
     public StoreError? Check()
     {
         lock (_gate)
         {
             try
             {
-                Run(_ => true);
+                Load();
                 return null;
             }
             catch (StoreException e)
@@ -87,15 +104,16 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
     {
         lock (_gate)
         {
+            // Looked at first: a damaged old journal does not matter once this one has entries.
+            if (Entries.Count > 0)
+            {
+                return false;
+            }
+
             var entries = earlier.Entries;
             return Journal(connection =>
             {
                 using var transaction = connection.BeginTransaction();
-                if (Query(connection, "SELECT 1 FROM operations LIMIT 1", _ => true).Count > 0)
-                {
-                    return false;
-                }
-
                 foreach (var entry in entries)
                 {
                     Insert(connection, entry);
@@ -111,7 +129,19 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
     {
         lock (_gate)
         {
-            return Run(connection =>
+            try
+            {
+                return Read();
+            }
+            catch (StoreException e)
+            {
+                _unusable = e.Error;
+                throw;
+            }
+        }
+    }
+
+    private CatalogState Read() => Run(connection =>
             {
                 var state = new CatalogState(
                     Query(connection, "SELECT * FROM files ORDER BY rowid", ReadRecord),
@@ -120,12 +150,23 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
                     Query(connection, "SELECT * FROM links",
                         r => new CollectionLink(ReadId(r, "file_id"), ReadId(r, "collection_id"))),
                     Query(connection, "SELECT * FROM holders",
-                        r => new IdentityHolder(ReadIdentity(r)!.Value, ReadId(r, "file_id"))));
+                        r => new IdentityHolder(ReadIdentity(r)!.Value, ReadId(r, "file_id"))))
+                {
+                    Versions = Query(connection, "SELECT * FROM versions ORDER BY rowid", ReadVersion),
+                    AutoFolders = Query(connection, "SELECT * FROM auto_folders", r => ReadText(r, "path")!),
+                    AutoCollections = Query(connection, "SELECT * FROM auto_collections", r => ReadId(r, "id")),
+                };
+
+                // A record a candidate points to has to exist.
+                var ids = state.Files.Select(f => f.Id).ToHashSet();
+                if (state.Versions.Any(v => !ids.Contains(v.OldFileId) || !ids.Contains(v.NewFileId)))
+                {
+                    throw new FormatException("versions");
+                }
+
                 _saved = new Saved(state);
                 return state;
             });
-        }
-    }
 
     public void Save(CatalogState state)
     {
@@ -146,14 +187,15 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
                 {
                     Execute(connection, """
                         INSERT INTO files VALUES ($id, $volume, $high, $low, $path, $size, $written, $sha,
-                            $disposition, $missing, $filed, $seen)
+                            $disposition, $missing, $filed, $seen, $note)
                         ON CONFLICT(id) DO UPDATE SET volume = $volume, id_high = $high, id_low = $low,
                             path = $path, size = $size, written = $written, sha = $sha,
-                            disposition = $disposition, missing = $missing, filed = $filed, first_seen = $seen
+                            disposition = $disposition, missing = $missing, filed = $filed, first_seen = $seen,
+                            note = $note
                         """,
                         [.. Snapshot(file.Snapshot), ("$id", Id(file.Id)), ("$path", Bytes(file.Path)),
                             ("$disposition", file.Disposition.ToString()), ("$missing", file.IsMissing),
-                            ("$filed", file.IsFiled), ("$seen", file.FirstSeenUtc.Ticks)]);
+                            ("$filed", file.IsFiled), ("$seen", file.FirstSeenUtc.Ticks), ("$note", Bytes(file.Note))]);
                 }
 
                 foreach (var collection in state.Collections
@@ -182,6 +224,41 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
                         INSERT INTO holders VALUES ($volume, $high, $low, $file)
                         ON CONFLICT(volume, id_high, id_low) DO UPDATE SET file_id = $file
                         """, [.. Identity(holder.Identity), ("$file", Id(holder.FileId))]);
+                }
+
+                foreach (var version in state.Versions.Where(v => before.Versions.GetValueOrDefault(v.Id) != v))
+                {
+                    Execute(connection, """
+                        INSERT INTO versions VALUES ($id, $old, $new, $state, $automatic, $found, $removed,
+                            $added, $held, $scope)
+                        ON CONFLICT(id) DO UPDATE SET state = $state, automatic = $automatic,
+                            removed = $removed, added = $added, held = $held, scope = $scope
+                        """,
+                        ("$id", Id(version.Id)), ("$old", Id(version.OldFileId)), ("$new", Id(version.NewFileId)),
+                        ("$state", version.State.ToString()), ("$automatic", version.Automatic),
+                        ("$found", version.FoundUtc.Ticks), ("$removed", string.Join(',', version.Removed.Select(Id))),
+                        ("$added", string.Join(',', version.Added.Select(Id))), ("$held", version.HeldCarried),
+                        ("$scope", version.ScopeFolder is { } scope ? Bytes(scope) : null));
+                }
+
+                foreach (var folder in after.Folders.Except(before.Folders))
+                {
+                    Execute(connection, "INSERT OR IGNORE INTO auto_folders VALUES ($path)", ("$path", Bytes(folder)));
+                }
+
+                foreach (var folder in before.Folders.Except(after.Folders))
+                {
+                    Execute(connection, "DELETE FROM auto_folders WHERE path = $path", ("$path", Bytes(folder)));
+                }
+
+                foreach (var id in after.Automatic.Except(before.Automatic))
+                {
+                    Execute(connection, "INSERT OR IGNORE INTO auto_collections VALUES ($id)", ("$id", Id(id)));
+                }
+
+                foreach (var id in before.Automatic.Except(after.Automatic))
+                {
+                    Execute(connection, "DELETE FROM auto_collections WHERE id = $id", ("$id", Id(id)));
                 }
 
                 transaction.Commit();
@@ -214,6 +291,11 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
 
     private T Run<T>(Func<SqliteConnection, T> work)
     {
+        if (_unusable is { } unusable)
+        {
+            throw new StoreException(unusable);
+        }
+
         try
         {
             return work(Open());
@@ -270,8 +352,9 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
                 using var transaction = connection.BeginTransaction();
                 Execute(connection, Schema);
                 Execute(connection, $"PRAGMA application_id = {ApplicationId}");
-                Execute(connection, $"PRAGMA user_version = {SchemaVersion}");
+                Execute(connection, "PRAGMA user_version = 1");
                 transaction.Commit();
+                Upgrade(connection, 1);
             }
             else if (owner != ApplicationId || version < 1)
             {
@@ -285,6 +368,10 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
             {
                 throw new StoreException(StoreError.Corrupt);
             }
+            else
+            {
+                Upgrade(connection, version);
+            }
 
             return _connection = connection;
         }
@@ -294,6 +381,30 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
             throw;
         }
     }
+
+    private static void Upgrade(SqliteConnection connection, long from)
+    {
+        for (var version = from; version < SchemaVersion; version++)
+        {
+            using var transaction = connection.BeginTransaction();
+            Execute(connection, Upgrades[version - 1]);
+            Execute(connection, $"PRAGMA user_version = {version + 1}");
+            transaction.Commit();
+        }
+    }
+
+    private static VersionRecord ReadVersion(SqliteDataReader r) => new(
+        ReadId(r, "id"), ReadId(r, "old_id"), ReadId(r, "new_id"), ReadName<CandidateState>(r, "state"),
+        (long)r["automatic"] != 0, Utc((long)r["found"]))
+    {
+        Removed = Ids((string)r["removed"]),
+        Added = Ids((string)r["added"]),
+        HeldCarried = (long)r["held"] != 0,
+        ScopeFolder = ReadText(r, "scope"),
+    };
+
+    private static Guid[] Ids(string list) =>
+        list.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToArray();
 
     private static void Insert(SqliteConnection connection, JournalEntry entry) => Execute(connection, """
         INSERT INTO operations VALUES ($id, $file, $undoes, $volume, $high, $low, $source, $size, $written,
@@ -329,6 +440,7 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
         Utc((long)r["first_seen"]))
     {
         IsFiled = (long)r["filed"] != 0,
+        Note = ReadText(r, "note") ?? "",
     };
 
     private static FileSnapshot ReadSnapshot(SqliteDataReader r, string pathColumn) => new(
@@ -415,5 +527,11 @@ public sealed class SqliteStore(string path) : IOperationJournal, ICatalogStore,
         public HashSet<CollectionLink> Links { get; } = [.. state.Links];
 
         public HashSet<IdentityHolder> Holders { get; } = [.. state.Holders];
+
+        public Dictionary<Guid, VersionRecord> Versions { get; } = state.Versions.ToDictionary(v => v.Id);
+
+        public HashSet<string> Folders { get; } = [.. state.AutoFolders];
+
+        public HashSet<Guid> Automatic { get; } = [.. state.AutoCollections];
     }
 }
