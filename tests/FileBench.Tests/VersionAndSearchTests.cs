@@ -1,5 +1,6 @@
 using FileBench.Core.Collections;
 using FileBench.Core.Files;
+using FileBench.Windows.Identity;
 using FileBench.Windows.Index;
 using FileBench.Windows.Storage;
 using Microsoft.Data.Sqlite;
@@ -20,7 +21,7 @@ public sealed class VersionAndSearchTests : IDisposable
     public VersionAndSearchTests()
     {
         _inbox = _temp.Folder("inbox");
-        _catalog = new InMemoryFileCatalog(_clock);
+        _catalog = new InMemoryFileCatalog(_clock, new WindowsFileIdentityProbe());
         _catalog.AddCollection(_north);
         _catalog.AddCollection(_south);
     }

@@ -5,9 +5,13 @@ namespace FileBench.Core.Files;
 /// <summary>
 /// The catalog rules, kept in memory and, when a store is given, saved after every change. Thread safe.
 /// </summary>
-public sealed partial class InMemoryFileCatalog(TimeProvider? timeProvider = null) : IFileCatalog, IMoveRecorder
+public sealed partial class InMemoryFileCatalog(TimeProvider? timeProvider = null, IFileIdentityProbe? identityProbe = null)
+    : IFileCatalog, IMoveRecorder
 {
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
+
+    // Null: no check can be made, so automatic transfer never happens (every case asks).
+    private readonly IFileIdentityProbe? _identityProbe = identityProbe;
     private readonly Lock _gate = new();
     private readonly List<FileRecord> _files = [];
     private readonly List<Collection> _collections = [];
@@ -25,8 +29,8 @@ public sealed partial class InMemoryFileCatalog(TimeProvider? timeProvider = nul
     /// Restores what the store holds. A store that cannot be read is never written to; the catalog then
     /// works for this run only and <see cref="StoreError"/> says why.
     /// </summary>
-    public InMemoryFileCatalog(ICatalogStore store, TimeProvider? timeProvider = null)
-        : this(timeProvider)
+    public InMemoryFileCatalog(ICatalogStore store, TimeProvider? timeProvider = null, IFileIdentityProbe? identityProbe = null)
+        : this(timeProvider, identityProbe)
     {
         try
         {

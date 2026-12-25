@@ -19,6 +19,12 @@ public sealed class SameSaveTransferTests
     private static ScanResult Scan(params FileSnapshot[] files) => new(
         Folder, true, files, files.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase), 0);
 
+    /// <summary>Stands for the disk: the old identity is confirmed gone, so automatic transfer may happen.</summary>
+    internal sealed class FakeProbe(bool? answer) : IFileIdentityProbe
+    {
+        public bool? IsPresent(FileIdentity identity) => answer;
+    }
+
     private sealed class Clock : TimeProvider
     {
         private readonly DateTimeOffset _now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -29,7 +35,7 @@ public sealed class SameSaveTransferTests
     [Fact]
     public void Same_path_replacement_in_the_watched_folder_transfers_links_automatically()
     {
-        var catalog = new InMemoryFileCatalog(new Clock());
+        var catalog = new InMemoryFileCatalog(new Clock(), new FakeProbe(false));
         var north = new Collection(Guid.NewGuid(), "North");
         catalog.AddCollection(north);
         catalog.SetFolderAutoTransfer(Folder, true);
@@ -53,7 +59,7 @@ public sealed class SameSaveTransferTests
     [Fact]
     public void Held_record_with_links_is_not_transferred_automatically()
     {
-        var catalog = new InMemoryFileCatalog(new Clock());
+        var catalog = new InMemoryFileCatalog(new Clock(), new FakeProbe(false));
         var north = new Collection(Guid.NewGuid(), "North");
         catalog.AddCollection(north);
         catalog.SetFolderAutoTransfer(Folder, true);

@@ -274,7 +274,8 @@ public sealed partial class InMemoryFileCatalog
                     && SamePath(Path.GetDirectoryName(old.Path) ?? "", scan.Folder)
                     && scan.PendingCount == 0
                     && !HasChoices(arrival)
-                    && links.Count > 0)
+                    && links.Count > 0
+                    && OldIdentityIsGone(old))
                 {
                     var folder = Folder(scan.Folder);
                     var byFolder = _autoFolders.Contains(folder);
@@ -293,6 +294,27 @@ public sealed partial class InMemoryFileCatalog
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// True only when the disk confirms the old file's identity is gone. No probe, no identity, a null answer
+    /// or an exception all mean false: the candidate then asks.
+    /// </summary>
+    private bool OldIdentityIsGone(FileRecord old)
+    {
+        if (_identityProbe is null || old.Snapshot.Identity is not { } identity)
+        {
+            return false;
+        }
+
+        try
+        {
+            return _identityProbe.IsPresent(identity) == false;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     private VersionRecord Transfer(VersionRecord version, bool carryHold)
