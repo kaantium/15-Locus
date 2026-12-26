@@ -282,4 +282,44 @@
   <data name="Store_Corrupt" xml:space="preserve"><value>Veritabanı okunamıyor: bozuk veya bu uygulamaya ait değil. Dosyaya dokunulmadı. Kararlar kaydedilmiyor ve taşıma kapalı.</value></data>
   <data name="Store_NewerVersion" xml:space="preserve"><value>Veritabanını uygulamanın daha yeni bir sürümü yazmış. Dosyaya dokunulmadı. Kararlar kaydedilmiyor ve taşıma kapalı.</value></data>
   <data name="Store_Unavailable" xml:space="preserve"><value>Veritabanı açılamıyor veya yazılamıyor (izin ya da disk alanı). Kararlar kaydedilmiyor ve taşıma kapalı.</value></data>
+  <data name="SearchRail" xml:space="preserve"><value>Ara</value></data>
+  <data name="SearchRailTip" xml:space="preserve"><value>Ara (Ctrl+F)</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Dosya adı ya da not</value></data>
+  <data name="SearchScope" xml:space="preserve"><value>Ad ve notlarda arar. Dosya içeriği okunmaz.</value></data>
+  <data name="SearchOneResult" xml:space="preserve"><value>1 sonuç</value></data>
+  <data name="SearchResults" xml:space="preserve"><value>{0} sonuç</value></data>
+  <data name="SearchBlankTitle" xml:space="preserve"><value>Dosya adını ya da neden sakladığınızı yazın.</value></data>
+  <data name="SearchBlankBody" xml:space="preserve"><value>Büyük ve küçük harf fark etmez; İ, I, ı ve i aynı sayılır.</value></data>
+  <data name="SearchKeys" xml:space="preserve"><value>Yukarı ve Aşağı: gezin · Enter: Gelen Kutusu’nda göster · Esc: temizle</value></data>
+  <data name="SearchNoneTitle" xml:space="preserve"><value>“{0}” için sonuç yok.</value></data>
+  <data name="SearchNoneBody" xml:space="preserve"><value>Yalnız dosya adları ve notlar tarandı. Daha kısa bir parça deneyin.</value></data>
+  <data name="SearchNoneOther" xml:space="preserve"><value>Bu durumda sonuç yok; diğer durumlarda {0} sonuç var.</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="FilterWaiting" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="FilterHeld" xml:space="preserve"><value>Bekletildi</value></data>
+  <data name="FilterMoved" xml:space="preserve"><value>Taşındı</value></data>
+  <data name="FilterMissing" xml:space="preserve"><value>Bulunamadı</value></data>
+  <data name="StateProject" xml:space="preserve"><value>Projede</value></data>
+  <data name="StateIgnored" xml:space="preserve"><value>Yok sayıldı</value></data>
+  <data name="NoProject" xml:space="preserve"><value>projesiz</value></data>
+  <data name="WhereLabel" xml:space="preserve"><value>Yol</value></data>
+  <data name="ProjectsLabel" xml:space="preserve"><value>Projeler</value></data>
+  <data name="NoteLabel" xml:space="preserve"><value>Niye sakladım?</value></data>
+  <data name="NoteAdd" xml:space="preserve"><value>Not ekle</value></data>
+  <data name="NoteEdit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="NotePlaceholder" xml:space="preserve"><value>Örn. kurulumda takılırsam diye</value></data>
+  <data name="NoteOnly" xml:space="preserve"><value>Yalnız bu uygulamada durur; dosyaya yazılmaz.</value></data>
+  <data name="NoteSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="NoteCancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="NoteCounter" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="NoteTooLong" xml:space="preserve"><value>Not en çok {0} karakter olabilir.</value></data>
+  <data name="ShowInInbox" xml:space="preserve"><value>Gelen Kutusu’nda göster</value></data>
+  <data name="DraftAskTitle" xml:space="preserve"><value>Taslak kaydedilsin mi?</value></data>
+  <data name="DraftDiscard" xml:space="preserve"><value>Taslağı at</value></data>
+  <data name="DraftKeep" xml:space="preserve"><value>Düzenlemeye devam</value></data>
+  <data name="DraftMissingNotice" xml:space="preserve"><value>Dosya artık bulunamadı; taslak burada duruyor. Kaydedilemez, ama metni kopyalayabilirsiniz.</value></data>
+  <data name="MissingTitle" xml:space="preserve"><value>Bu yolda bulunamadı</value></data>
+  <data name="MissingBody" xml:space="preserve"><value>Dosya bu yolda yok. Uygulama dışında taşınmış, adı değişmiş ya da silinmiş olabilir. Kayıt ve not duruyor.</value></data>
+  <data name="LastPath" xml:space="preserve"><value>Bilinen son yol</value></data>
+  <data name="Clear" xml:space="preserve"><value>Temizle</value></data>
 </root>

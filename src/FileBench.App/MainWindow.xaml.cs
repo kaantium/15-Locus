@@ -66,7 +66,8 @@ public partial class MainWindow : Window
         _keyRepeats = e.IsRepeat;
 
         // A held Enter or Space never presses twice; nothing is pressed behind a running move.
-        if (_viewModel.IsMoving || (e.IsRepeat && e.Key is Key.Enter or Key.Space))
+        // A text box keeps its repeated Space and Enter: typing a run of spaces must work.
+        if (_viewModel.IsMoving || (e.IsRepeat && (e.Key is Key.Enter or Key.Space) && Keyboard.FocusedElement is not TextBox))
         {
             e.Handled = true;
             return;
@@ -91,6 +92,35 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Ctrl+F opens the search; while it is open its text box takes the keys, and Esc steps out of it.
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            if (_viewModel.CanOpenSearch)
+            {
+                _viewModel.OpenSearchCommand.Execute(null);
+            }
+            else if (_viewModel.IsSearchOpen)
+            {
+                SearchPane.FocusQuery();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (_viewModel.IsSearchOpen)
+        {
+            if (e.Key == Key.Escape)
+            {
+                _viewModel.Search.EscapeCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
+            base.OnPreviewKeyDown(e);
+            return;
+        }
+
         if (e.Key == Key.OemComma && Keyboard.Modifiers == ModifierKeys.Control)
         {
             _viewModel.OpenSettingsCommand.Execute(null);
@@ -111,7 +141,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control)
+        if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control && !(Keyboard.FocusedElement is TextBox))
         {
             if (!e.IsRepeat)
             {
@@ -133,7 +163,7 @@ public partial class MainWindow : Window
                 e.Handled = true;
             }
         }
-        else if (e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.None)
+        else if (e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.None && !(Keyboard.FocusedElement is TextBox))
         {
             var inQueue = QueuePane.List.IsKeyboardFocusWithin;
             _viewModel.MoveSelection(e.Key == Key.Up ? -1 : 1);
@@ -151,8 +181,9 @@ public partial class MainWindow : Window
     // Letters come as text, so they work on any keyboard layout.
     protected override void OnPreviewTextInput(TextCompositionEventArgs e)
     {
-        if (!_viewModel.IsConfirmOpen && !_viewModel.IsPickerOpen && !Carry.IsCarrying
-            && e.Text.Length == 1)
+        // A text field that has the focus takes its letters; the queue does not see them.
+        if (!_viewModel.IsConfirmOpen && !_viewModel.IsPickerOpen && !_viewModel.IsSearchOpen && !Carry.IsCarrying
+            && !(Keyboard.FocusedElement is TextBox) && e.Text.Length == 1)
         {
             var queueHadFocus = QueuePane.List.IsKeyboardFocusWithin;
 
@@ -209,6 +240,20 @@ public partial class MainWindow : Window
             else
             {
                 RestoreFocus();
+            }
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsSearchOpen))
+        {
+            if (_viewModel.IsSearchOpen)
+            {
+                RememberFocus();
+                PointAt(null);
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, SearchPane.FocusQuery);
+            }
+            else
+            {
+                // Back to the inbox list, where the search may have chosen a file.
+                FocusQueue();
             }
         }
         else if (e.PropertyName == nameof(MainViewModel.IsPickerOpen))

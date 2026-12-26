@@ -34,6 +34,9 @@
                         KeyboardNavigation.TabIndex="1" Content="{l:T RailPending}" c:Ui.IsOn="{Binding PendingOn}" Command="{Binding ShowPendingCommand}" />
                 <Button DockPanel.Dock="Top" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Check}"
                         KeyboardNavigation.TabIndex="2" Content="{l:T RailDone}" c:Ui.IsOn="{Binding DecidedOn}" Command="{Binding ShowDecidedCommand}" />
+                <Button DockPanel.Dock="Top" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Search}"
+                        KeyboardNavigation.TabIndex="2" Content="{l:T SearchRail}" ToolTip="{l:T SearchRailTip}"
+                        c:Ui.IsOn="{Binding SearchOn}" Command="{Binding OpenSearchCommand}" />
                 <Button x:Name="SettingsButton" DockPanel.Dock="Bottom" Style="{StaticResource Button.Rail}" Tag="{StaticResource Icon.Gear}"
                         KeyboardNavigation.TabIndex="3" Content="{l:T Settings}" c:Ui.IsOn="{Binding IsSettingsOpen}" Command="{Binding OpenSettingsCommand}" />
             </DockPanel>
@@ -50,6 +53,7 @@
                                     <MultiDataTrigger.Conditions>
                                         <Condition Binding="{Binding State}" Value="Work" />
                                         <Condition Binding="{Binding IsSettingsOpen}" Value="False" />
+                                        <Condition Binding="{Binding IsSearchOpen}" Value="False" />
                                     </MultiDataTrigger.Conditions>
                                     <Setter Property="Visibility" Value="Visible" />
                                 </MultiDataTrigger>
@@ -72,6 +76,7 @@
                     <Grid.Style>
                         <Style TargetType="Grid">
                             <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSearchOpen}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
                                 <DataTrigger Binding="{Binding IsSettingsOpen}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
@@ -81,6 +86,7 @@
                     <v:ScreenView />
                 </Grid>
                 <v:SettingsView x:Name="SettingsPane" />
+                <v:SearchView x:Name="SearchPane" Visibility="{Binding IsSearchOpen, Converter={StaticResource Visible}}" />
             </Grid>
             </DockPanel>
         </Grid>

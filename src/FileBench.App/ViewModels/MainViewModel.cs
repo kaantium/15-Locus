@@ -76,6 +76,7 @@ public sealed partial class MainViewModel : ObservableObject
     private PickerViewModel? _picker;
     private bool _showFullPath;
     private bool _settingsOpen;
+    private bool _searchOpen;
 
     public MainViewModel(
         Loc loc, IFileCatalog catalog, ISuggestionEngine engine, IMovePlanner planner,
@@ -103,8 +104,8 @@ public sealed partial class MainViewModel : ObservableObject
         IgnoreCommand = new RelayCommand(() => WhenSettled(() => Decide(FileDisposition.Ignored)), () => CanIgnore);
         LinkHereCommand = new RelayCommand(
             p => WhenSettled(() => LinkTo((StationViewModel)p!)), p => p is StationViewModel { CanLink: true });
-        ShowPendingCommand = new RelayCommand(() => (IsSettingsOpen, ShowingDecided) = (false, false));
-        ShowDecidedCommand = new RelayCommand(() => (IsSettingsOpen, ShowingDecided) = (false, true));
+        ShowPendingCommand = new RelayCommand(() => (IsSearchOpen, IsSettingsOpen, ShowingDecided) = (false, false, false));
+        ShowDecidedCommand = new RelayCommand(() => (IsSearchOpen, IsSettingsOpen, ShowingDecided) = (false, false, true));
         CancelConfirmCommand = new RelayCommand(CloseConfirm, () => !IsMoving);
         CreateMoveCommands();
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
@@ -116,6 +117,8 @@ public sealed partial class MainViewModel : ObservableObject
         ToggleLanguageCommand = new RelayCommand(() => _loc.Toggle());
         OpenSettingsCommand = new RelayCommand(OpenSettings);
         CloseSettingsCommand = new RelayCommand(() => IsSettingsOpen = false);
+        Search = new SearchViewModel(loc, catalog, post => _post(post), ShowInInbox, () => IsSearchOpen = false);
+        OpenSearchCommand = new RelayCommand(OpenSearch, () => CanOpenSearch);
 
         catalog.Changed += (_, _) => _post(() =>
         {
@@ -176,15 +179,80 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (Set(ref _settingsOpen, value))
             {
+                if (value)
+                {
+                    IsSearchOpen = false;
+                }
+
                 Raise(nameof(PendingOn));
                 Raise(nameof(DecidedOn));
             }
         }
     }
 
-    public bool PendingOn => !_settingsOpen && !_showingDecided;
+    public bool PendingOn => !_settingsOpen && !_searchOpen && !_showingDecided;
 
-    public bool DecidedOn => !_settingsOpen && _showingDecided;
+    public bool DecidedOn => !_settingsOpen && !_searchOpen && _showingDecided;
+
+    /// <summary>The search screen replaces the inbox while it is open; the inbox keeps its selection.</summary>
+    public bool IsSearchOpen
+    {
+        get => _searchOpen;
+        private set
+        {
+            if (Set(ref _searchOpen, value))
+            {
+                if (value)
+                {
+                    IsSettingsOpen = false;
+                    Search.Refresh();
+                }
+
+                Raise(nameof(PendingOn));
+                Raise(nameof(DecidedOn));
+                Raise(nameof(SearchOn));
+                OpenSearchCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public bool SearchOn => _searchOpen;
+
+    /// <summary>The search screen; its results come from the catalog.</summary>
+    public SearchViewModel Search { get; }
+
+    public RelayCommand OpenSearchCommand { get; }
+
+    public bool CanOpenSearch => !_searchOpen && !IsConfirmOpen && !IsPickerOpen && !IsDragging && !IsMoving;
+
+    private void OpenSearch()
+    {
+        if (CanOpenSearch)
+        {
+            IsSearchOpen = true;
+        }
+    }
+
+    /// <summary>Closes the search and selects the file in the inbox, or in the decided list when it has left the pending one.</summary>
+    private void ShowInInbox(Guid fileId)
+    {
+        if (_catalog.Find(fileId) is not { } record)
+        {
+            return;
+        }
+
+        IsSearchOpen = false;
+        var decided = IsDecided(record);
+        if (_showingDecided != decided)
+        {
+            ShowingDecided = decided;
+        }
+
+        if (Queue.FirstOrDefault(i => i.Id == fileId) is { } item)
+        {
+            Selected = item;
+        }
+    }
 
     /// <summary>Files still waiting, for the rail; empty when none.</summary>
     public string Badge { get; private set; } = "";
@@ -197,7 +265,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OpenSettings()
     {
-        if (!IsConfirmOpen && !IsPickerOpen && !IsDragging)
+        if (!IsConfirmOpen && !IsPickerOpen && !IsDragging && !IsMoving)
         {
             IsSettingsOpen = true;
         }

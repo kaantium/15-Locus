@@ -282,4 +282,44 @@
   <data name="Store_Corrupt" xml:space="preserve"><value>The database cannot be read: it is damaged or not from this app. It was left as it is. Decisions are not saved and moving is off.</value></data>
   <data name="Store_NewerVersion" xml:space="preserve"><value>A newer version of the app wrote the database. It was left as it is. Decisions are not saved and moving is off.</value></data>
   <data name="Store_Unavailable" xml:space="preserve"><value>The database cannot be opened or written (permissions or disk space). Decisions are not saved and moving is off.</value></data>
+  <data name="SearchRail" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchRailTip" xml:space="preserve"><value>Search (Ctrl+F)</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>File name or note</value></data>
+  <data name="SearchScope" xml:space="preserve"><value>Searches names and notes. File contents are not read.</value></data>
+  <data name="SearchOneResult" xml:space="preserve"><value>1 result</value></data>
+  <data name="SearchResults" xml:space="preserve"><value>{0} results</value></data>
+  <data name="SearchBlankTitle" xml:space="preserve"><value>Type a file name or why you kept it.</value></data>
+  <data name="SearchBlankBody" xml:space="preserve"><value>Case does not matter; İ, I, ı and i are treated alike.</value></data>
+  <data name="SearchKeys" xml:space="preserve"><value>Up and Down: move · Enter: show in Inbox · Esc: clear</value></data>
+  <data name="SearchNoneTitle" xml:space="preserve"><value>No results for “{0}”.</value></data>
+  <data name="SearchNoneBody" xml:space="preserve"><value>Only file names and notes were searched. Try a shorter part.</value></data>
+  <data name="SearchNoneOther" xml:space="preserve"><value>Nothing with this status; {0} results with other statuses.</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="FilterHeld" xml:space="preserve"><value>On hold</value></data>
+  <data name="FilterMoved" xml:space="preserve"><value>Moved</value></data>
+  <data name="FilterMissing" xml:space="preserve"><value>Not found</value></data>
+  <data name="StateProject" xml:space="preserve"><value>In project</value></data>
+  <data name="StateIgnored" xml:space="preserve"><value>Ignored</value></data>
+  <data name="NoProject" xml:space="preserve"><value>no project</value></data>
+  <data name="WhereLabel" xml:space="preserve"><value>Path</value></data>
+  <data name="ProjectsLabel" xml:space="preserve"><value>Projects</value></data>
+  <data name="NoteLabel" xml:space="preserve"><value>Why did I keep it?</value></data>
+  <data name="NoteAdd" xml:space="preserve"><value>Add a note</value></data>
+  <data name="NoteEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="NotePlaceholder" xml:space="preserve"><value>e.g. in case the setup fails</value></data>
+  <data name="NoteOnly" xml:space="preserve"><value>Kept in this app only; never written into the file.</value></data>
+  <data name="NoteSave" xml:space="preserve"><value>Save</value></data>
+  <data name="NoteCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="NoteCounter" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="NoteTooLong" xml:space="preserve"><value>A note is at most {0} characters.</value></data>
+  <data name="ShowInInbox" xml:space="preserve"><value>Show in Inbox</value></data>
+  <data name="DraftAskTitle" xml:space="preserve"><value>Save the draft?</value></data>
+  <data name="DraftDiscard" xml:space="preserve"><value>Discard draft</value></data>
+  <data name="DraftKeep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="DraftMissingNotice" xml:space="preserve"><value>The file is no longer found; the draft stays here. It cannot be saved, but you can copy the text.</value></data>
+  <data name="MissingTitle" xml:space="preserve"><value>Not found at this path</value></data>
+  <data name="MissingBody" xml:space="preserve"><value>The file is not at this path. It may have been moved, renamed or deleted outside the app. The record and note remain.</value></data>
+  <data name="LastPath" xml:space="preserve"><value>Last known path</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
 </root>

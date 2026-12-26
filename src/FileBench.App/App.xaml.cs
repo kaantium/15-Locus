@@ -62,7 +62,10 @@ public partial class App : Application
             _database = new SqliteStore(Path.Combine(folder, "filebench.db"));
         }
 
-        var catalog = _database is null ? new InMemoryFileCatalog() : new InMemoryFileCatalog(_database);
+        var identity = new FileBench.Windows.Identity.WindowsFileIdentityProbe();
+        var catalog = _database is null
+            ? new InMemoryFileCatalog(identityProbe: identity)
+            : new InMemoryFileCatalog(_database, identityProbe: identity);
         var recovery = Task.CompletedTask;
         var viewModel = new MainViewModel(
             Loc.Instance, catalog, new NameRuleSuggestionEngine(), new MovePlanner(probe), projects, probe,
