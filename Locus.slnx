@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Locus.App/Locus.App.csproj" />
+    <Project Path="src/Locus.Core/Locus.Core.csproj" />
+    <Project Path="src/Locus.Operations/Locus.Operations.csproj" />
+    <Project Path="src/Locus.Windows/Locus.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Locus.App.Tests/Locus.App.Tests.csproj" />
+    <Project Path="tests/Locus.SafetyTests/Locus.SafetyTests.csproj" />
+    <Project Path="tests/Locus.Tests/Locus.Tests.csproj" />
+  </Folder>
+</Solution>

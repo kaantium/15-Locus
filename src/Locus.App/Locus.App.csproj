@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Locus.Core\Locus.Core.csproj" />
+    <ProjectReference Include="..\Locus.Windows\Locus.Windows.csproj" />
+    <ProjectReference Include="..\Locus.Operations\Locus.Operations.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NeutralLanguage>en</NeutralLanguage>
+    <AssemblyName>Locus</AssemblyName>
+    <Product>Locus</Product>
+    <ApplicationIcon>..\..\design\ilham\locus.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Fictional sample data; the app copies it under %TEMP% before watching anything. -->
+  <ItemGroup>
+    <None Include="..\..\fixtures\**\*" Link="fixtures\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

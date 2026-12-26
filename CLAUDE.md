@@ -1,4 +1,4 @@
-# Windows Dosya Tezgâhı (çalışma adı; kod adı: FileBench)
+# Windows Dosya Tezgâhı (çalışma adı; kod adı: Locus)
 
 Windows Explorer'ın üstünde çalışan dosya düzenleme ve işleme katmanı. Ürün planı: `docs/plan.md`.
 
